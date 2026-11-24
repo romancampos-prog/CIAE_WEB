@@ -23,6 +23,8 @@ DATA_CENSO_DM = BASE_DIR.parent.parent / "BD_CIAE/CENSO_DM"
 DATA_USUARIOS_UNIDADES = BASE_DIR.parent.parent / "BD_CIAE/USUARIOS/usuarios_unidades.json"
 # Usuarios internos de CIAE (hash y rol).
 DATA_USUARIOS_INTERNOS = BASE_DIR.parent.parent / "BD_CIAE/USUARIOS/usuarios_internos.json"
+# Historial de cambios del editor de indicadores (copia de cada version guardada).
+DATA_EDICION_INDICADORES = BASE_DIR.parent.parent / "BD_CIAE/EDICION_INDICADORES"
 
 
 # ─── Auth ─────────────────────────────────────────────────

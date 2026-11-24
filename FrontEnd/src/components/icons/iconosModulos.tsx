@@ -92,3 +92,11 @@ export const IconoModuloAcciones = (props: PropsIcono) => (
     <path d="M27 24h7M27 35h7"/>
   </Base>
 );
+
+export const IconoModuloEditar = (props: PropsIcono) => (
+  <Base {...props}>
+    <path d="M8 9a3 3 0 0 1 3-3h13l9 9v8" {...RELLENO}/>
+    <path d="M8 9v30a3 3 0 0 0 3 3h11M24 6v9h9M14 22h10M14 29h6"/>
+    <path d="M39 24.5l4.5 4.5L30 42.5l-6 1.5 1.5-6z" fill={ACENTO} fillOpacity={0.35} stroke={ACENTO} strokeWidth={2.4}/>
+  </Base>
+);

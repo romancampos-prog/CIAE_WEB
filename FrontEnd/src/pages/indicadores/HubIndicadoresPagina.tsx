@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 // propios
-import { IconoModuloGenerar, IconoModuloSeguimiento, IconoPeriodoDelDia } from '@/components/icons';
+import { IconoModuloEditar, IconoModuloGenerar, IconoModuloSeguimiento, IconoPeriodoDelDia } from '@/components/icons';
 import { useRol } from '@/features/auth';
 import NavCard from '@/components/ui/NavCard';
 import TopBar from '@/components/TopBar';
@@ -14,11 +14,12 @@ import './indicadores.css';
  * La tarjeta "Generar indicadores" se oculta para quien no puede generar nada
  * (la unidad y edita_epidemiologia). El detalle de "IAAS sí, FTP no" se ve un
  * nivel más adentro, en GenerarHubPagina, con el patrón de tarjeta deshabilitada.
+ * "Editar indicadores" solo la ve el admin (la página vuelve a pedir su contraseña).
  */
 const HubIndicadoresPagina = () => {
   const navigate = useNavigate();
   const { icono } = getGreeting();
-  const { puedeGenFTP, puedeGenIAAS } = useRol();
+  const { esAdmin, puedeGenFTP, puedeGenIAAS } = useRol();
 
   const puedeGenerar = puedeGenFTP || puedeGenIAAS;
   // Siempre al hub de seleccion (GenerarHubPagina), igual para todos los roles --
@@ -73,6 +74,19 @@ const HubIndicadoresPagina = () => {
               onClick={() => navigate(navDestGenerar)}
             >
               <IconoModuloGenerar />
+            </NavCard>
+          )}
+
+          {esAdmin && (
+            <NavCard
+              titulo="Editar indicadores"
+              eyebrow="Administración"
+              desc="Cambia de dónde sale el numerador y el denominador, la fórmula y el semáforo de cada indicador."
+              chips={['Solo admin', 'Mapeo']}
+              color="tinto"
+              onClick={() => navigate('/CIAE/Admin/EditorIndicadores')}
+            >
+              <IconoModuloEditar />
             </NavCard>
           )}
 

@@ -20,6 +20,7 @@ from configs.cors import AMBIENTE, ORIGINS
 
 from auth.Controller.auth_Controller import router as auth_router
 
+from edicion.Routes import edicion_Route
 from epidemiologia.Routes import epidemiologia_Route
 from indicadores.Routes import indicadores_Route
 from middleware.errores_endpoints_Middleware import ErroresEndpointsMiddleware
@@ -56,6 +57,9 @@ app.include_router(indicadores_Route.routesIndicadores , prefix="/Indicadores")
 app.include_router(auth_router, prefix="/auth")
 
 app.include_router(epidemiologia_Route.routesEpidemiologia, prefix="/epidemiologia")
+
+# Editor del mapeo de indicadores (solo admin, con contraseña otra vez)
+app.include_router(edicion_Route.routesEdicion, prefix="/edicion")
 
 app.mount("/assets", StaticFiles(directory=os.path.join(DIST, "assets")), name="assets")
 

@@ -25,3 +25,6 @@ GENERAN_IAAS        = (ADMIN, EDITA_INDICADORES, EDITA_IAAS)
 VEN_ACCIONES          = (*INTERNOS, UNIDAD)        # a la unidad el backend le recorta sus filas
 VEN_DENGUE            = INTERNOS
 EDITAN_EPIDEMIOLOGIA  = (ADMIN, EDITA_EPIDEMIOLOGIA)
+
+# Editor de indicadores (cambia el mapeo): solo admin, y confirma con su contraseña
+EDITAN_MAPEO = (ADMIN,)

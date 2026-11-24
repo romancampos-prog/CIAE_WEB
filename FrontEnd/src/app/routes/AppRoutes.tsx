@@ -23,6 +23,7 @@ import MapaPagina                   from '@/pages/epidemiologia/dengue/MapaPagin
 import AlertasSiscepPagina          from '@/pages/epidemiologia/dengue/AlertasSiscepPagina';
 import DuplicadosPagina             from '@/pages/epidemiologia/dengue/DuplicadosPagina';
 import AccionesPagina               from '@/pages/epidemiologia/acciones/AccionesPagina';
+import EditorIndicadoresPagina      from '@/pages/admin/EditorIndicadoresPagina';
 
 // Generar (FTP/IAAS/Extractor) solo para quien genera algo; quien solo ve se queda en gráficas.
 const ROLES_GENERAR: Rol[] = ['admin', 'edita_indicadores', 'edita_iaas'];
@@ -77,6 +78,11 @@ export default function AppRoutes() {
                   <Route path="duplicados" element={<DuplicadosPagina />} />
                 </Route>
               </Route>
+            </Route>
+
+            {/* Editor del mapeo: no está en ningún menú, solo admin y pide otra vez la contraseña */}
+            <Route element={<ProtectedRoute roles={['admin']} />}>
+              <Route path="CIAE/Admin/EditorIndicadores" element={<EditorIndicadoresPagina />} />
             </Route>
           </Route>
         </Route>
