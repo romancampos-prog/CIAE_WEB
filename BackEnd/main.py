@@ -2,8 +2,10 @@ import mimetypes
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
+import asyncio
 import os
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 # Controller/ y services/ de indicadores importan con rutas planas (from services...,
@@ -24,10 +26,20 @@ from edicion.Routes import edicion_Route
 from epidemiologia.Routes import epidemiologia_Route
 from indicadores.Routes import indicadores_Route
 from middleware.errores_endpoints_Middleware import ErroresEndpointsMiddleware
+from compartido.respaldo_bd_ciae_Services import respaldo_diario
 
 DIST = os.path.join(os.path.dirname(__file__), '..', 'FrontEnd', 'dist')
 
-app = FastAPI(title="CIAE Backend", version="2.0.0")
+
+@asynccontextmanager
+async def ciclo_de_vida(app: FastAPI):
+    # Respaldo diario de BD_CIAE en Documentos (ver compartido/respaldo_bd_ciae_Services.py)
+    tarea_respaldo = asyncio.create_task(respaldo_diario())
+    yield
+    tarea_respaldo.cancel()
+
+
+app = FastAPI(title="CIAE Backend", version="2.0.0", lifespan=ciclo_de_vida)
 
 app.add_middleware(ErroresEndpointsMiddleware) ##middleware para todos los endpoitns por si algo truena
 

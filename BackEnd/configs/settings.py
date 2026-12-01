@@ -6,6 +6,7 @@ Qué hace: Configuración global — rutas, variables de entorno y constantes de
 Usado en: todos los módulos
 """
 
+from datetime import time
 from pathlib import Path 
 from dotenv import load_dotenv
 import os
@@ -25,6 +26,11 @@ DATA_USUARIOS_UNIDADES = BASE_DIR.parent.parent / "BD_CIAE/USUARIOS/usuarios_uni
 DATA_USUARIOS_INTERNOS = BASE_DIR.parent.parent / "BD_CIAE/USUARIOS/usuarios_internos.json"
 # Historial de cambios del editor de indicadores (copia de cada version guardada).
 DATA_EDICION_INDICADORES = BASE_DIR.parent.parent / "BD_CIAE/EDICION_INDICADORES"
+# Respaldo diario de BD_CIAE: en Documentos de quien corre el backend (lejos del repo y de BD_CIAE,
+# para que un borrado de esas carpetas no se lleve tambien los respaldos).
+RESPALDOS_BD_CIAE = Path.home() / "Documents" / "RESPALDOS_BD_CIAE"
+DIAS_DE_RESPALDO = 30
+HORA_RESPALDO = time(19, 0)   # todos los días a las 7 pm
 
 
 # ─── Auth ─────────────────────────────────────────────────
