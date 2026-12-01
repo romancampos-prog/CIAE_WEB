@@ -36,37 +36,60 @@ def columnas_por_nombre(config: dict) -> list[str]:
 
 ##--------------------------------------
 
-def validar_mes_anio_archivo(df, anio: int, mes_nombre: str, columnas: dict | None = None) -> None:
+def periodo_del_archivo(df, columnas: dict | None = None) -> dict | None:
     """
-    El archivo trae sus propias columnas de mes/año (en el SUI-13 "mes"/"anio",
-    en Egresos TOCO "mesm"/"aniom" -- las dice 'columnasPeriodo' del mapeo).
-    Las declaro quien lo exporto, no necesariamente el mes real de cada fila,
-    pero sirven para detectar el error mas comun: subir el archivo de un mes
-    mientras se declara otro. Se compara contra el valor que MAS SE REPITE (no
-    exige el 100%, es normal que traiga algunas filas de un mes vecino). No
-    depende del nombre del archivo.
+    El mes y año que dice el propio archivo en sus columnas de periodo (en el SUI-13 "mes"/"anio",
+    en Egresos TOCO "mesm"/"aniom" -- las dice 'columnasPeriodo' del mapeo): el valor que MAS SE
+    REPITE en cada una, y que parte de las filas lo trae (es normal que haya algunas de un mes
+    vecino). None si el archivo no trae esas columnas o vienen vacias.
     """
 
     col_mes  = (columnas or {}).get("mes", "mes")
     col_anio = (columnas or {}).get("anio", "anio")
 
     if col_mes not in df.columns or col_anio not in df.columns:
-        return  # el archivo no trae estas columnas -- no se puede validar, se deja pasar
+        return None
 
-    mes_num_declarado = MESES_ESTANDAR.index(mes_nombre) + 1
     combinaciones = df[[col_mes, col_anio]].dropna()
 
     if combinaciones.empty:
-        return
+        return None
 
     mes_mas_comun, anio_mas_comun = combinaciones.mode().iloc[0]
+    mes, anio = int(mes_mas_comun), int(anio_mas_comun)
+    del_periodo = (pd.to_numeric(combinaciones[col_mes], errors="coerce") == mes) & (pd.to_numeric(combinaciones[col_anio], errors="coerce") == anio)
 
-    if int(mes_mas_comun) != mes_num_declarado or int(anio_mas_comun) != int(anio):
+    return {"mes": mes, "anio": anio, "porcentaje": round(100 * float(del_periodo.mean()), 1)}
+
+
+##--------------------------------------
+
+def validar_mes_anio_archivo(df, anio: int, mes_nombre: str, columnas: dict | None = None) -> None:
+    """
+    Detecta el error mas comun: subir el archivo de un mes mientras se declara otro. Las columnas
+    de periodo las declaro quien lo exporto, no necesariamente el mes real de cada fila; se compara
+    contra el valor que mas se repite (no exige el 100%). No depende del nombre del archivo.
+    """
+
+    periodo = periodo_del_archivo(df, columnas)
+
+    if periodo is None:
+        return  # el archivo no trae estas columnas -- no se puede validar, se deja pasar
+
+    if periodo["mes"] != MESES_ESTANDAR.index(mes_nombre) + 1 or periodo["anio"] != int(anio):
         raise ValueError(
-            f"El archivo parece ser de {int(mes_mas_comun):02d}/{int(anio_mas_comun)} "
+            f"El archivo parece ser de {periodo['mes']:02d}/{periodo['anio']} "
             f"(según sus propias columnas mes/anio), pero declaraste {mes_nombre} {anio}. "
             f"Revisa que sea el archivo correcto antes de subirlo."
         )
+
+
+##--------------------------------------
+
+def hoja_del_archivo(lector: LectorExcel, config: dict) -> pd.DataFrame:
+    """La hoja que trae los encabezados del mapeo en sus letras (y las columnas que se usan por nombre), con sus numeros ya como numero."""
+    df = lector.hoja_con_columnas(columnas_esperadas("FILTRO_CONTEO", config), config.get("encabezado", 1), columnas_por_nombre(config))
+    return numeros_escritos_como_texto(df, config)
 
 
 ##--------------------------------------
@@ -87,9 +110,7 @@ def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: 
     if catalogo is None:
         raise ValueError(f"catalogoUnidades '{nombre_catalogo}' no existe -- opciones: {list(CATALOGOS_UNIDADES)}")
 
-    # La hoja elegida ya trae los encabezados del mapeo en sus letras (y la columna de unidad).
-    df = lector.hoja_con_columnas(columnas_esperadas("FILTRO_CONTEO", config), config.get("encabezado", 1), columnas_por_nombre(config))
-    df = numeros_escritos_como_texto(df, config)
+    df = hoja_del_archivo(lector, config)
     validar_mes_anio_archivo(df, anio, mes_nombre, config.get("columnasPeriodo"))
 
     filas = df[mascara_filtros(df, DetalleFiltroConteo.model_validate(config))].copy()

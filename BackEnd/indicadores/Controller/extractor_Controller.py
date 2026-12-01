@@ -11,6 +11,7 @@ from services.extractor.estado_archivos_Services import estado_archivos
 from services.extractor.estado_cortes_Services import estado_ventanas
 from services.extractor.pagina_generar_extractor_Services import indicadores_para_generar
 from services.extractor.subir_archivo_extractor_Services import generar_archivo_mensual
+from services.extractor.vista_previa_extractor_Services import vista_previa_archivo
 
 extractorApi = APIRouter()
 
@@ -44,6 +45,26 @@ async def estado_archivos_anio(anio: int, payload: dict = Depends(solo_roles(*VE
         return ApiResponse(success=True, message="Estado de archivos subidos", data=estado_archivos(anio))
     except ERRORES_DE_DATOS as error:
         raise HTTPException(status_code=422, detail=str(error))
+
+
+##--------------------------------------
+
+#Post Indicadores/extractor/vista-previa  (mismo formulario que /generar: lee el archivo y lo compara con lo guardado, sin guardar nada)
+@extractorApi.post("/vista-previa")
+async def vista_previa_mes_extractor(
+    anio:             int               = Form(...),
+    mes:              str               = Form(...),
+    archivo:          UploadFile        = File(...),
+    pesoArchivo:      int               = Form(...),
+    archivoBase:      str               = Form("SUI_13"),
+    payload:          dict              = Depends(solo_roles(*GENERAN_INDICADORES)),
+):
+    contenido = await archivo.read()
+    try:
+        mensaje, datos = vista_previa_archivo(anio, mes, archivo.filename, contenido, pesoArchivo, archivoBase)
+    except ERRORES_DE_DATOS as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return ApiResponse(success=True, message=mensaje, data=datos)
 
 
 ##--------------------------------------

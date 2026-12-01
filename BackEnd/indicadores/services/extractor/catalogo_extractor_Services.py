@@ -10,7 +10,7 @@ from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extrac
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.informacion.lista_indicadores_Services import todos_los_indicadores
-from shared.reglas_periodicidad import es_periodicidad_de_corte
+from shared.reglas_periodicidad import clave_periodicidad, es_periodicidad_de_corte
 
 ANUALIZADO = "mensual anualizado"   # cada mes = ese mes + los 11 anteriores (Neonatal 06)
 
@@ -92,3 +92,40 @@ def tiene_desfase(mapeo: IndicadorExtractorMapeo) -> bool:
 def usa_censo_dm(mapeo: IndicadorExtractorMapeo) -> bool:
     """True si el denominador es el Censo de pacientes con DM (DM 05): anualizado por fecha de ingreso con denominador fijo."""
     return mapeo.reporte.denominador.fuente == "censoDM"
+
+
+##--------------------------------------
+
+def indicadores_del_archivo(archivo: str) -> list[str]:
+    """Los indicadores que alimenta un archivo del Extractor (SUI_13, EGRESOS_TOCO...); ValueError si no es uno de ellos."""
+    archivos_base, indicadores = [], []
+
+    for indicador in indicadores_extractor():
+        archivos_del_ind = archivos_del_indicador(indicador)
+        archivos_base += [clave for clave in archivos_del_ind if clave not in archivos_base]
+        if archivo in archivos_del_ind:
+            indicadores.append(indicador)
+
+    if archivo not in archivos_base:
+        raise ValueError(f"'{archivo}' no es un archivo del Extractor -- opciones: {archivos_base}")
+
+    return indicadores
+
+
+##--------------------------------------
+
+def forma_de_guardar(indicador: str, mapeo: IndicadorExtractorMapeo) -> str:
+    """
+    Donde deja cada archivo su conteo, en el mismo orden en que lo decide la subida:
+      - "porFechaDeIngreso": cada caso en el mes de su fecha de ingreso (EH 03, DM 04, DM 05)
+      - "conDesfase": en el mes del reporte que le toca (Neonatal 04)
+      - "porPartes": cada lado aparte hasta juntar lo que falta (Neonatal 06)
+      - "mensual": el mes ya calculado (MT 03, Neonatal 02...)
+    """
+    if es_periodicidad_de_corte(mapeo.periodicidad) or usa_censo_dm(mapeo):
+        return "porFechaDeIngreso"
+    if tiene_desfase(mapeo):
+        return "conDesfase"
+    if archivo_denominador_aparte(indicador) or clave_periodicidad(mapeo.periodicidad) == ANUALIZADO:
+        return "porPartes"
+    return "mensual"

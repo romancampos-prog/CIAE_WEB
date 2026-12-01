@@ -4,10 +4,14 @@ import { DESCRIPCION_ESTADO, ESTADO_MES } from '@/features/generar-extractor/con
 import { numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/textosExtractor';
 import ChipIndicador from './ChipIndicador';
 import IconoEstadoMes from './IconoEstadoMes';
+import VistaPreviaArchivo from './VistaPreviaArchivo';
 import ZonaArchivo from './ZonaArchivo';
 import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/useGenerarExtractor';
 
-/** Panel lateral para subir el archivo del mes elegido y ver qué pasó con cada indicador. */
+/**
+ * Panel lateral para subir el archivo del mes elegido: al elegirlo se revisa (vista previa, sin
+ * guardar), se confirma, y al final se ve qué pasó con cada indicador.
+ */
 const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const { panel, archivoDelPanel, estadoDelPanel, resultado, anio } = ex;
   if (!panel || !archivoDelPanel) return null;
@@ -19,7 +23,7 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   return (
     <div className="exa-capa" onClick={ex.cerrarPanel}>
       <aside
-        className="exa-panel"
+        className={`exa-panel${ex.vistaPrevia ? ' exa-panel--ancho' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exa-panel-titulo"
@@ -73,7 +77,7 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 {archivoDelPanel.indicadores.map(c => <ChipIndicador key={c} clave={c} icono={ex.iconoDe[c]} />)}
               </div>
 
-              {yaSubido && (
+              {yaSubido && !ex.vistaPrevia && (
                 <p className="ex-aviso-reemplazo">
                   Al procesarlo de nuevo se reemplazan los datos en {archivoDelPanel.indicadores.join(', ')}
                   {' '}y se recalculan los cortes cerrados que lo incluyan.
@@ -83,8 +87,11 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
               <ZonaArchivo
                 sugerido={archivoDelPanel.nombreSugerido.replace('{MM}', numeroMes(panel.mes)).replace('{AAAA}', String(anio))}
                 archivo={ex.archivoSeleccionado}
-                onSeleccionar={ex.setArchivoSeleccionado}
+                onSeleccionar={ex.seleccionarArchivo}
               />
+
+              {ex.revisando && <p className="exr-tenue" role="status">Leyendo el archivo y comparándolo con lo guardado…</p>}
+              {ex.vistaPrevia && !ex.revisando && <VistaPreviaArchivo vista={ex.vistaPrevia} iconoDe={ex.iconoDe} />}
 
               {ex.error && <p className="ex-error">{ex.error}</p>}
             </>
@@ -100,8 +107,8 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           ) : (
             <>
               <button type="button" className="exa-boton-secundario" onClick={ex.cerrarPanel}>Cancelar</button>
-              <button type="button" className="ex-boton-confirmar" onClick={ex.procesar} disabled={!ex.archivoSeleccionado}>
-                Procesar {panel.archivo}
+              <button type="button" className="ex-boton-confirmar" onClick={ex.procesar} disabled={!ex.puedeGuardar || ex.subiendo}>
+                {ex.subiendo ? 'Guardando…' : ex.revisando ? 'Revisando…' : 'Confirmar y guardar'}
               </button>
             </>
           )}

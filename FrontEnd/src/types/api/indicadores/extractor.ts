@@ -50,6 +50,52 @@ export interface EstadoCorte {
   detalle: { mes: string; anio: number; subido: boolean }[];
 }
 
+/** Una unidad (o el total) en la vista previa: lo del archivo, lo que se reemplaza y el mes anterior. */
+export interface ConteoUnidadVistaPrevia {
+  unidad: string;
+  archivo: number;
+  /** null = ese mes no se había subido. */
+  guardado: number | null;
+  /** null = el mes anterior no está subido. */
+  mesAnterior: number | null;
+  /** Cambio fuerte contra el mes anterior (la regla viene en reglaAlerta). */
+  alerta: boolean;
+}
+
+/** Un lado (numerador o denominador) de un indicador que sale del archivo. */
+export interface LadoVistaPrevia {
+  indicador: string;
+  lado: 'numerador' | 'denominador';
+  filasQueCuentan: number | null;
+  /** Pasan los filtros pero su unidad no es del catálogo (otra delegación o vacía). */
+  fueraDeCatalogo: number | null;
+  /** Solo en los que se acomodan por fecha de ingreso. */
+  sinFecha: number | null;
+  unidades: ConteoUnidadVistaPrevia[];
+  total: ConteoUnidadVistaPrevia | null;
+  alertas: number;
+  /** Lo que haría fallar a Generar con este archivo. */
+  error: string | null;
+}
+
+/** POST /Indicadores/extractor/vista-previa: lo que trae el archivo, sin guardar nada. */
+export interface VistaPreviaExtractor {
+  archivo: string;
+  nombreArchivo: string;
+  anio: number;
+  mes: string;
+  /** "Febrero 2026". */
+  mesAnterior: string;
+  reglaAlerta: string;
+  filasLeidas: number | null;
+  periodo: { mes: number; anio: number; porcentaje: number } | null;
+  /** null = el archivo no trae columnas de mes/año: no se pudo revisar. */
+  periodoCoincide: boolean | null;
+  yaSubido: boolean;
+  errorArchivo: string | null;
+  lados: LadoVistaPrevia[];
+}
+
 /** Lo que pasó con un indicador al procesar un archivo (POST /generar). */
 export interface ResultadoIndicadorExtractor {
   indicador?: string;

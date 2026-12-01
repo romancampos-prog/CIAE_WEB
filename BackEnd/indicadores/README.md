@@ -162,11 +162,14 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `iaas/estado_mes_iaas_Services.py` | Lo guardado del mes, pendientes y meses generados |
 | `iaas/generar_mes_iaas_Services.py` | Generar los 6 IAAS del mes |
 | `iaas/completar_unidad_iaas_Services.py` | Completar una unidad tardía |
-| `extractor/catalogo_extractor_Services.py` | Qué indicadores y archivos tiene el Extractor, cuáles van por corte y cuáles tienen desfase |
+| `extractor/catalogo_extractor_Services.py` | Qué indicadores y archivos tiene el Extractor, cuáles van por corte y cuáles tienen desfase; qué indicadores alimenta un archivo (`indicadores_del_archivo`) y dónde deja su conteo cada uno (`forma_de_guardar`) |
 | `extractor/pagina_generar_extractor_Services.py` | Indicadores de la página Generar Extractor |
-| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan y fechas |
+| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel (`hoja_del_archivo`), mes/año que dice el archivo (`periodo_del_archivo`) y su validación, filas que cuentan y fechas |
 | `extractor/conteo_por_unidad_Services.py` | Conteo por unidad (y por mes de nacimiento, Neonatal 04, o de una fecha de la fila, DM 05) |
 | `extractor/subir_archivo_extractor_Services.py` | Subir un archivo del mes: decide el flujo de cada indicador |
+| `extractor/vista_previa_extractor_Services.py` | Vista previa del archivo antes de guardarlo: periodo, filas y casos por unidad contra lo guardado y el mes anterior (no escribe nada) |
+| `extractor/aporte_del_archivo_Services.py` | Lo que el archivo aporta a cada lado de un indicador, contado igual que al subirlo |
+| `extractor/aporte_guardado_Services.py` | Lo que ya está guardado de ese archivo para un lado y un mes (según `forma_de_guardar`) |
 | `extractor/generar_corte_Services.py` | Mes de un indicador de corte (+ cortes que lo incluyen) |
 | `extractor/corte_semestral_Services.py` | Corte Semestral Anualizado y su recálculo con población |
 | `extractor/generar_mensual_Services.py` | Resultado mensual (calcular, semaforizar, guardar) |
@@ -188,7 +191,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `schemas/model/reporte_guardado_Model.py` | Lo guardado en BD_CIAE (`UnidadDatos`, `MesReporte`, `ReporteIndicador`) |
 | `schemas/model/ficha_indicador_Model.py` | Fichas y lista por familia |
 | `schemas/model/unidad_resultado_Model.py` | Valores por unidad (extraído → calculado → semaforizado) |
-| `schemas/model/pagina_generar_Model.py`, `generacion_ftp_Model.py`, `iaas_Model.py`, `poblacion_Model.py`, `excel_Model.py` | Lo propio de cada página o proceso |
+| `schemas/model/pagina_generar_Model.py`, `generacion_ftp_Model.py`, `iaas_Model.py`, `poblacion_Model.py`, `excel_Model.py`, `vista_previa_extractor_Model.py` | Lo propio de cada página o proceso |
 
 ---
 
@@ -225,6 +228,7 @@ internos (`VEN_PAGINAS_GENERAR`, `DESCARGAN_EXCEL`); generar FTP/Extractor/pobla
 | `GET /extractor/indicadores` | Indicadores de la página Generar Extractor | `extractor/pagina_generar_extractor_Services.indicadores_para_generar` |
 | `GET /extractor/estado-cortes?anio=` | Cuántos de los 12 meses de cada corte van | `extractor/estado_cortes_Services.estado_ventanas` |
 | `GET /extractor/estado-archivos?anio=` | Por archivo y mes: completo / parcial / pendiente | `extractor/estado_archivos_Services.estado_archivos` |
+| `POST /extractor/vista-previa` | Revisar el Excel de un mes antes de guardarlo (mismo formulario que `/generar`) | `extractor/vista_previa_extractor_Services.vista_previa_archivo` |
 | `POST /extractor/generar` | Subir el Excel de un mes de un archivo | `extractor/subir_archivo_extractor_Services.generar_archivo_mensual` |
 | `GET /reportes/{indicador}/grafica?ano=` | Ficha + reporte + estadísticas | `grafica/grafica_indicador_Services.consultar_grafica_indicador` |
 | `GET /informacion/indicadores?campo=&modulo=` | Familias con sus indicadores | `informacion/lista_indicadores_Services.todos_los_indicadores` |
@@ -460,6 +464,14 @@ eso es lo deseado.
 
 Excel crudos mensuales (una fila por paciente o evento) que el usuario descarga, convierte a
 Excel y sube **un archivo a la vez**. **Servicio:** `services/extractor/subir_archivo_extractor_Services.py`.
+
+**Antes de guardar, vista previa** (`POST /Indicadores/extractor/vista-previa`, mismo formulario): al elegir el archivo
+el front lo manda aquí; se lee con las mismas piezas que la subida pero sin escribir nada y responde el periodo que
+dicen sus columnas, las filas leídas y, por cada lado de cada indicador, las filas que cuentan, las de unidades fuera
+del catálogo, las sin fecha y los casos por unidad junto a lo ya guardado de ese mes (lo que se reemplaza) y al mes
+anterior. Un cambio de 5 casos o más que además sea la mitad o más de lo del mes anterior se marca como «cambio fuerte»
+(`DIFERENCIA_MINIMA`/`CAMBIO_FUERTE`). Si Generar fallaría con el archivo (otro mes, sin columnas, sin fecha), ahí
+sale el mismo error. Al confirmar, el front manda **el mismo archivo** a `/generar`.
 
 **Endpoint:** `POST /Indicadores/extractor/generar` (multipart): `anio`, `mes` (`"Enero"`..),
 `archivo` + `pesoArchivo`, `archivoBase` (clave del archivo: `SUI_13`, `EGRESOS_TOCO`,

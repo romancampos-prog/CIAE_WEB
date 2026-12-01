@@ -91,6 +91,18 @@ export function useGenerarExtractor() {
 
   // ── Panel de subida ────────────────────────────────────────────────────────
 
+  // Primero se revisa el archivo (vista previa, no guarda nada) y solo al confirmar se manda el
+  // MISMO archivo a /generar: si era el equivocado, no alcanzó a pisar lo que ya estaba.
+  const revision = useMutation({
+    mutationFn: ({ panel: p, archivo }: { panel: PanelSubida; archivo: File }) =>
+      extractorApi.vistaPrevia(anio, p.mes, archivo, p.prefijo),
+    onMutate: () => setError(''),
+    onError: (e, { panel: p }) => setError(mensajeDeError(e, `No se pudo revisar el ${p.archivo}.`)),
+  });
+  const vistaPrevia = revision.data?.data ?? null;
+  const revisando = revision.isPending;
+  const { reset: olvidarRevision } = revision;
+
   const subida = useMutation({
     mutationFn: ({ panel: p, archivo }: { panel: PanelSubida; archivo: File }) =>
       extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo),
@@ -99,17 +111,30 @@ export function useGenerarExtractor() {
       // El resultado se queda en el mismo panel donde se subió, para que no se pierda.
       setResultado({ archivo: p.archivo, mes: p.mes, anio, porIndicador: res.data, mensaje: res.message });
       setArchivoSeleccionado(null);
+      olvidarRevision();
       return clienteConsultas.invalidateQueries({ queryKey: ['extractor', 'estado'] });
     },
     onError: (e, { panel: p }) => setError(mensajeDeError(e, `Error al procesar el ${p.archivo}.`)),
   });
   const subiendo = subida.isPending;
 
+  const seleccionarArchivo = (archivo: File | null) => {
+    setArchivoSeleccionado(archivo);
+    setError('');
+    olvidarRevision();
+    if (archivo && panel) revision.mutate({ panel, archivo });
+  };
+
+  // Se puede guardar si la revisión terminó y al menos un indicador sale bien (los que fallen no se guardan).
+  const puedeGuardar = !!archivoSeleccionado && !!vistaPrevia && !revisando
+    && !vistaPrevia.errorArchivo && vistaPrevia.lados.some(l => !l.error);
+
   const abrir = (archivo: ArchivoExtractor, mes: string) => {
     setPanel({ archivo: archivo.archivo, prefijo: archivo.prefijoArchivo, mes });
     setArchivoSeleccionado(null);
     setResultado(null);
     setError('');
+    olvidarRevision();
   };
 
   const cerrarPanel = useCallback(() => {
@@ -118,7 +143,8 @@ export function useGenerarExtractor() {
     setResultado(null);
     setArchivoSeleccionado(null);
     setError('');
-  }, [subiendo]);
+    olvidarRevision();
+  }, [subiendo, olvidarRevision]);
 
   useEffect(() => {
     if (!panel) return;
@@ -128,7 +154,7 @@ export function useGenerarExtractor() {
   }, [panel, cerrarPanel]);
 
   const procesar = () => {
-    if (!archivoSeleccionado || !panel) return;
+    if (!archivoSeleccionado || !panel || !puedeGuardar) return;
     subida.mutate({ panel, archivo: archivoSeleccionado });
   };
 
@@ -136,6 +162,7 @@ export function useGenerarExtractor() {
     setAnio(a);
     setPanel(null);
     setResultado(null);
+    olvidarRevision();
   };
 
   const descargar = async (clave: string, indicadoresExcel: string[], anioExcel: number, mes: string) => {
@@ -164,7 +191,8 @@ export function useGenerarExtractor() {
     esFuturo,
     panel, abrir, cerrarPanel,
     archivoDelPanel, estadoDelPanel,
-    archivoSeleccionado, setArchivoSeleccionado,
+    archivoSeleccionado, seleccionarArchivo,
+    vistaPrevia, revisando, puedeGuardar,
     subiendo, procesar,
     resultado, subirDeNuevo: () => setResultado(null),
     error,

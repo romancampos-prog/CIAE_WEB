@@ -2,7 +2,7 @@
 
 // propios
 import api from '@/api/cliente/axiosClient';
-import type { ArchivoExtractor, EstadoCorte, IndicadorGenerarExtractor, ResultadoIndicadorExtractor } from '@/types/api/indicadores/extractor';
+import type { ArchivoExtractor, EstadoCorte, IndicadorGenerarExtractor, ResultadoIndicadorExtractor, VistaPreviaExtractor } from '@/types/api/indicadores/extractor';
 import type { RespuestaApi } from '@/types/api/respuestaApi';
 
 type ResultadoPorIndicador = RespuestaApi<Record<string, ResultadoIndicadorExtractor>>;
@@ -43,17 +43,31 @@ export const extractorApi = {
   },
 
   /**
+   * Lee el Excel de un mes con los mismos pasos que /generar pero sin guardar nada: qué trae
+   * (periodo, filas, casos por unidad) junto a lo ya guardado de ese mes y al mes anterior.
+   */
+  async vistaPrevia(anio: number, mes: string, archivo: File, archivoBase: string): Promise<RespuestaApi<VistaPreviaExtractor>> {
+    const { data } = await api.post<RespuestaApi<VistaPreviaExtractor>>('/Indicadores/extractor/vista-previa', formularioDelMes(anio, mes, archivo, archivoBase));
+    return data;
+  },
+
+  /**
    * Sube el Excel crudo de un mes y lo procesa para todos los indicadores que lo usan.
    * archivoBase (SUI_13, EGRESOS_TOCO...) decide qué indicadores se procesan.
    */
   async subirArchivoMensual(anio: number, mes: string, archivo: File, archivoBase: string): Promise<ResultadoPorIndicador> {
-    const form = new FormData();
-    form.append('anio', String(anio));
-    form.append('mes', mes);
-    form.append('archivo', archivo);
-    form.append('pesoArchivo', String(archivo.size));
-    form.append('archivoBase', archivoBase);
-    const { data } = await api.post<ResultadoPorIndicador>('/Indicadores/extractor/generar', form);
+    const { data } = await api.post<ResultadoPorIndicador>('/Indicadores/extractor/generar', formularioDelMes(anio, mes, archivo, archivoBase));
     return data;
   },
 };
+
+/** El mismo formulario para la vista previa y para guardar: así se guarda exactamente lo que se revisó. */
+function formularioDelMes(anio: number, mes: string, archivo: File, archivoBase: string): FormData {
+  const form = new FormData();
+  form.append('anio', String(anio));
+  form.append('mes', mes);
+  form.append('archivo', archivo);
+  form.append('pesoArchivo', String(archivo.size));
+  form.append('archivoBase', archivoBase);
+  return form;
+}

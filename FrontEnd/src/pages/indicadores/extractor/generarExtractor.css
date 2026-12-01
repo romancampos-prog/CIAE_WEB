@@ -470,6 +470,65 @@
 }
 .exa-boton-secundario:hover { background: var(--superficie-suave); }
 
+/* Con la vista previa el panel se ensancha: la tabla por unidad necesita espacio */
+.exa-panel--ancho { width: min(760px, 100%); }
+
+/* ════════ Vista previa del archivo (antes de guardar) ════════ */
+.exr { display: flex; flex-direction: column; gap: 10px; }
+.exr-tenue { margin: 0; color: var(--texto-suave); font-size: .8rem; line-height: 1.45; }
+.exr-multilinea { white-space: pre-line; }
+
+.exr-aviso {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0;
+  padding: 10px 12px; border-radius: 10px; font-size: .84rem; font-weight: 600; line-height: 1.4;
+}
+.exr-aviso svg { flex-shrink: 0; margin-top: 1px; }
+.exr-aviso--ok { background: var(--tinte-exito); color: var(--exito-texto); }
+.exr-aviso--alerta { background: var(--tinte-aviso); color: var(--aviso-texto-fuerte); }
+.exr-aviso--error { background: var(--tinte-peligro); color: var(--peligro-texto-fuerte); border: 1px solid var(--borde-peligro); }
+
+.exr-barra { display: flex; flex-direction: column; gap: 4px; }
+.exr-check { display: inline-flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 700; color: var(--texto); cursor: pointer; }
+.exr-check input { width: 16px; height: 16px; accent-color: var(--color-imss-primario); }
+
+.exr-lado { border: 1px solid var(--borde-suave); border-left: 4px solid var(--borde-fuerte); border-radius: 12px; background: var(--superficie); }
+.exr-lado--alerta { border-left-color: var(--aviso-texto); }
+.exr-lado--error { border-left-color: var(--peligro-texto); }
+.exr-lado summary {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; cursor: pointer; list-style: none; min-height: 44px;
+}
+.exr-lado summary::-webkit-details-marker { display: none; }
+.exr-lado summary:focus-visible { outline: 2px solid var(--primario-texto); outline-offset: 2px; border-radius: 10px; }
+.exr-lado-icono { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+.exr-lado-titulo { font-size: .88rem; color: var(--texto); }
+.exr-lado-resumen { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: .84rem; color: var(--texto); }
+.exr-flecha { flex-shrink: 0; color: var(--texto-suave); transition: transform .2s; }
+.exr-lado[open] .exr-flecha { transform: rotate(180deg); }
+.exr-lado-cuerpo { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.exr-error-lado { margin: 0; padding: 0 12px 12px; color: var(--peligro-texto-fuerte); font-size: .82rem; white-space: pre-line; }
+
+.exr-chip { padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.exr-chip--alerta { background: var(--tinte-aviso); color: var(--aviso-texto-fuerte); }
+.exr-chip--error { background: var(--tinte-peligro); color: var(--peligro-texto-fuerte); }
+
+.exr-tabla-scroll { overflow-x: auto; border: 1px solid var(--borde-suave); border-radius: 10px; }
+.exr-tabla { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.exr-tabla th, .exr-tabla td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--borde-suave); white-space: nowrap; }
+.exr-tabla th:first-child, .exr-tabla td:first-child { text-align: left; white-space: normal; }
+.exr-tabla thead th { position: sticky; top: 0; background: var(--superficie-suave); color: var(--texto-suave); font-weight: 700; font-size: .74rem; }
+.exr-tabla tbody td { color: var(--texto); }
+.exr-tabla td:first-child svg { color: var(--aviso-texto); margin-right: 5px; vertical-align: -2px; }
+.exr-tabla tfoot td { font-weight: 800; color: var(--texto); background: var(--superficie-suave); border-bottom: none; }
+.exr-fila-alerta td { background: var(--tinte-aviso); }
+.exr-fila-alerta .exr-cambio { color: var(--aviso-texto-fuerte); font-weight: 800; }
+.exr-distinto { font-weight: 800; }
+.exr-cambio { color: var(--texto-suave); }
+
+@media (prefers-reduced-motion: reduce) {
+  .exr-flecha { transition: none; }
+}
+
 @keyframes exa-aparecer { from { opacity: 0; } to { opacity: 1; } }
 @keyframes exa-deslizar { from { transform: translateX(32px); opacity: .4; } to { transform: translateX(0); opacity: 1; } }
 

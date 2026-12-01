@@ -15,7 +15,7 @@ from datos.excel_subido.lector_excel_Datos import LectorExcel
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.mapeo_extractor_Model import FuenteExtractor
 from services.extractor.catalogo_extractor_Services import (
-    ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor, tiene_desfase, usa_censo_dm,
+    ANUALIZADO, archivo_denominador_aparte, indicadores_del_archivo, tiene_desfase, usa_censo_dm,
 )
 from compartido.auditoria_Services import registrar
 from compartido.validar_archivo_Services import validar_archivo_subido
@@ -120,17 +120,7 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
     validar_archivo_subido(contenido, peso, nombre_archivo, archivo)
 
     # 2. Que indicadores alimenta el archivo (sale del mapeo)
-    archivos_base = []
-    indicadores = []
-
-    for indicador in indicadores_extractor():
-        archivos_del_ind = archivos_del_indicador(indicador)
-        archivos_base += [clave for clave in archivos_del_ind if clave not in archivos_base]
-        if archivo in archivos_del_ind:
-            indicadores.append(indicador)
-
-    if archivo not in archivos_base:
-        raise ValueError(f"'{archivo}' no es un archivo del Extractor -- opciones: {archivos_base}")
+    indicadores = indicadores_del_archivo(archivo)
 
     # 3. Procesar cada indicador por su cuenta
     lector = LectorExcel(contenido)
