@@ -1,5 +1,5 @@
 // propios
-import type { BloqueIndicador, CondicionFiltro, DetalleFtp, LadoReporte } from '@/types/api/edicion/edicion';
+import type { BloqueIndicador, DetalleFtp, LadoReporte } from '@/types/api/edicion/edicion';
 
 export type Lado = 'numerador' | 'denominador';
 export const LADOS: Lado[] = ['numerador', 'denominador'];
@@ -34,26 +34,10 @@ export function reportesFtp(lado: LadoReporte): Record<string, DetalleFtp> {
   return typeof lado.archivo === 'object' && lado.archivo ? lado.archivo : {};
 }
 
-export function valoresDeFiltro(condicion: CondicionFiltro): (string | number)[] {
+export function valoresDeFiltro(condicion: { filtro?: unknown }): (string | number)[] {
   const { filtro } = condicion;
   if (Array.isArray(filtro)) return filtro as (string | number)[];
   return filtro === null || filtro === undefined || filtro === '' ? [] : [filtro as string | number];
-}
-
-/** Lo que el editor todavía no muestra pero sí se conserva al guardar (se ve en el aviso del lado). */
-const AVANZADOS: Record<string, string> = {
-  filtroGrupoColumnas: 'grupos de columnas (alguna / ninguna cumple)',
-  filtroAlternativas: 'condiciones alternativas («o»)',
-  catalogoUnidades: 'catálogo de unidades',
-  columnasPeriodo: 'columnas de mes y año para validar el periodo',
-  mesDelReporte: 'reglas de mes por nacimiento o defunción',
-  ceroEsSinDato: 'cero cuenta como «sin dato»',
-  columnaUnidad: 'columna de unidad',
-  tomarValor: 'tomar valor por unidad',
-};
-
-export function opcionesAvanzadas(lado: LadoReporte): string[] {
-  return Object.keys(AVANZADOS).filter(clave => clave in lado).map(clave => AVANZADOS[clave]);
 }
 
 const LETRA = /^[A-Z]{1,3}$/;

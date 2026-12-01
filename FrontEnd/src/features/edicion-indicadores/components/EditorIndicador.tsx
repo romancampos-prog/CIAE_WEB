@@ -10,6 +10,7 @@ import ModalGuardarCambios from './ModalGuardarCambios';
 import PestanaFicha from './PestanaFicha';
 import PestanaFormula from './PestanaFormula';
 import PestanaSemaforo from './PestanaSemaforo';
+import ProbarConUnMes from './ProbarConUnMes';
 import TarjetaLado from './TarjetaLado';
 
 type Pestana = 'fuentes' | 'ficha' | 'formula' | 'semaforo';
@@ -20,6 +21,7 @@ const EditorIndicador = ({ editor }: { editor: EstadoEditorIndicadores }) => {
   const [pestana, setPestana] = useState<Pestana>(PESTANAS[0][0]);
   const [guardando, setGuardando] = useState(false);
   const [viendoHistorial, setViendoHistorial] = useState(false);
+  const [probando, setProbando] = useState(false);
   const edicion = editor.edicion!;
   const opciones = editor.opciones.data;
   const { borrador } = edicion;
@@ -77,6 +79,7 @@ const EditorIndicador = ({ editor }: { editor: EstadoEditorIndicadores }) => {
           {edicion.esNuevo ? 'Indicador nuevo sin guardar' : editor.cambios.length ? `${editor.cambios.length} cambio${editor.cambios.length > 1 ? 's' : ''} sin guardar` : 'Sin cambios'}
         </span>
         <span className="ei-espacio" />
+        {edicion.carpeta === 'ftp' && <button type="button" className="ei-boton" onClick={() => setProbando(true)} title="Corre lo editado con un mes del FTP sin guardar">Probar con un mes</button>}
         <button type="button" className="ei-boton" disabled={!hayCambios} onClick={editor.descartar}>Descartar</button>
         <button type="button" className="ei-boton ei-boton--principal" disabled={!hayCambios} onClick={() => { editor.guardado.reset(); setGuardando(true); }}>
           {edicion.esNuevo ? 'Crear indicador' : 'Guardar cambios'}
@@ -90,6 +93,7 @@ const EditorIndicador = ({ editor }: { editor: EstadoEditorIndicadores }) => {
           onConfirmar={password => editor.guardado.mutate(password, { onSuccess: () => setGuardando(false) })}
           onCerrar={() => setGuardando(false)} />
       )}
+      {probando && <ProbarConUnMes clave={edicion.clave} carpeta={edicion.carpeta} borrador={borrador} onCerrar={() => setProbando(false)} />}
       {viendoHistorial && <HistorialIndicador editor={editor} onCerrar={() => setViendoHistorial(false)} />}
     </>
   );

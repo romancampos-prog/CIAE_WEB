@@ -59,7 +59,7 @@ def excel_de_extraccion(desde: date, hasta: date, archivo: str, unidades_usuario
             if fecha is None or not desde <= fecha <= hasta:
                 continue
             # El id se saca de la fila tal como se guardo, antes de convertir su fecha
-            clave_estatus = marcados.get(id_de_registro(fila), catalogo["inicial"])
+            clave_estatus = marcados.get(id_de_registro(fila, mapeo.columnasId), catalogo["inicial"])
             filas.append({**fila, columna_fecha: fecha, COLUMNA_PERIODO: periodo, COLUMNA_ESTATUS: nombre_estatus.get(clave_estatus, clave_estatus)})
 
     rango = f"{desde:%d/%m/%Y} al {hasta:%d/%m/%Y}"

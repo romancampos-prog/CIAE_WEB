@@ -30,8 +30,9 @@ def subir_estudio(archivo: str, ano: int, mes: int, id_registro: str, nombre_arc
     validar_archivo_subido(contenido, peso, nombre_archivo, "Estudio")
 
     #2- El registro, en lo guardado de ese mes
+    mapeo = ExtraerMapeoFTP(archivo)
     extraccion = leer_extraccion(archivo, ano, f"{mes:02d}") or {"filas": []}
-    fila = next((f for f in extraccion["filas"] if id_de_registro(f) == id_registro), None)
+    fila = next((f for f in extraccion["filas"] if id_de_registro(f, mapeo.columnasId) == id_registro), None)
 
     if fila is None:
         raise HTTPException(404, "No se encontro el registro en ese mes; vuelve a cargar la pagina.")
@@ -49,7 +50,6 @@ def subir_estudio(archivo: str, ano: int, mes: int, id_registro: str, nombre_arc
         exigir_contrasena(usuario, password or "")
 
     #5- Carpeta año / unidad / mes (de la fecha de atencion); el archivo conserva el nombre con que llego
-    mapeo = ExtraerMapeoFTP(archivo)
     carpeta = ruta_de_estudio(fila, mapeo.columnaFecha, mapeo.nombreEstudio, ano, mes).parent
     nombre = nombre_seguro(Path(nombre_archivo).name)
 

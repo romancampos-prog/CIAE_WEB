@@ -8,13 +8,14 @@ from auth.services.jwt_Services import solo_roles
 from auth.services.roles_Services import EDITAN_MAPEO
 from configs.response import ApiResponse
 from edicion.schemas.DTO.edicion_ViewModel import (
-    AccesoEdicionRequest, CrearIndicadorRequest, GuardarIndicadorRequest, RestaurarVersionRequest,
+    AccesoEdicionRequest, CrearIndicadorRequest, GuardarIndicadorRequest, ProbarIndicadorRequest, RestaurarVersionRequest,
 )
 from edicion.services.acceso.acceso_edicion_Services import confirmar_acceso
 from edicion.services.indicadores.guardar_indicador_Services import crear_indicador, guardar_indicador
 from edicion.services.indicadores.historial_indicador_Services import historial_de_indicador, restaurar_version
 from edicion.services.indicadores.indicador_para_editar_Services import indicador_para_editar
 from edicion.services.indicadores.lista_indicadores_edicion_Services import lista_para_editar
+from edicion.services.indicadores.probar_indicador_Services import probar_indicador
 
 edicionIndicadoresApi = APIRouter()
 
@@ -77,4 +78,13 @@ def historial(clave: str, usuario: dict = Depends(solo_roles(*EDITAN_MAPEO))):
 @edicionIndicadoresApi.post("/restaurar")
 def restaurar(clave: str, solicitud: RestaurarVersionRequest, usuario: dict = Depends(solo_roles(*EDITAN_MAPEO))):
     mensaje, datos = restaurar_version(clave, solicitud.version, usuario.get("sub"), solicitud.password)
+    return ApiResponse(success=True, message=mensaje, data=datos)
+
+
+##--------------------------------------
+
+#Post edicion/indicadores/probar?clave=DM 01  {indicador, carpeta?, ano, mes}  (no guarda nada)
+@edicionIndicadoresApi.post("/probar")
+def probar(clave: str, solicitud: ProbarIndicadorRequest, usuario: dict = Depends(solo_roles(*EDITAN_MAPEO))):
+    mensaje, datos = probar_indicador(clave, solicitud.carpeta, solicitud.indicador, solicitud.ano, solicitud.mes)
     return ApiResponse(success=True, message=mensaje, data=datos)

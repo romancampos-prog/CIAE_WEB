@@ -28,6 +28,8 @@ class Acciones(BaseModel):
     fuente: str | None
     # La columna de "seleccionar" con la fecha de cada registro (dd/mm/aaaa): con ella se filtra el rango del Excel
     columnaFecha: str
+    # Con que columnas se arma el id de cada registro (su estatus y su estudio); una columna nueva no entra, asi el id no cambia
+    columnasId: list[str] = []
     # Columnas de "seleccionar" con que se nombra el estudio (Excel) que se sube a un registro, en orden
     columnasExcelIzquierda: list[str] = []
     nombreEstudio: list[str] = []

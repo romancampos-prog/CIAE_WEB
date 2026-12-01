@@ -31,6 +31,17 @@ class CrearIndicadorRequest(BaseModel):
 
 ##--------------------------------------
 
+class ProbarIndicadorRequest(BaseModel):
+    """Lo editado (sin guardar) y el mes con que se prueba; carpeta solo para un indicador nuevo. No pide contraseña: no cambia nada."""
+
+    indicador: dict
+    carpeta:   str | None = None
+    ano:       int = Field(ge=2020, le=2100)
+    mes:       int = Field(ge=1, le=12)
+
+
+##--------------------------------------
+
 class RestaurarVersionRequest(BaseModel):
     version:  str = Field(min_length=1, max_length=40)
     password: str = Field(min_length=1)

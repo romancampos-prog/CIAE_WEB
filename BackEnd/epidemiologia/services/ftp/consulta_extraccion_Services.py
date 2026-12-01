@@ -70,7 +70,7 @@ def consultar_extraccion(ano: int, mes: int, archivo: str, unidades_usuario: lis
     catalogo = catalogo_estatus()
     marcados = leer_estatus(archivo)
     for fila in contenido["filas"]:
-        fila["_id"] = id_de_registro(fila)
+        fila["_id"] = id_de_registro(fila, mapeo.columnasId)
     contenido["estatus"] = {fila["_id"]: marcados.get(fila["_id"], catalogo["inicial"]) for fila in contenido["filas"]}
     contenido["catalogoEstatus"] = catalogo["estatus"]
 

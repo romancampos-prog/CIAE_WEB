@@ -1,6 +1,7 @@
 {
     "fuente": "ftp",
     "columnaFecha": "Fecha de Atención",
+    "columnasId": ["Unidad", "Fecha de Atención", "Número Seguridad Social", "Agregado", "Nombre Completo del Paciente", "Clave de la Acción"],
     "columnasExcelIzquierda": ["Unidad", "Nombre Completo del Paciente"],
     "nombreEstudio": ["Fecha de Atención", "Clave de la Acción", "Número Seguridad Social"],
     "etiquetasColumna": { "Número Seguridad Social": "NSS", "Fecha de Atención": "Fecha de\natención" },

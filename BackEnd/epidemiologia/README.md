@@ -67,7 +67,7 @@ epidemiologia/
 │   └── ftp/filtro_seleccion.py     — modo FILTRO_SELECCION: filas que pasan filtroColumna, columnas de 'seleccionar'
 │       ftp/estadisticas_extraccion.py — conteos de las filas: total, por columna del filtroColumna (ej. Clave de la Acción) y por unidad
 │       ftp/errores_por_tipo.py     — errores guardados {tipo, unidad, reporte, detalle} agrupados por tipo con la misma forma que las restricciones de indicadores FTP (el front usa el mismo ModalRestricciones), nombre/descripción de compartido/ftp_imss/catalogo_errores_ftp.py (el mismo catálogo que indicadores FTP)
-│       ftp/id_registro.py          — id de cada fila (huella de sus valores): el mismo en el previo y en el definitivo
+│       ftp/id_registro.py          — id de cada fila (huella de las columnas de `columnasId` del mapeo): el mismo en el previo y en el definitivo; una columna nueva no entra, así no cambia el id ni se pierden estatus/estudios
 │       ftp/ruta_estudio.py         — carpeta {año}/{unidad}/{mes} de un registro y el nombre {fecha}_{clave}_{NSS} (`nombreEstudio` del mapeo) con que se reconocen los Excel puestos a mano
 │       ftp/libro_excel_extraccion.py  — el .xlsx (xlsxwriter), una hoja por tabla: encabezado guinda inmóvil, filtro por columna, fecha como fecha de Excel
 ├── entrenamiento/

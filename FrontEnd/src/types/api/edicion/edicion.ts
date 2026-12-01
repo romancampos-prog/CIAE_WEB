@@ -1,6 +1,8 @@
 // Lo que responden src/api/edicion/*Api.ts (BackEnd/edicion/). El bloque de un indicador va tal cual
 // está en el mapeo: solo se tipa lo que el editor toca; lo demás se conserva (índice [clave: string]).
 
+import type { Restricciones } from '@/types/api/indicadores/ftp';
+
 export interface DetalleFtp {
   hoja?: string;
   modoExtraccion?: string;
@@ -21,6 +23,24 @@ export interface CondicionFiltro {
   [clave: string]: unknown;
 }
 
+/** La misma condición revisada en varias columnas: pasa si alguna cumple (CUALQUIERA) o si ninguna (NINGUNA). */
+export interface GrupoColumnas {
+  coincidencia: 'CUALQUIERA' | 'NINGUNA';
+  tipo: string;
+  filtro: unknown;
+  /** {letra: nombre del encabezado}. */
+  columnas: Record<string, string>;
+}
+
+/** Neonatal 04: cada defunción cuenta en el mes del reporte de su nacimiento (el denominador solo lleva desfaseMeses). */
+export interface MesDelReporte {
+  columnaFechaNacimiento?: string;
+  columnaFechaDefuncion?: string;
+  diaDeCorte?: number;
+  desfaseMeses?: number;
+  edadMaximaDias?: number;
+}
+
 export interface LadoReporte {
   fuente?: string;
   /** FTP: {código: detalle}; Extractor: clave del archivo ("SUI_13"). */
@@ -31,6 +51,16 @@ export interface LadoReporte {
   agrupacion?: string;
   columnaMesDeConteo?: string;
   filtroColumna?: Record<string, CondicionFiltro>;
+  filtroGrupoColumnas?: GrupoColumnas[];
+  /** Cada alternativa es un juego de condiciones; la fila cuenta si cumple al menos una. */
+  filtroAlternativas?: Record<string, CondicionFiltro>[];
+  catalogoUnidades?: string;
+  columnasPeriodo?: { mes: string; anio: string };
+  mesDelReporte?: MesDelReporte;
+  ceroEsSinDato?: boolean;
+  /** Tomar un valor por unidad (IAAS): {letra: {filtro: catálogo, nombreColumna}} y {letra: nombre}. */
+  columnaUnidad?: Record<string, CondicionFiltro>;
+  tomarValor?: Record<string, string>;
   sexo?: Record<string, string[]>;
   gruposEdad?: string[];
   [clave: string]: unknown;
@@ -140,6 +170,9 @@ export interface OpcionConNombre {
 export interface OpcionesEditor {
   fuentes: OpcionConNombre[];
   modosFtp: OpcionConNombre[];
+  /** Cómo se saca el dato de un Excel que se sube: contar filas o tomar un valor por unidad. */
+  modosArchivo: OpcionConNombre[];
+  catalogosUnidades: OpcionConNombre[];
   reglasFiltro: OpcionConNombre[];
   periodicidades: string[];
   gruposEdad: string[];
@@ -147,3 +180,25 @@ export interface OpcionesEditor {
   archivosExtractor: OpcionConNombre[];
   carpetas: string[];
 }
+
+/** Una unidad en «Probar con un mes»: lo que saldría con lo editado y lo que ya está generado de ese mes. */
+export interface UnidadProbada {
+  unidad: string;
+  numerador: number | null;
+  denominador: number | null;
+  resultado: number | null;
+  color: string;
+  guardado: { numerador: number | null; denominador: number | null; resultado: number | null; color: string | null } | null;
+  errorCalculo: string | null;
+}
+
+/** POST /edicion/indicadores/probar: no guarda nada. */
+export interface ResultadoPrueba {
+  mes: string;
+  ano: number;
+  hayGuardado: boolean;
+  cambian: number;
+  unidades: UnidadProbada[];
+  restricciones: Restricciones;
+}
+

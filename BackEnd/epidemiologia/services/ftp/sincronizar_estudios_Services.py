@@ -39,7 +39,7 @@ def _registros_por_ruta(archivo: str, rutas: list[str]) -> dict[str, str]:
 
     for ano, mes in meses:
         for fila in (leer_extraccion(archivo, ano, f"{mes:02d}") or {"filas": []})["filas"]:
-            por_ruta[ruta_de_estudio(fila, mapeo.columnaFecha, mapeo.nombreEstudio, ano, mes).as_posix()] = id_de_registro(fila)
+            por_ruta[ruta_de_estudio(fila, mapeo.columnaFecha, mapeo.nombreEstudio, ano, mes).as_posix()] = id_de_registro(fila, mapeo.columnasId)
 
     return por_ruta
 

@@ -1,6 +1,6 @@
 // propios
 import type { CatalogoReportesFtp, LadoReporte, OpcionesEditor } from '@/types/api/edicion/edicion';
-import { ladoVacio, opcionesAvanzadas, tipoDeFuente, type Lado, type TipoFuente } from '@/features/edicion-indicadores/utils/edicionIndicador';
+import { ladoVacio, tipoDeFuente, type Lado, type TipoFuente } from '@/features/edicion-indicadores/utils/edicionIndicador';
 import LadoArchivo from './LadoArchivo';
 import LadoFtp from './LadoFtp';
 import LadoPoblacion from './LadoPoblacion';
@@ -24,7 +24,6 @@ const TarjetaLado = ({ lado, bloque, carpeta, opciones, catalogo, onCambiar, onR
   const actual = bloque ?? {};
   const tipo = tipoDeFuente(bloque);
   const datosFuente = (clave: string) => opciones.fuentes.find(f => f.clave === clave);
-  const avanzadas = opcionesAvanzadas(actual);
 
   return (
     <section className="ei-lado" aria-label={lado}>
@@ -44,14 +43,11 @@ const TarjetaLado = ({ lado, bloque, carpeta, opciones, catalogo, onCambiar, onR
         </div>
 
         {tipo === 'ftp' && <LadoFtp lado={lado} bloque={actual} catalogo={catalogo} modos={opciones.modosFtp} onCambiar={onCambiar} />}
-        {tipo === 'archivo' && <LadoArchivo bloque={actual} opciones={opciones} onCambiar={onCambiar} />}
+        {tipo === 'archivo' && <LadoArchivo lado={lado} bloque={actual} opciones={opciones} onCambiar={onCambiar} />}
         {tipo === 'poblacion' && <LadoPoblacion bloque={actual} opciones={opciones} onCambiar={onCambiar} />}
         {tipo === 'captura' && <p className="ei-aviso ei-aviso--info">El dato se escribe a mano por unidad en la página de Generar. No hay nada más que configurar aquí.</p>}
         {tipo === 'censo' && <p className="ei-aviso ei-aviso--info">Sale del Censo de pacientes con DM (se sube en la página del Extractor). Grupos: {(actual.gruposEdad ?? []).join(', ')}.</p>}
 
-        {avanzadas.length > 0 && (
-          <p className="ei-aviso ei-aviso--aviso">Este lado también tiene: {avanzadas.join(', ')}. Se conservan tal cual al guardar; por ahora se editan en el JSON del mapeo.</p>
-        )}
       </div>
     </section>
   );

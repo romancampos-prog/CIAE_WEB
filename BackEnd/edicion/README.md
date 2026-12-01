@@ -16,7 +16,8 @@ Mismo esqueleto que los otros módulos: `Controller → services → datos`, un 
 | `POST /edicion/indicadores` | Crear un indicador nuevo | `services/indicadores/guardar_indicador_Services.crear_indicador` |
 | `GET /edicion/indicadores/historial?clave=` | Versiones guardadas | `services/indicadores/historial_indicador_Services` |
 | `POST /edicion/indicadores/restaurar?clave=` | Deshacer un cambio (vuelve a como estaba antes) | `services/indicadores/historial_indicador_Services.restaurar_version` |
-| `GET /edicion/catalogos/opciones` | Fuentes, modos, reglas, periodicidades, grupos de edad, archivos del Extractor | `services/catalogos/opciones_edicion_Services` |
+| `POST /edicion/indicadores/probar?clave=` | Probar con un mes: corre lo editado (sin guardar) con los pasos de Generar de FTP y lo pone junto a lo generado. Solo FTP; no pide contraseña porque no cambia nada | `services/indicadores/probar_indicador_Services.probar_indicador` |
+| `GET /edicion/catalogos/opciones` | Fuentes, modos (FTP y de archivo), reglas, periodicidades, grupos de edad, archivos del Extractor, catálogos de unidades | `services/catalogos/opciones_edicion_Services` |
 | `GET /edicion/catalogos/reportes-ftp` | Reportes del FTP por carpeta y quién los usa | `services/catalogos/catalogo_ftp_edicion_Services` |
 | `GET /edicion/catalogos/encabezados?reporte=` | Encabezados guardados (`WEB_CIAE/encabezados_reportes/`) | `services/catalogos/encabezados_reporte_Services` |
 | `POST /edicion/catalogos/encabezados-ejemplo` | Encabezados de un Excel de ejemplo (no se guarda) | `services/catalogos/encabezados_ejemplo_Services` |
@@ -26,6 +27,9 @@ Al guardar (`guardar_indicador_Services`):
 2. Validación (`validar_indicador_Services`): forma general con `schemas/model/indicador_editable_Model.py`
    y cada lado con los modelos del motor (`MODELOS_DETALLE`); reportes del FTP contra el catálogo
    (`codigo_base`, acepta sufijos como `IN33_MF`). Los de `sin_generar` solo exigen ficha y periodicidad.
+   Las opciones avanzadas de los lados de archivo se revisan en `validar_opciones_avanzadas_Services`
+   (grupos de columnas, alternativas «o», `catalogoUnidades`, `columnasPeriodo`, `mesDelReporte`,
+   `ceroEsSinDato`, `columnaUnidad`/`tomarValor`).
 3. Si no cambió nada, no se escribe.
 4. Copia en el historial: `BD_CIAE/EDICION_INDICADORES/historial/<CLAVE>/<fecha>.json` (antes, después, quién, resumen).
 5. Se escribe el JSON de la familia con el mismo formato (sangría 4, `\r\n`), en el mismo lugar y orden.
@@ -36,8 +40,17 @@ Lo ya generado en `BD_CIAE` no se recalcula. El mapeo vive en el repo: un cambio
 aparece como archivo modificado en git (conviene hacer commit).
 
 Columnas del FTP: el editor guarda junto a cada letra su nombre de encabezado en `nombresColumna`
-(`{"CQ": "TOTAL / MUJERES 25 A 64 AÑOS"}`). Los modelos de indicadores lo ignoran por ahora; validar al
-generar que la letra siga teniendo ese encabezado es el siguiente paso.
+(`{"CQ": "TOTAL / MUJERES 25 A 64 AÑOS"}`). Al generar (y al probar), `compartido/extraccion_excel/
+encabezado_columnas_Services.py` revisa que la última parte del nombre (después del último " / ") siga en las
+primeras filas de esa letra; si no, esa unidad no se extrae y sale la restricción `ENCABEZADO_DISTINTO`
+(«K: se esperaba …»). Las secciones de arriba no se comparan: son celdas combinadas y en el .xls solo quedan
+en la primera columna. Sin `nombresColumna` no se revisa nada (como antes).
+
+Opciones avanzadas en el editor (lados de archivo): «Varias columnas a la vez» (`filtroGrupoColumnas`),
+«Condiciones con o» (`filtroAlternativas`), «Unidades, periodo y meses» (Extractor: `catalogoUnidades`,
+`columnasPeriodo`, `mesDelReporte` —completo en el numerador, solo `desfaseMeses` en el denominador—,
+`ceroEsSinDato` en el denominador) y en IAAS el modo «Tomar un valor por unidad» (`columnaUnidad` con el
+marcador `UNIDADES_IAAS` + `tomarValor`).
 
 ## Acciones (epidemiología)
 
@@ -57,3 +70,4 @@ guardar una columna nueva de `epidemiologia/mapeo/ftp/<extraccion>.json`, y desh
 - Historial en `BD_CIAE/EDICION_INDICADORES/historial/ACCIONES_<extraccion>/` (guarda mapeo y colores completos).
 - Se limpia el `lru_cache` de `colores_claves`; el mapeo de Acciones se lee en cada extracción, no hay que reiniciar.
 - Aplica desde la próxima extracción. **El nombre de una columna nueva debe ser idéntico al encabezado del reporte en esa letra** (`filtro_seleccion._validar_encabezados`); si no, la extracción de esa unidad falla. Por eso el front deja leer los encabezados de un archivo de ejemplo.
+- Una columna nueva **no** entra a `columnasId` del mapeo: el id de cada registro (y con él su estatus y su estudio) sigue igual.

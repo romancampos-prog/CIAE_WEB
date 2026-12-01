@@ -47,6 +47,7 @@ textarea.ei-inp { min-height: 72px; resize: vertical; }
 .ei-punto--esperado { background: var(--semaforo-esperado); }
 .ei-punto--medio { background: var(--semaforo-medio); }
 .ei-punto--bajo { background: var(--semaforo-bajo); }
+.ei-punto--gris { background: var(--semaforo-gris); }
 
 .ei-aviso { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: .84rem; }
 .ei-aviso--info { background: var(--tinte-info); color: var(--info-texto); }
@@ -134,6 +135,21 @@ textarea.ei-inp { min-height: 72px; resize: vertical; }
   .ei-lados { grid-template-columns: 1fr; }
   .ei-fuentes { grid-template-columns: repeat(2, 1fr); }
 }
+/* Condiciones avanzadas: apartados que se abren dentro del lado */
+.ei-avanzado { border: 1px solid var(--borde); border-radius: 12px; background: var(--superficie); }
+.ei-avanzado > summary { padding: 10px 14px; font-weight: 800; cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ei-avanzado[open] { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+.ei-avanzado[open] > summary { margin: 0 -14px; border-bottom: 1px solid var(--borde); }
+.ei-alternativa { border-left: 3px solid var(--marca); padding-left: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ei-check { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.ei-check input { width: 16px; height: 16px; accent-color: var(--marca); }
+
+/* Probar con un mes */
+.ei-tabla-prueba { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 520px; }
+.ei-tabla-prueba th { text-align: left; font-size: .74rem; color: var(--texto-secundario); padding: 6px 8px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.ei-tabla-prueba td { padding: 6px 8px; border-bottom: 1px solid var(--borde); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ei-fila-cambia td { background: var(--tinte-aviso); }
+
 @media (max-width: 560px) {
   .ei-dos-col { grid-template-columns: 1fr; }
   .ei-columna-campos { grid-template-columns: 64px 1fr; }

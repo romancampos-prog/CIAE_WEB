@@ -6,6 +6,7 @@ Usado en: edicion/Controller/catalogos_edicion_Controller.py
 """
 from edicion.datos.catalogos.opciones_mapeo_Datos import leer_archivos_extractor, leer_mapeo_poblacion
 from edicion.datos.mapeo.archivos_mapeo_Datos import CARPETAS_DE_INDICADORES, todos_los_indicadores_crudos
+from shared.UNIDADES import CATALOGOS_UNIDADES
 
 MODOS_FTP = [
     {"clave": "INTERSECCION_COLUMNA", "nombre": "Buscar el renglón que dice un texto"},
@@ -20,6 +21,12 @@ FUENTES = [
     {"clave": "poblacionInfoSalud", "nombre": "Población InfoSalud", "descripcion": "grupos de edad y sexo"},
     {"clave": "capturaWeb",         "nombre": "Captura manual",      "descripcion": "se escribe por unidad"},
     {"clave": "censoDM",            "nombre": "Censo DM",            "descripcion": "censo de pacientes con DM"},
+]
+
+# Como se saca el dato de un Excel que se sube (Extractor o IAAS)
+MODOS_ARCHIVO = [
+    {"clave": "FILTRO_CONTEO",       "nombre": "Contar las filas que cumplen"},
+    {"clave": "FILTRO_UNIDAD_VALOR", "nombre": "Tomar un valor por unidad"},
 ]
 
 REGLAS_DE_FILTRO = [
@@ -44,7 +51,8 @@ def opciones_del_editor() -> tuple[str, dict]:
     archivos = [{"clave": clave, "nombre": datos.get("nombre", clave)} for clave, datos in leer_archivos_extractor().items()]
 
     return "Opciones del editor", {
-        "fuentes": FUENTES, "modosFtp": MODOS_FTP, "reglasFiltro": REGLAS_DE_FILTRO,
+        "fuentes": FUENTES, "modosFtp": MODOS_FTP, "modosArchivo": MODOS_ARCHIVO, "reglasFiltro": REGLAS_DE_FILTRO,
+        "catalogosUnidades": [{"clave": clave, "nombre": f"{clave.replace('_', ' ').capitalize()} ({len(unidades)} unidades)"} for clave, unidades in CATALOGOS_UNIDADES.items()],
         "periodicidades": periodicidades, "gruposEdad": grupos, "sexos": sexos,
         "archivosExtractor": archivos, "carpetas": list(CARPETAS_DE_INDICADORES),
     }

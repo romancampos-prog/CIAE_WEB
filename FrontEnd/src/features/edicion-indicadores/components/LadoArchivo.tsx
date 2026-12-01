@@ -4,23 +4,42 @@ import { useMutation } from '@tanstack/react-query';
 // propios
 import { catalogosEdicionApi } from '@/api/edicion/catalogosEdicionApi';
 import { mensajeDeError } from '@/api/cliente/mensajeDeError';
-import type { CondicionFiltro, LadoReporte, OpcionesEditor } from '@/types/api/edicion/edicion';
-import CondicionArchivo from './CondicionArchivo';
+import type { LadoReporte, OpcionesEditor } from '@/types/api/edicion/edicion';
+import type { Lado } from '@/features/edicion-indicadores/utils/edicionIndicador';
+import AgrupacionYPeriodo from './AgrupacionYPeriodo';
+import AlternativasO from './AlternativasO';
+import GruposDeColumnas from './GruposDeColumnas';
+import ListaCondiciones from './ListaCondiciones';
+import ValorPorUnidad from './ValorPorUnidad';
 
 interface Props {
+  lado: Lado;
   bloque: LadoReporte;
   opciones: OpcionesEditor;
   onCambiar: (receta: (bloque: LadoReporte) => void) => void;
 }
 
-/** Cambia una clave del objeto (la letra de la condición) sin mover su lugar. */
-function renombrar<T>(objeto: Record<string, T>, vieja: string, nueva: string): Record<string, T> {
-  return Object.fromEntries(Object.entries(objeto).map(([k, v]) => [k === vieja ? nueva : k, v]));
+/** Al cambiar de modo: «tomar un valor por unidad» necesita sus dos columnas; contar filas no las usa. */
+function cambiarModo(bloque: LadoReporte, modo: string) {
+  bloque.modoExtraccion = modo;
+  if (modo === 'FILTRO_UNIDAD_VALOR') {
+    bloque.columnaUnidad ??= {};
+    bloque.tomarValor ??= {};
+  } else {
+    delete bloque.columnaUnidad;
+    delete bloque.tomarValor;
+  }
 }
 
-/** El lado sale de un Excel que se sube (Extractor o IAAS): archivo, renglón del encabezado y condiciones. */
-const LadoArchivo = ({ bloque, opciones, onCambiar }: Props) => {
+/**
+ * El lado sale de un Excel que se sube (Extractor o IAAS): archivo, renglón del encabezado, cómo se saca el
+ * dato y qué filas cuentan; abajo, en apartados que se abren, las condiciones avanzadas.
+ */
+const LadoArchivo = ({ lado, bloque, opciones, onCambiar }: Props) => {
   const esIaas = bloque.fuente === 'xlsxWeb';
+  const tomaValor = bloque.modoExtraccion === 'FILTRO_UNIDAD_VALOR';
+  const grupos = bloque.filtroGrupoColumnas ?? [];
+  const alternativas = bloque.filtroAlternativas ?? [];
   const [encima, setEncima] = useState(false);
   const [hojaElegida, setHojaElegida] = useState('');
   const lectura = useMutation({
@@ -34,11 +53,9 @@ const LadoArchivo = ({ bloque, opciones, onCambiar }: Props) => {
   });
   const hojas = lectura.data?.hojas ?? {};
   const referencia = hojaElegida ? hojas[hojaElegida] ?? null : null;
-  const condiciones = Object.entries(bloque.filtroColumna ?? {});
+  const condiciones = bloque.filtroColumna ?? {};
 
   const soltar = (e: DragEvent<HTMLDivElement>) => { e.preventDefault(); setEncima(false); const f = e.dataTransfer.files[0]; if (f) lectura.mutate(f); };
-  const editarCondicion = (letra: string, receta: (c: CondicionFiltro) => void) =>
-    onCambiar(b => { const filtros = { ...(b.filtroColumna ?? {}) }; filtros[letra] = { ...filtros[letra] }; receta(filtros[letra]); b.filtroColumna = filtros; });
 
   return (
     <>
@@ -82,21 +99,38 @@ const LadoArchivo = ({ bloque, opciones, onCambiar }: Props) => {
         </div>
       )}
 
-      <div className="ei-paso"><b>3</b>¿Qué filas se cuentan?</div>
-      <p className="ei-ayuda">{condiciones.length ? 'Se cuentan solo las filas que cumplen todas estas condiciones.' : 'Sin condiciones se cuentan todas las filas del archivo.'}</p>
-      {condiciones.map(([letra, condicion], i) => (
-        <CondicionArchivo key={i} numero={i + 1} letra={letra.startsWith('_') ? '' : letra} condicion={condicion} referencia={referencia} reglas={opciones.reglasFiltro}
-          onCambiarColumna={(nueva, nombre) => onCambiar(b => {
-            const filtros = renombrar(b.filtroColumna ?? {}, letra, nueva || `_${i}`);
-            filtros[nueva || `_${i}`] = { ...filtros[nueva || `_${i}`], nombreColumna: nombre };
-            b.filtroColumna = filtros;
-          })}
-          onCambiar={receta => editarCondicion(letra, receta)}
-          onQuitar={() => onCambiar(b => { const filtros = { ...(b.filtroColumna ?? {}) }; delete filtros[letra]; b.filtroColumna = filtros; })} />
-      ))}
-      <button type="button" className="ei-agregar" onClick={() => onCambiar(b => { const filtros = b.filtroColumna ?? {}; b.filtroColumna = { ...filtros, [`_${Object.keys(filtros).length}`]: { tipo: 'LISTA', filtro: [], nombreColumna: '' } }; })}>
-        ＋ Agregar una condición
-      </button>
+      {esIaas && (
+        <label className="ei-campo"><span className="ei-lab">¿Cómo se saca el dato?</span>
+          <select className="ei-inp" value={bloque.modoExtraccion ?? 'FILTRO_CONTEO'} onChange={e => onCambiar(b => cambiarModo(b, e.target.value))}>
+            {opciones.modosArchivo.map(m => <option key={m.clave} value={m.clave}>{m.nombre}</option>)}
+          </select></label>
+      )}
+      {tomaValor && <ValorPorUnidad bloque={bloque} referencia={referencia} onCambiar={onCambiar} />}
+
+      <div className="ei-paso"><b>3</b>{tomaValor ? '¿Solo de ciertas filas? (opcional)' : '¿Qué filas se cuentan?'}</div>
+      <p className="ei-ayuda">{Object.keys(condiciones).length ? 'Solo las filas que cumplen todas estas condiciones.' : tomaValor ? 'Sin condiciones se toma el primer renglón de la unidad.' : 'Sin condiciones se cuentan todas las filas del archivo.'}</p>
+      <ListaCondiciones condiciones={condiciones} referencia={referencia} reglas={opciones.reglasFiltro} onCambiar={nuevas => onCambiar(b => { b.filtroColumna = nuevas; })} />
+
+      {!tomaValor && (
+        <details className="ei-avanzado" open={grupos.length > 0}>
+          <summary>Varias columnas a la vez <span className="ei-nota">{grupos.length ? `${grupos.length} grupo(s)` : 'ej. el código en el diagnóstico principal o en cualquier secundario'}</span></summary>
+          <GruposDeColumnas grupos={grupos} referencia={referencia} reglas={opciones.reglasFiltro}
+            onCambiar={nuevos => onCambiar(b => { if (nuevos.length) b.filtroGrupoColumnas = nuevos; else delete b.filtroGrupoColumnas; })} />
+        </details>
+      )}
+      {!tomaValor && (
+        <details className="ei-avanzado" open={alternativas.length > 0}>
+          <summary>Condiciones con «o» <span className="ei-nota">{alternativas.length ? `${alternativas.length} alternativa(s): la fila debe cumplir al menos una` : 'la fila cuenta si cumple al menos una de varias'}</span></summary>
+          <AlternativasO alternativas={alternativas} referencia={referencia} reglas={opciones.reglasFiltro}
+            onCambiar={nuevas => onCambiar(b => { if (nuevas.length) b.filtroAlternativas = nuevas; else delete b.filtroAlternativas; })} />
+        </details>
+      )}
+      {!esIaas && (
+        <details className="ei-avanzado" open={!!(bloque.catalogoUnidades || bloque.columnasPeriodo || bloque.mesDelReporte || bloque.ceroEsSinDato)}>
+          <summary>Unidades, periodo y meses <span className="ei-nota">catálogo de unidades, columnas de mes y año, mes por nacimiento</span></summary>
+          <AgrupacionYPeriodo lado={lado} bloque={bloque} opciones={opciones} onCambiar={onCambiar} />
+        </details>
+      )}
     </>
   );
 };

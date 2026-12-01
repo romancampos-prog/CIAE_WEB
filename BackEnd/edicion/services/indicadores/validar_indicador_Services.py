@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from compartido.extraccion_excel.motor_extraccion_Services import MODELOS_DETALLE
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import CARPETAS, codigo_base
 from edicion.schemas.model.indicador_editable_Model import IndicadorEditable, IndicadorSinGenerar
+from edicion.services.indicadores.validar_opciones_avanzadas_Services import errores_avanzados
 
 MODOS_FTP = ("INTERSECCION_COLUMNA", "INTERSECCION_FILA", "ULTIMA_FILA")
 FUENTES_DE_ARCHIVO = ("extractor", "xlsxWeb")
@@ -86,6 +87,7 @@ def _errores_archivo(lado: str, bloque: dict) -> list[str]:
 
     letras = list((bloque.get("filtroColumna") or {}).keys())
     errores += [f"{lado}: «{letra}» no es una letra de columna en las condiciones." for letra in letras if not LETRA_DE_COLUMNA.match(letra)]
+    errores += errores_avanzados(lado, bloque)
     return errores
 
 

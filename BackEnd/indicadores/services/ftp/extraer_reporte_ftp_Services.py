@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from compartido.extraccion_excel.encabezado_columnas_Services import columnas_con_otro_encabezado
 from compartido.extraccion_excel.motor_extraccion_Services import extraer
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import es_de_piramides
 from compartido.ftp_imss.navegacion_ftp_Datos import descargar_archivo, navegar_alguna_ruta
@@ -49,8 +50,13 @@ def extraer_lados_del_excel(
 
         df, id_error, mensaje = hojas[hoja]
 
+        # Si el editor guardo el encabezado de cada letra y el reporte ya no lo trae, no se extrae de otra columna
+        distintas = columnas_con_otro_encabezado(df, detalle["nombresColumna"]) if df is not None and detalle.get("nombresColumna") else []
+
         if df is None:
             valores_por_lado[lado] = None
+        elif distintas:
+            valores_por_lado[lado], id_error, mensaje = None, "ENCABEZADO_DISTINTO", f"Hoja '{hoja}' · " + "; ".join(distintas)
         else:
             valores_por_lado[lado], id_error, mensaje = extraer(
                 df, detalle["modoExtraccion"], detalle, mes=mes, meses_dinamicos=columnas_por_mes,
