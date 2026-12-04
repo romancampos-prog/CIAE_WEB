@@ -85,9 +85,11 @@ export function useEditorIndicadores() {
     mutationFn: (password: string) => edicion!.esNuevo
       ? edicionIndicadoresApi.crear(edicion!.clave, edicion!.carpeta, edicion!.borrador, password)
       : edicionIndicadoresApi.guardar(edicion!.clave, edicion!.borrador, password),
-    onSuccess: () => {
+    onSuccess: async () => {
       setEdicion(actual => actual && { ...actual, esNuevo: false, original: copiaProfunda(actual.borrador) });
       cliente.invalidateQueries({ queryKey: ['edicion'] });
+      // Al crear, el backend completa campos (nombre de archivo, dónde se muestra): se abre lo guardado
+      if (edicion?.esNuevo) await abrir(edicion.clave);
     },
   });
 

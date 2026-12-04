@@ -21,6 +21,8 @@ from epidemiologia.datos.ftp.claves_up_Datos import colores_claves
 
 LETRA = re.compile(r"^[A-Z]{1,3}$")
 CLAVE = re.compile(r"^[A-Z0-9]{2,12}$")
+# Acciones ya usa estos nombres en cada fila (y los que empiezan con "_"): una columna asi pisaria el dato
+NOMBRES_RESERVADOS = ("unidad", "periodo", "estatus")
 
 
 def clave_de_historial(extraccion: str) -> str:
@@ -104,6 +106,8 @@ def agregar_columna(extraccion: str, codigo: str, letra: str, nombre: str, icono
         raise HTTPException(status_code=422, detail=f"«{letra}» no es una letra de columna de Excel (A, V, AB…).")
     if not nombre:
         raise HTTPException(status_code=422, detail="Falta el nombre de la columna.")
+    if nombre.casefold() in NOMBRES_RESERVADOS or nombre.startswith("_"):
+        raise HTTPException(status_code=422, detail=f"«{nombre}» es un nombre que Acciones ya usa; ponle otro (ej. «{nombre.lstrip('_')} del reporte»).")
     if letra in seleccionar:
         raise HTTPException(status_code=409, detail=f"La columna {letra} ya se guarda como «{seleccionar[letra]}».")
     if nombre in seleccionar.values():

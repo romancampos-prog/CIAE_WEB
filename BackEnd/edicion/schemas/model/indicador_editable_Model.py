@@ -13,7 +13,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class InformacionEditable(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    titulo: str = Field(min_length=1)
+    titulo:   str = Field(min_length=1)
+    objetivo: str   # puede ir vacio (IAAS 02-06), pero la ficha y las graficas piden que exista
+    descNum:  str = Field(min_length=1)
+    descDen:  str = Field(min_length=1)
 
 
 ##--------------------------------------

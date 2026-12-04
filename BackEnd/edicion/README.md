@@ -34,6 +34,8 @@ Al guardar (`guardar_indicador_Services`):
    Las opciones avanzadas de los lados de archivo se revisan en `validar_opciones_avanzadas_Services`
    (grupos de columnas, alternativas «o», `catalogoUnidades`, `columnasPeriodo`, `mesDelReporte`,
    `ceroEsSinDato`, `columnaUnidad`/`tomarValor`).
+   Un indicador nuevo pasa antes por `completar_indicador_nuevo_Services` (nombre de archivo,
+   `mostrarGenerar`/`mostrarGrafica` y, en IAAS, `excel`); al guardar se conserva lo que el editor no muestra.
 3. Si no cambió nada, no se escribe.
 4. Copia en el historial: `BD_CIAE/EDICION_INDICADORES/historial/<CLAVE>/<fecha>.json` (antes, después, quién, resumen).
 5. Se escribe el JSON de la familia con el mismo formato (sangría 4, `\r\n`), en el mismo lugar y orden.

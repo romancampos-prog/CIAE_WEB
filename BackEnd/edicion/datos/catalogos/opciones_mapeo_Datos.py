@@ -5,7 +5,7 @@ Usado en: edicion/services/catalogos/opciones_edicion_Services.py
 """
 import json
 
-from edicion.datos.mapeo.archivos_mapeo_Datos import RUTA_MAPEO
+from datos.lectura_mapeo.mapeo_indicadores_Datos import RUTA_MAPEO, catalogo_archivos_extractor
 
 
 def leer_mapeo_poblacion() -> dict:
@@ -15,4 +15,4 @@ def leer_mapeo_poblacion() -> dict:
 ##--------------------------------------
 
 def leer_archivos_extractor() -> dict:
-    return json.loads((RUTA_MAPEO / "catalogos" / "archivos_extractor.json").read_text(encoding="utf-8"))
+    return catalogo_archivos_extractor()

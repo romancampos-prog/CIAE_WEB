@@ -7,10 +7,9 @@ Usado en: edicion/services/indicadores/*
 import json
 from pathlib import Path
 
-RUTA_MAPEO = Path(__file__).resolve().parents[3] / "indicadores" / "mapeo"
-
-# La carpeta es el modulo del indicador; sin_generar son los que todavia no se automatizan
-CARPETAS_DE_INDICADORES = ("ftp", "iaas", "extractor", "sin_generar")
+# Que carpetas y archivos forman el mapeo solo lo sabe la capa de lectura de indicadores
+from datos.lectura_mapeo.mapeo_indicadores_Datos import CARPETAS as CARPETAS_DE_INDICADORES
+from datos.lectura_mapeo.mapeo_indicadores_Datos import RUTA_MAPEO, archivos_por_carpeta, catalogo_familias
 
 
 def _leer(ruta: Path) -> dict:
@@ -24,10 +23,9 @@ def todos_los_indicadores_crudos() -> list[dict]:
 
     indicadores = []
 
-    for carpeta in CARPETAS_DE_INDICADORES:
-        for ruta in sorted((RUTA_MAPEO / carpeta).glob("*.json")):
-            for clave, bloque in _leer(ruta).items():
-                indicadores.append({"clave": clave, "carpeta": carpeta, "archivo": ruta.name, "bloque": bloque})
+    for carpeta, ruta in archivos_por_carpeta():
+        for clave, bloque in _leer(ruta).items():
+            indicadores.append({"clave": clave, "carpeta": carpeta, "archivo": ruta.name, "bloque": bloque})
 
     return indicadores
 
@@ -37,10 +35,9 @@ def todos_los_indicadores_crudos() -> list[dict]:
 def ubicar_indicador(clave: str) -> tuple[str, Path] | None:
     """(carpeta, ruta del JSON) donde vive el indicador; None si no existe."""
 
-    for carpeta in CARPETAS_DE_INDICADORES:
-        for ruta in sorted((RUTA_MAPEO / carpeta).glob("*.json")):
-            if clave in _leer(ruta):
-                return carpeta, ruta
+    for carpeta, ruta in archivos_por_carpeta():
+        if clave in _leer(ruta):
+            return carpeta, ruta
 
     return None
 
@@ -71,4 +68,4 @@ def ruta_de_familia(carpeta: str, familia: str) -> Path:
 ##--------------------------------------
 
 def leer_catalogo_familias() -> dict:
-    return _leer(RUTA_MAPEO / "catalogos" / "familias.json")
+    return catalogo_familias()

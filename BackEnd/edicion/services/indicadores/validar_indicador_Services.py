@@ -124,6 +124,8 @@ def _errores_archivo(lado: str, bloque: dict) -> list[str]:
 
     letras = list((bloque.get("filtroColumna") or {}).keys())
     errores += letras_mal(letras, f"{lado} · condiciones")
+    if bloque.get("fuente") == "extractor" and not str(bloque.get("agrupacion", "")).strip():
+        errores.append(f"{lado}: falta la columna de donde se toma la unidad.")
     errores += errores_avanzados(lado, bloque)
     errores += errores_de_condiciones(lado, bloque)
     return errores

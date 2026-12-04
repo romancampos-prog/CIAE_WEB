@@ -97,7 +97,6 @@ export function useGenerarExtractor() {
     mutationFn: ({ panel: p, archivo }: { panel: PanelSubida; archivo: File }) =>
       extractorApi.vistaPrevia(anio, p.mes, archivo, p.prefijo),
     onMutate: () => setError(''),
-    onError: (e, { panel: p }) => setError(mensajeDeError(e, `No se pudo revisar el ${p.archivo}.`)),
   });
   const vistaPrevia = revision.data?.data ?? null;
   const revisando = revision.isPending;
@@ -122,7 +121,10 @@ export function useGenerarExtractor() {
     setArchivoSeleccionado(archivo);
     setError('');
     olvidarRevision();
-    if (archivo && panel) revision.mutate({ panel, archivo });
+    // El error va aquí y no en useMutation: así no se avisa de una revisión que ya se canceló o reemplazó
+    if (archivo && panel) {
+      revision.mutate({ panel, archivo }, { onError: e => setError(mensajeDeError(e, `No se pudo revisar el ${panel.archivo}.`)) });
+    }
   };
 
   // Se puede guardar si la revisión terminó y al menos un indicador sale bien (los que fallen no se guardan).

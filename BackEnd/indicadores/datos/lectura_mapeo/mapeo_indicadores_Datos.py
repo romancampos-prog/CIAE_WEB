@@ -9,21 +9,27 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-_RUTA_MAPEO = Path(__file__).parent.parent.parent / "mapeo"
+RUTA_MAPEO = Path(__file__).resolve().parents[2] / "mapeo"
 
 # mapeo/{carpeta}/{FAMILIA}.json: la carpeta ES el modulo de sus indicadores (ya no se
 # escribe "modulo" en cada uno). "sin_generar" son los que todavia no se automatizan.
 MODULOS = ("ftp", "iaas", "extractor")
 
-_CARPETA_SIN_GENERAR = "sin_generar"
+CARPETAS = (*MODULOS, "sin_generar")
 
-_RUTA_FAMILIAS = _RUTA_MAPEO / "catalogos" / "familias.json"
+_RUTA_FAMILIAS = RUTA_MAPEO / "catalogos" / "familias.json"
 
+
+def archivos_por_carpeta() -> list[tuple[str, Path]]:
+    """(carpeta, ruta) de cada JSON de familia, en el orden en que se listan los indicadores."""
+    return [(carpeta, ruta) for carpeta in CARPETAS for ruta in sorted((RUTA_MAPEO / carpeta).glob("*.json"))]
+
+
+##--------------------------------------
 
 def _archivos_de_indicadores() -> list[tuple[str, Path]]:
-    """(modulo, ruta) de cada JSON de familia, en el orden en que se listan los indicadores."""
-    carpetas = [(modulo, modulo) for modulo in MODULOS] + [("", _CARPETA_SIN_GENERAR)]
-    return [(modulo, ruta) for modulo, carpeta in carpetas for ruta in sorted((_RUTA_MAPEO / carpeta).glob("*.json"))]
+    """(modulo, ruta) de cada JSON de familia; los de sin_generar no tienen modulo."""
+    return [(carpeta if carpeta in MODULOS else "", ruta) for carpeta, ruta in archivos_por_carpeta()]
 
 
 ##--------------------------------------
@@ -76,4 +82,4 @@ def catalogo_familias() -> dict[str, dict]:
 
 def catalogo_archivos_extractor() -> dict[str, dict]:
     """catalogos/archivos_extractor.json: {clave: {nombre, nombreSugerido}} de cada archivo que sube el Extractor."""
-    return json.loads((_RUTA_MAPEO / "catalogos" / "archivos_extractor.json").read_text(encoding="utf-8"))
+    return json.loads((RUTA_MAPEO / "catalogos" / "archivos_extractor.json").read_text(encoding="utf-8"))

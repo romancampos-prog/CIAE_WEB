@@ -15,8 +15,12 @@ from edicion.datos.mapeo.archivos_mapeo_Datos import (
     CARPETAS_DE_INDICADORES, escribir_archivo_mapeo, leer_archivo_mapeo, leer_catalogo_familias, ruta_de_familia, ubicar_indicador,
 )
 from edicion.services.indicadores.cambios_indicador_Services import resumen_de_cambios
+from edicion.services.indicadores.completar_indicador_nuevo_Services import completar_indicador_nuevo
 from edicion.services.indicadores.recargar_mapeo_Services import recargar_mapeo_en_memoria
 from edicion.services.indicadores.validar_indicador_Services import errores_del_indicador
+
+# Lo que el editor no muestra: si lo que llega no lo trae, se conserva lo que ya estaba
+CAMPOS_QUE_SE_CONSERVAN = ("nombreArchivoFinal", "mostrarGenerar", "mostrarGrafica", "excel")
 
 
 def _validar_o_rechazar(indicador: dict, carpeta: str) -> None:
@@ -48,6 +52,7 @@ def guardar_indicador(clave: str, indicador: dict, usuario: str, password: str) 
     # 3. Que cambio (si nada, no se escribe)
     contenido = leer_archivo_mapeo(ruta)
     antes = contenido[clave]
+    indicador = {**{campo: antes[campo] for campo in CAMPOS_QUE_SE_CONSERVAN if campo in antes}, **indicador}
     resumen = resumen_de_cambios(antes, indicador)
     if not resumen:
         return "No había cambios que guardar", {"clave": clave, "cambios": []}
@@ -81,13 +86,14 @@ def crear_indicador(clave: str, carpeta: str, indicador: dict, usuario: str, pas
     if carpeta not in CARPETAS_DE_INDICADORES:
         raise HTTPException(status_code=422, detail=f"«{carpeta}» no es una carpeta del mapeo: {', '.join(CARPETAS_DE_INDICADORES)}.")
 
-    # 2. Que se pueda guardar
+    # 2. Completar lo que el editor no pide y que se pueda guardar
+    indicador = completar_indicador_nuevo(clave, carpeta, indicador)
     _validar_o_rechazar(indicador, carpeta)
 
     # 3. Se agrega al final del JSON de su familia en esa carpeta (se crea si no existe)
     ruta = ruta_de_familia(carpeta, familia)
     contenido = leer_archivo_mapeo(ruta) if ruta.exists() else {}
-    despues = _con_fecha_de_hoy({"nombreArchivoFinal": clave, **indicador})
+    despues = _con_fecha_de_hoy(indicador)
     contenido[clave] = despues
 
     version = guardar_version(clave, usuario, None, despues, ["Indicador nuevo"])

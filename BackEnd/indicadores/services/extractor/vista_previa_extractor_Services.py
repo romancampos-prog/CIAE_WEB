@@ -5,6 +5,8 @@ indicador) junto a lo que ya estaba guardado de ese mes y al mes anterior. No es
 guardar, el front manda el mismo archivo a /generar.
 Usado en: Controller/extractor_Controller.py
 """
+import pandas as pd
+
 from datos.excel_subido.lector_excel_Datos import LectorExcel
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
@@ -74,6 +76,24 @@ def _lado_vista_previa(indicador: str, mapeo: IndicadorExtractorMapeo, lado: str
 
 ##--------------------------------------
 
+def _primera_hoja_que_abre(lector: LectorExcel, configs: list[dict]) -> tuple[pd.DataFrame, dict]:
+    """
+    La hoja segun el primer indicador cuya configuracion la encuentre: si uno tiene mal sus columnas,
+    los demas se siguen pudiendo guardar. Si ninguno puede, sale el error del primero.
+    """
+    errores = []
+
+    for config in configs:
+        try:
+            return hoja_del_archivo(lector, config), config
+        except (KeyError, ValueError) as error:
+            errores.append(error)
+
+    raise ValueError(str(errores[0]))
+
+
+##--------------------------------------
+
 def vista_previa_archivo(anio: int, mes: str, nombre_subido: str, contenido: bytes, peso: int, archivo: str) -> tuple[str, dict]:
     """Endpoint de vista previa: (mensaje, datos) sin guardar nada."""
 
@@ -102,12 +122,12 @@ def vista_previa_archivo(anio: int, mes: str, nombre_subido: str, contenido: byt
         return f"No se pudo leer el {vista.nombreArchivo}", vista.model_dump()
 
     try:
-        df = hoja_del_archivo(lector, lados[0][3])
+        df, config_que_abre = _primera_hoja_que_abre(lector, [config for _, _, _, config in lados])
     except ValueError as error:   # ninguna hoja trae las columnas del mapeo (el mensaje dice cual se parecio mas)
         vista.errorArchivo = str(error)
         return f"No se pudo leer el {vista.nombreArchivo}", vista.model_dump()
 
-    periodo = periodo_del_archivo(df, lados[0][3].get("columnasPeriodo"))
+    periodo = periodo_del_archivo(df, config_que_abre.get("columnasPeriodo"))
     vista.filasLeidas = len(df)
 
     if periodo:
