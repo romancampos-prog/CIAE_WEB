@@ -18,7 +18,8 @@ interface Props {
   onCambiar: (receta: (valor: ReglaConValores) => void) => void;
 }
 
-const comoValor = (texto: string): string | number => (/^-?\d+(\.\d+)?$/.test(texto) ? Number(texto) : texto);
+// Solo se vuelve número si no cambia al convertirlo: "01" o "007" son códigos de texto y perderían sus ceros
+const comoValor = (texto: string): string | number => (String(Number(texto)) === texto ? Number(texto) : texto);
 
 /** "es alguno de [chips]", "está entre [a] y [b]", "empieza con [chips]"… Se pegan columnas de Excel enteras. */
 const ReglaYValores = ({ valor, reglas, inicio = 'El valor', onCambiar }: Props) => {

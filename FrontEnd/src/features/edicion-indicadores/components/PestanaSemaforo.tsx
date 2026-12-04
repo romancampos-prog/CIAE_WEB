@@ -30,7 +30,7 @@ const PestanaSemaforo = ({ indicador, onCambiar }: Props) => {
   return (
     <div className="ei-panel">
       <div className="ei-paso"><b>1</b>¿De qué color sale el resultado?</div>
-      <p className="ei-ayuda">Escribe la regla de cada color: <code>&gt;= 80</code>, <code>&lt;= 67.53</code>, <code>&gt; 1.7 a &lt; 2.3</code> o <code>&lt; 1 o &gt; 7</code>. Vacío = ese nivel no aplica.{porGrupo ? ' Este indicador cambia por mes o por tipo de unidad: una fila por cada uno.' : ''}</p>
+      <p className="ei-ayuda">Escribe la regla de cada color: <code>&gt;= 80</code>, <code>&lt;= 67.53</code>, <code>&gt; 1.7 a &lt; 2.3</code> o <code>&lt; 1 o &gt; 7</code>. Esperado y Bajo son obligatorios; Medio vacío = no aplica.{porGrupo ? ' Este indicador cambia por mes o por tipo de unidad: una fila por cada uno.' : ''}</p>
       <div className="ei-tabla-scroll">
         <table className="ei-tabla-semaforo">
           <thead><tr><th>{porGrupo ? 'Mes / tipo' : ''}</th>{NIVELES.map(n => <th key={n}><span className={`ei-punto ei-punto--${n.toLowerCase()}`} />{n}</th>)}</tr></thead>
@@ -39,7 +39,7 @@ const PestanaSemaforo = ({ indicador, onCambiar }: Props) => {
               <tr key={grupo}>
                 <th scope="row">{grupo}</th>
                 {NIVELES.map(n => (
-                  <td key={n}><input className="ei-inp ei-mono" aria-label={`${grupo} · ${n}`} value={reglas[n] ?? ''} placeholder="no aplica" onChange={e => cambiar(grupo, n, e.target.value)} /></td>
+                  <td key={n}><input className="ei-inp ei-mono" aria-label={`${grupo} · ${n}`} value={reglas[n] ?? ''} placeholder={n === 'Medio' ? 'no aplica' : 'obligatorio'} onChange={e => cambiar(grupo, n, e.target.value)} /></td>
                 ))}
               </tr>
             ))}

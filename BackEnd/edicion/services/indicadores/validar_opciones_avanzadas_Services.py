@@ -13,8 +13,13 @@ LETRA_DE_COLUMNA = re.compile(r"^[A-Z]{1,3}$")
 CAMPOS_MES_DEL_REPORTE = ("columnaFechaNacimiento", "columnaFechaDefuncion", "diaDeCorte", "desfaseMeses", "edadMaximaDias")
 
 
-def _letras_mal(letras, donde: str) -> list[str]:
-    return [f"{donde}: «{letra}» no es una letra de columna." for letra in letras if not LETRA_DE_COLUMNA.match(str(letra))]
+def letras_mal(letras, donde: str) -> list[str]:
+    # "_0" / "_0:A": llave provisional del editor (sin letra, o con la letra de otra condicion)
+    return [
+        f"{donde}: hay una columna sin letra o con una letra repetida." if str(letra).startswith("_")
+        else f"{donde}: «{letra}» no es una letra de columna."
+        for letra in letras if not LETRA_DE_COLUMNA.match(str(letra))
+    ]
 
 
 ##--------------------------------------
@@ -25,9 +30,7 @@ def _errores_grupos(lado: str, grupos: list) -> list[str]:
         donde = f"{lado} · grupo de columnas {numero}"
         if not grupo.get("columnas"):
             errores.append(f"{donde}: elige al menos una columna.")
-        if not grupo.get("filtro"):
-            errores.append(f"{donde}: falta al menos un valor.")
-        errores += _letras_mal((grupo.get("columnas") or {}).keys(), donde)
+        errores += letras_mal((grupo.get("columnas") or {}).keys(), donde)
     return errores
 
 
@@ -39,7 +42,7 @@ def _errores_alternativas(lado: str, alternativas: list) -> list[str]:
         donde = f"{lado} · alternativa {numero}"
         if not alternativa:
             errores.append(f"{donde}: no tiene condiciones (quítala o agrégale una).")
-        errores += _letras_mal(alternativa.keys(), donde)
+        errores += letras_mal(alternativa.keys(), donde)
     return errores
 
 
@@ -90,8 +93,8 @@ def errores_avanzados(lado: str, bloque: dict) -> list[str]:
 
     # 3. Tomar un valor por unidad (IAAS)
     if bloque.get("modoExtraccion") == "FILTRO_UNIDAD_VALOR":
-        errores += _letras_mal((bloque.get("columnaUnidad") or {}).keys(), f"{lado} · columna de la unidad")
-        errores += _letras_mal((bloque.get("tomarValor") or {}).keys(), f"{lado} · columna del valor")
+        errores += letras_mal((bloque.get("columnaUnidad") or {}).keys(), f"{lado} · columna de la unidad")
+        errores += letras_mal((bloque.get("tomarValor") or {}).keys(), f"{lado} · columna del valor")
         if len(bloque.get("columnaUnidad") or {}) != 1 or len(bloque.get("tomarValor") or {}) != 1:
             errores.append(f"{lado}: «tomar un valor por unidad» lleva una columna de unidad y una columna del valor.")
 

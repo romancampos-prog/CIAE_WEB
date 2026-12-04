@@ -32,7 +32,8 @@ def probar_indicador(clave: str, carpeta: str | None, indicador: dict, ano: int,
         raise HTTPException(422, "No se probó. Revisa:\n" + "\n".join(errores))
 
     try:
-        mapeo = IndicadorFTPMapeo.model_validate(indicador)
+        # "modulo" no va escrito en el JSON (lo da la carpeta) y un indicador nuevo aun no tiene fecha
+        mapeo = IndicadorFTPMapeo.model_validate({"fechaModificacion": "", **indicador, "modulo": "ftp"})
     except ValidationError as error:
         raise HTTPException(422, f"Lo editado no tiene la forma de un indicador del FTP: {error}")
 

@@ -1,5 +1,6 @@
 // propios
 import type { GrupoColumnas, OpcionConNombre } from '@/types/api/edicion/edicion';
+import { cambiarLetra, letraDeLlave, letraRepetida, llaveLibre, quitarLlave } from '@/features/edicion-indicadores/utils/llavesDeColumna';
 import ColumnaLetraNombre from './ColumnaLetraNombre';
 import ReglaYValores from './ReglaYValores';
 
@@ -37,13 +38,11 @@ const GruposDeColumnas = ({ grupos, referencia, reglas, onCambiar }: Props) => {
               </select>
             </div>
             {columnas.map(([letra, nombre], j) => (
-              <ColumnaLetraNombre key={j} etiqueta={`Columna ${j + 1}`} letra={letra.startsWith('_') ? '' : letra} nombre={nombre} referencia={referencia}
-                onCambiar={(nueva, nuevoNombre) => cambiarGrupo(i, g => {
-                  g.columnas = Object.fromEntries(Object.entries(g.columnas).map(([k, v]) => (k === letra ? [nueva || `_${j}`, nuevoNombre] : [k, v])));
-                })}
-                onQuitar={() => cambiarGrupo(i, g => { delete g.columnas[letra]; })} />
+              <ColumnaLetraNombre key={j} etiqueta={`Columna ${j + 1}`} letra={letraDeLlave(letra)} repetida={letraRepetida(letra)} nombre={nombre} referencia={referencia}
+                onCambiar={(nueva, nuevoNombre) => cambiarGrupo(i, g => { g.columnas = cambiarLetra(g.columnas, letra, nueva, nuevoNombre); })}
+                onQuitar={() => cambiarGrupo(i, g => { g.columnas = quitarLlave(g.columnas, letra); })} />
             ))}
-            <button type="button" className="ei-agregar ei-alinear-inicio" onClick={() => cambiarGrupo(i, g => { let n = columnas.length; while (`_${n}` in g.columnas) n += 1; g.columnas[`_${n}`] = ''; })}>
+            <button type="button" className="ei-agregar ei-alinear-inicio" onClick={() => cambiarGrupo(i, g => { g.columnas[llaveLibre(g.columnas)] = ''; })}>
               ＋ Agregar columna al grupo
             </button>
             <ReglaYValores valor={grupo} reglas={reglas} inicio="El valor de la columna"

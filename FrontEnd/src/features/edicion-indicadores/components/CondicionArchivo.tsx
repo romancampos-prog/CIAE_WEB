@@ -6,6 +6,7 @@ import ReglaYValores from './ReglaYValores';
 interface Props {
   numero: number;
   letra: string;
+  repetida: boolean;
   condicion: CondicionFiltro;
   referencia: Record<string, string> | null;
   reglas: OpcionConNombre[];
@@ -15,10 +16,10 @@ interface Props {
 }
 
 /** "Contar solo las filas donde la columna X es alguno de / está entre / empieza con…" */
-const CondicionArchivo = ({ numero, letra, condicion, referencia, reglas, onCambiarColumna, onCambiar, onQuitar }: Props) => (
+const CondicionArchivo = ({ numero, letra, repetida, condicion, referencia, reglas, onCambiarColumna, onCambiar, onQuitar }: Props) => (
   <div className="ei-condicion">
     <div className="ei-fila-entre"><b>Condición {numero}</b><button type="button" className="ei-quitar" onClick={onQuitar}>Quitar condición</button></div>
-    <ColumnaLetraNombre etiqueta="Columna" letra={letra} nombre={condicion.nombreColumna ?? ''} referencia={referencia} onCambiar={onCambiarColumna} />
+    <ColumnaLetraNombre etiqueta="Columna" letra={letra} repetida={repetida} nombre={condicion.nombreColumna ?? ''} referencia={referencia} onCambiar={onCambiarColumna} />
     <ReglaYValores valor={condicion} reglas={reglas} onCambiar={onCambiar} />
   </div>
 );

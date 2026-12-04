@@ -7,6 +7,8 @@ interface Props {
   etiqueta: string;
   letra: string;
   nombre: string;
+  /** La letra ya la usa otra condición o columna: así no se puede guardar. */
+  repetida?: boolean;
   /** Encabezados de referencia {letra: nombre}; null si no hay. */
   referencia: Record<string, string> | null;
   onCambiar: (letra: string, nombre: string) => void;
@@ -14,9 +16,9 @@ interface Props {
 }
 
 /** Una columna se elige con su letra y el nombre de su encabezado; con referencia, el nombre se llena solo. */
-const ColumnaLetraNombre = ({ etiqueta, letra, nombre, referencia, onCambiar, onQuitar }: Props) => {
+const ColumnaLetraNombre = ({ etiqueta, letra, nombre, repetida, referencia, onCambiar, onQuitar }: Props) => {
   const id = useId();
-  const estado = estadoDeColumna(letra, nombre, referencia);
+  const estado = repetida ? { tono: 'aviso', texto: 'esa letra ya está en otra' } : estadoDeColumna(letra, nombre, referencia);
 
   const cambiarLetra = (texto: string) => {
     const nueva = texto.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);

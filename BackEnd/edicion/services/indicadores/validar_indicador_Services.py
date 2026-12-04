@@ -2,6 +2,7 @@
 Revisa que un indicador editado se pueda guardar: la forma general (ficha, reporte, formula, semaforo)
 y lo propio de cada fuente con los mismos modelos que usa el motor de extraccion. Regresa la lista de
 errores en palabras sencillas; vacia = se puede guardar.
+El semaforo, las formulas y los valores de las condiciones se revisan en sus propios archivos validar_*.
 Usado en: edicion/services/indicadores/guardar_indicador_Services.py
 """
 import re
@@ -11,7 +12,10 @@ from pydantic import ValidationError
 from compartido.extraccion_excel.motor_extraccion_Services import MODELOS_DETALLE
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import CARPETAS, codigo_base
 from edicion.schemas.model.indicador_editable_Model import IndicadorEditable, IndicadorSinGenerar
-from edicion.services.indicadores.validar_opciones_avanzadas_Services import errores_avanzados
+from edicion.services.indicadores.validar_condiciones_Services import errores_de_condiciones
+from edicion.services.indicadores.validar_formulas_Services import errores_de_formula
+from edicion.services.indicadores.validar_opciones_avanzadas_Services import errores_avanzados, letras_mal
+from edicion.services.indicadores.validar_semaforo_Services import errores_del_semaforo
 
 MODOS_FTP = ("INTERSECCION_COLUMNA", "INTERSECCION_FILA", "ULTIMA_FILA")
 FUENTES_DE_ARCHIVO = ("extractor", "xlsxWeb")
@@ -31,6 +35,25 @@ def _letras_de(detalle: dict) -> list[str]:
     if detalle.get("columna"):
         letras.append(detalle["columna"])
     return letras
+
+
+##--------------------------------------
+
+def _errores_de_posicion(donde: str, detalle: dict) -> list[str]:
+    """Lo que el modelo deja pasar vacio: sin columna de busqueda se buscaria en la ultima columna de la hoja."""
+    errores = []
+    if detalle["modoExtraccion"] == "INTERSECCION_COLUMNA":
+        if not str(detalle.get("columna", "")).strip():
+            errores.append(f"{donde}: falta la columna donde se busca el renglón.")
+        if not str(detalle.get("buscar", "")).strip():
+            errores.append(f"{donde}: falta el texto que se busca.")
+    if detalle["modoExtraccion"] == "INTERSECCION_FILA":
+        filas = detalle.get("fila") or []
+        if not filas or any(int(fila) < 1 for fila in filas):
+            errores.append(f"{donde}: indica el número de renglón (del 1 en adelante).")
+    if not detalle.get("columna_dato"):
+        errores.append(f"{donde}: elige al menos una columna con el dato.")
+    return errores
 
 
 ##--------------------------------------
@@ -57,6 +80,8 @@ def _errores_ftp(lado: str, bloque: dict, listas_del_indicador: set[str]) -> lis
             MODELOS_DETALLE[modo].model_validate(detalle)
         except ValidationError as error:
             errores += _mensajes_de(error, donde)
+            continue
+        errores += _errores_de_posicion(donde, detalle)
         errores += [
             f"{donde}: «{letra}» no es una letra de columna."
             for letra in _letras_de(detalle) if not LETRA_DE_COLUMNA.match(str(letra)) and letra not in listas_del_indicador
@@ -74,6 +99,18 @@ def _columnas_por_mes(indicador: dict) -> set[str]:
 
 ##--------------------------------------
 
+def _errores_columnas_por_mes(indicador: dict) -> list[str]:
+    tablas = dict(indicador.get("COLUMNAS_POR_MES") or {})
+    if indicador.get("MESES_CIP01"):
+        tablas["MESES_CIP01"] = indicador["MESES_CIP01"]
+    return [
+        f"Columnas por mes · {nombre}: en el mes {mes}, «{letra}» no es una letra de columna."
+        for nombre, tabla in tablas.items() for mes, letra in tabla.items() if not LETRA_DE_COLUMNA.match(str(letra))
+    ]
+
+
+##--------------------------------------
+
 def _errores_archivo(lado: str, bloque: dict) -> list[str]:
     modo = bloque.get("modoExtraccion")
     if modo not in MODELOS_DETALLE:
@@ -83,11 +120,12 @@ def _errores_archivo(lado: str, bloque: dict) -> list[str]:
     try:
         MODELOS_DETALLE[modo].model_validate(bloque)
     except ValidationError as error:
-        errores += _mensajes_de(error, lado)
+        return _mensajes_de(error, lado)
 
     letras = list((bloque.get("filtroColumna") or {}).keys())
-    errores += [f"{lado}: «{letra}» no es una letra de columna en las condiciones." for letra in letras if not LETRA_DE_COLUMNA.match(letra)]
+    errores += letras_mal(letras, f"{lado} · condiciones")
     errores += errores_avanzados(lado, bloque)
+    errores += errores_de_condiciones(lado, bloque)
     return errores
 
 
@@ -95,9 +133,39 @@ def _errores_archivo(lado: str, bloque: dict) -> list[str]:
 
 def _errores_poblacion(lado: str, bloque: dict) -> list[str]:
     sexo = bloque.get("sexo") or {}
-    if not sexo or not any(sexo.values()):
+    if not sexo or not all(sexo.values()):
         return [f"{lado}: elige al menos un grupo de edad de la población."]
     return []
+
+
+##--------------------------------------
+
+def _fuentes_de_la_formula(lado: str, bloque: dict) -> dict[str, int | None]:
+    """Lo que la formula de ese lado puede usar: los reportes o grupos de poblacion con sus columnas;
+    en lo demas (archivo, captura, censo) los conteos 'numerador'/'denominador'."""
+    fuente = bloque.get("fuente")
+
+    if fuente == "ftp":
+        return {
+            codigo: len(d.get("columna_dato") or []) * (len(d.get("fila") or []) if d.get("modoExtraccion") == "INTERSECCION_FILA" else 1)
+            for codigo, d in (bloque.get("archivo") or {}).items()
+        }
+    if fuente == "poblacionInfoSalud":
+        return {grupo: len(columnas) for grupo, columnas in (bloque.get("sexo") or {}).items()}
+
+    return {"numerador": None, "denominador": None}
+
+
+##--------------------------------------
+
+def _errores_de_formulas(reporte: dict) -> list[str]:
+    operacion = reporte["operacion"]
+    errores = []
+
+    for lado in ("numerador", "denominador"):
+        errores += errores_de_formula(f"Fórmula del {lado}", operacion[lado], _fuentes_de_la_formula(lado, reporte[lado]))
+
+    return errores + errores_de_formula("Fórmula del resultado", operacion["resultado"], {"numerador": None, "denominador": None})
 
 
 ##--------------------------------------
@@ -113,20 +181,27 @@ def errores_del_indicador(indicador: dict, carpeta: str) -> list[str]:
     except ValidationError as error:
         return _mensajes_de(error, "Indicador")
 
-    # 2. Cada lado segun de donde sale
-    errores = []
+    # 2. El semaforo
+    errores = errores_del_semaforo(indicador["semaforo"])
+
+    # 3. Cada lado segun de donde sale
+    errores_de_lados = _errores_columnas_por_mes(indicador)
 
     for lado in ("numerador", "denominador"):
         bloque = indicador["reporte"][lado]
         fuente = bloque.get("fuente")
 
         if fuente == "ftp":
-            errores += _errores_ftp(lado, bloque, _columnas_por_mes(indicador))
+            errores_de_lados += _errores_ftp(lado, bloque, _columnas_por_mes(indicador))
         elif fuente in FUENTES_DE_ARCHIVO:
-            errores += _errores_archivo(lado, bloque)
+            errores_de_lados += _errores_archivo(lado, bloque)
         elif fuente == "poblacionInfoSalud":
-            errores += _errores_poblacion(lado, bloque)
+            errores_de_lados += _errores_poblacion(lado, bloque)
         elif fuente not in FUENTES_SIN_DETALLE:
-            errores.append(f"{lado}: falta elegir de dónde sale.")
+            errores_de_lados.append(f"{lado}: falta elegir de dónde sale.")
 
-    return errores
+    # 4. Las formulas, solo si los lados estan completos (si no, no se sabe que pueden usar)
+    if not errores_de_lados:
+        errores_de_lados = _errores_de_formulas(indicador["reporte"])
+
+    return errores + errores_de_lados

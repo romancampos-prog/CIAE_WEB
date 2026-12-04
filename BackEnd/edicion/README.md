@@ -27,6 +27,10 @@ Al guardar (`guardar_indicador_Services`):
 2. Validación (`validar_indicador_Services`): forma general con `schemas/model/indicador_editable_Model.py`
    y cada lado con los modelos del motor (`MODELOS_DETALLE`); reportes del FTP contra el catálogo
    (`codigo_base`, acepta sufijos como `IN33_MF`). Los de `sin_generar` solo exigen ficha y periodicidad.
+   Además: `validar_semaforo_Services` (Esperado y Bajo obligatorios, reglas legibles),
+   `validar_formulas_Services` (bien escritas, solo datos de ese lado, sin pedir más columnas de las
+   elegidas, sin código) y `validar_condiciones_Services` (rangos, listas y textos no vacíos; un conteo
+   sin condiciones no pasa); columna, texto buscado, renglón y columnas del FTP no pueden ir vacíos.
    Las opciones avanzadas de los lados de archivo se revisan en `validar_opciones_avanzadas_Services`
    (grupos de columnas, alternativas «o», `catalogoUnidades`, `columnasPeriodo`, `mesDelReporte`,
    `ceroEsSinDato`, `columnaUnidad`/`tomarValor`).
