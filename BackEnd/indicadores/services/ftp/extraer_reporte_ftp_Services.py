@@ -1,26 +1,18 @@
 """
-Leer un reporte SIAIS en la carpeta del FTP de cada una de las 46 unidades: navegar, bajar el
-Excel y sacar de el cada lado (numerador/denominador) con el motor de extraccion. Un fallo en
-una unidad no detiene a las demas (queda None y se registra).
+Leer un reporte SIAIS ya bajado de las 46 unidades (services/ftp/descargar_reporte_ftp_Services.py)
+y sacar de el cada lado (numerador/denominador) con el motor de extraccion. Un fallo en una
+unidad no detiene a las demas (queda None y se registra).
 Usado en: services/ftp/extraer_indicador_ftp_Services.py
 """
-from ftplib import FTP
+import io
 from typing import Any
 
 import pandas as pd
 
 from compartido.extraccion_excel.encabezado_columnas_Services import columnas_con_otro_encabezado
 from compartido.extraccion_excel.motor_extraccion_Services import extraer
-from compartido.ftp_imss.catalogo_reportes_ftp_Datos import es_de_piramides
-from compartido.ftp_imss.navegacion_ftp_Datos import descargar_archivo, navegar_alguna_ruta
-from compartido.ftp_imss.reportes_siais_ftp_Datos import elegir_archivo_del_periodo, listar_reportes, rutas_de_la_unidad
-from schemas.model.generacion_ftp_Model import LogErrores
+from schemas.model.generacion_ftp_Model import DescargaUnidad, LogErrores
 from services.ftp.errores_extraccion_ftp_Services import registrar_error
-from shared.UNIDADES import CLAVE_UNIDADES_F, NOMBREUNIDADESARCHIVO, UNIDADES_FINALES, UNIDADES_PREVIOS
-
-# La clave del catalogo, no la de la carpeta mensual: no siempre coinciden
-# (Salvatierra: carpeta 111302, PB02 111303).
-_CLAVE_POR_UNIDAD = {nombre: clave for clave, nombre in CLAVE_UNIDADES_F.items()}
 
 
 def extraer_lados_del_excel(
@@ -74,60 +66,38 @@ def extraer_lados_del_excel(
 ##--------------------------------------
 
 def extraer_reporte_de_unidades(
-    ftp: FTP, reporte: str, ano: str, mes: str, semana: int | None,
+    descargas: dict[str, DescargaUnidad], reporte: str, mes: str,
     detalles_por_lado: dict[str, dict[str, Any]], columnas_por_mes: dict[str, dict[str, str]],
     unidades_sin_servicio: list[str], log: LogErrores,
 ) -> dict[str, dict[str, list[float] | None] | None]:
     """
-    Lee un reporte en la carpeta de cada unidad. Regresa {unidad: valores por lado, o None si no
-    se pudo}; un fallo en una unidad no detiene a las demas (queda None y se registra).
+    Lee el reporte ya bajado de cada unidad, en serie y en el orden de las unidades (asi las
+    restricciones salen en el mismo orden). Regresa {unidad: valores por lado, o None si no se pudo};
+    un fallo en una unidad no detiene a las demas (queda None y se registra).
     """
-    unidades_ruta = UNIDADES_PREVIOS if semana is not None else UNIDADES_FINALES
-    de_piramides  = es_de_piramides(reporte)
     valores_por_unidad: dict[str, dict[str, list[float] | None] | None] = {}
 
-    for unidad_ruta, unidad in zip(unidades_ruta, NOMBREUNIDADESARCHIVO):
-        # Las rutas salen de compartido/ftp_imss/catalogo_ftp.json (piramides: una sola carpeta del año, sin mes ni semana).
-        rutas = rutas_de_la_unidad(reporte, ano, mes, unidad_ruta, semana)
-        carpeta = rutas[0]
+    for unidad, descarga in descargas.items():
+        valores_por_unidad[unidad] = None
+
+        if descarga.duplicado:
+            registrar_error(log, "ARCHIVO_DUPLICADO", unidad, reporte, descarga.carpeta)
+
+        if descarga.contenido is None:
+            registrar_error(log, descarga.id_error, unidad, reporte, descarga.mensaje)
+            continue
 
         try:
-            carpeta, navegacion = navegar_alguna_ruta(ftp, rutas)
-
-            if not navegacion.ok:
-                registrar_error(log, "RUTA_INVALIDA", unidad, reporte,
-                                f"{carpeta}  ✗ fallo en: '{navegacion.segmento_fallido}' — {navegacion.diagnostico}")
-                valores_por_unidad[unidad] = None
-                continue
-
-            clave = _CLAVE_POR_UNIDAD.get(unidad) if de_piramides else None
-
-            if de_piramides and not clave:
-                registrar_error(log, "ARCHIVO_NO_ENCONTRADO", unidad, reporte, f"{carpeta} · la unidad no tiene clave en CLAVE_UNIDADES_F")
-                valores_por_unidad[unidad] = None
-                continue
-
-            archivos = listar_reportes(ftp, reporte, clave)
-
-            if len(archivos) > 1:
-                registrar_error(log, "ARCHIVO_DUPLICADO", unidad, reporte, carpeta)
-
-            if not archivos:
-                registrar_error(log, "ARCHIVO_NO_ENCONTRADO", unidad, reporte, carpeta)
-                valores_por_unidad[unidad] = None
-                continue
-
-            archivo = elegir_archivo_del_periodo(archivos, ano, mes)
-            valores, id_error, mensaje = extraer_lados_del_excel(descargar_archivo(ftp, archivo), detalles_por_lado, mes, columnas_por_mes)
+            valores, id_error, mensaje = extraer_lados_del_excel(io.BytesIO(descarga.contenido), detalles_por_lado, mes, columnas_por_mes)
             valores_por_unidad[unidad] = valores
 
             if id_error:
                 # Si la unidad no maneja ese servicio, la etiqueta faltante es esperada, no una falla.
                 if id_error == "ETIQUETA_NO_ENCONTRADA" and unidad in unidades_sin_servicio:
                     id_error = "SERVICIO_NO_APLICA"
-                registrar_error(log, id_error, unidad, reporte, mensaje or carpeta)
+                registrar_error(log, id_error, unidad, reporte, mensaje or descarga.carpeta)
         except Exception as error:
-            registrar_error(log, "DESCARGA_FALLIDA", unidad, reporte, f"{carpeta} · {error}")
+            registrar_error(log, "DESCARGA_FALLIDA", unidad, reporte, f"{descarga.carpeta} · {error}")
             valores_por_unidad[unidad] = None
 
     return valores_por_unidad

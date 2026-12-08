@@ -41,3 +41,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 FTP_SERVER = os.getenv("FTP_SERVER")
 FTP_USER   = os.getenv("FTP_USER")
 FTP_PASS   = os.getenv("FTP_PASS")
+
+# Conexiones a la vez al bajar los reportes de las 46 unidades. El FTP (FileZilla Server 0.9.41)
+# no anuncia su limite y es institucional: 3 ya da casi toda la ganancia (4 midio 3.3x, 6 solo 3.9x).
+FTP_CONEXIONES_SIMULTANEAS = 3

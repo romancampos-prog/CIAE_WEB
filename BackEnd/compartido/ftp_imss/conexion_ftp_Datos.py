@@ -26,6 +26,24 @@ def conectar_ftp() -> FTP | None:
 
 ##--------------------------------------
 
+def conectar_varias_ftp(cantidad: int) -> list[FTP]:
+    """
+    Hasta `cantidad` conexiones. Si la primera falla regresa []; si una extra falla (ej. el servidor
+    limita conexiones) se sigue con las que ya abrieron, sin reintentar.
+    """
+    conexiones = []
+
+    for _ in range(cantidad):
+        ftp = conectar_ftp()
+        if not ftp:
+            break
+        conexiones.append(ftp)
+
+    return conexiones
+
+
+##--------------------------------------
+
 def desconectar_ftp(ftp: FTP | None) -> None:
     if not ftp:
         return

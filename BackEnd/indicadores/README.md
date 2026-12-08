@@ -150,7 +150,8 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 |---|---|
 | `ftp/pagina_generar_ftp_Services.py` | Indicadores de la página Generar FTP y meses ya generados |
 | `ftp/extraer_indicador_ftp_Services.py` | Agrupa por reporte, conecta y junta lo leído + población |
-| `ftp/extraer_reporte_ftp_Services.py` | Recorre las 46 unidades, baja cada reporte una vez y extrae los dos lados |
+| `ftp/descargar_reporte_ftp_Services.py` | Baja un reporte de las 46 unidades repartiéndolas entre varias conexiones (solo baja) |
+| `ftp/extraer_reporte_ftp_Services.py` | Lee lo bajado de cada unidad, en serie, y extrae los dos lados |
 | `ftp/errores_extraccion_ftp_Services.py` | Registrar un error ("restricción"); el catálogo está en `compartido/ftp_imss/catalogo_errores_ftp.py` (también lo usa epidemiología) |
 | `ftp/calcular_indicador_ftp_Services.py` | Fórmulas por unidad + `TOTAL_OOAD` |
 | `ftp/generar_indicador_ftp_Services.py` | Generar / regenerar un indicador |
@@ -355,10 +356,16 @@ del FTP no congela el servidor.
 
 1. **Validar.** `semana` vacía, `"None"` o ausente = mes definitivo.
 2. **Mapeo.** `cargar_indicador_ftp(indicador)`.
-3. **Extracción** (`extraer_indicador_ftp_Services.extraer_indicador`, que recorre las unidades con `extraer_reporte_ftp_Services`):
+3. **Extracción** (`extraer_indicador_ftp_Services.extraer_indicador`: baja con `descargar_reporte_ftp_Services` y lee con `extraer_reporte_ftp_Services`):
    - Agrupa lo que pide el mapeo **por reporte real** (`IN33_MF` e `IN33_40` son el mismo
      `IN33`): cada archivo se baja **una sola vez** por unidad, aunque lo usen numerador y
      denominador o dos hojas.
+   - Baja las 46 unidades con `FTP_CONEXIONES_SIMULTANEAS` conexiones a la vez (3, en
+     `configs/settings.py`; si una extra no abre sigue con las que abrieron) y después lee y
+     registra errores **en serie, en el orden de las unidades**. Al generar una categoría, un
+     reporte que piden varios indicadores se baja una sola vez (`DescargasFTP`, vive solo esa
+     petición). Medido oct 2026, 21 indicadores: 100 s → 41 s (3 conexiones) → 30 s (compartiendo
+     descargas), resultados idénticos.
    - Para cada una de las 46 unidades arma la ruta:
      - definitivo: `01. DATAMARTEM/ArchsDataMart_{año}/{año}{mes}/{carpeta}/1.SIAIS_Reportes/{subcarpeta}`
      - semanal: `01. DATAMARTEM/ArchsData_Previos_{año}/{año}{mes}/{carpeta}/1.SIAIS_Reportes/Semana_{n}/{subcarpeta}_S{n}`

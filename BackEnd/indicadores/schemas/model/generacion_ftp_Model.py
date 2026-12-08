@@ -3,9 +3,28 @@ FTP: errores de extraccion (por tipo, con las unidades y rutas afectadas) y lo q
 generar un indicador o una categoria.
 Usado en: services/ftp/*
 """
+from typing import NamedTuple
+
 from pydantic import BaseModel, Field
 
 from schemas.model.unidad_resultado_Model import UnidadSemaforizada
+
+
+class DescargaUnidad(NamedTuple):
+    """Lo que se bajo del FTP para un reporte en una unidad: el archivo, o por que no se pudo."""
+    carpeta:   str
+    contenido: bytes | None = None
+    duplicado: bool = False
+    id_error:  str | None = None
+    mensaje:   str | None = None
+
+
+# Descargas de una generacion, por (reporte, año, mes, semana): si otro indicador pide el mismo
+# reporte no se vuelve a bajar. Vive solo lo que dura la peticion.
+DescargasFTP = dict[tuple[str, str, str, int | None], dict[str, DescargaUnidad]]
+
+
+##--------------------------------------
 
 
 class RutaAfectada(BaseModel):

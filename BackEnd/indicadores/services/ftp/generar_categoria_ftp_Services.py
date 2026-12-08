@@ -6,7 +6,7 @@ Usado en: Controller/ftp_Controller.py
 from fastapi import HTTPException
 
 from compartido.validar_archivo_Services import exigir_contrasena
-from schemas.model.generacion_ftp_Model import ResultadoCategoria, ResultadoGeneracion
+from schemas.model.generacion_ftp_Model import DescargasFTP, ResultadoCategoria, ResultadoGeneracion
 from services.ftp.generar_indicador_ftp_Services import generar_indicador_ftp
 from services.informacion.lista_indicadores_Services import todos_los_indicadores
 
@@ -25,12 +25,14 @@ def generar_categoria(categoria: str, ano: str, mes: str, semana: str | None = N
     if not categoria_ftp:
         raise HTTPException(status_code=404, detail=f"Categoría '{categoria}' no encontrada")
 
-    # Pasos 3 a 6 de cada indicador en generar_indicador_ftp; si uno falla los demas siguen
+    # Pasos 3 a 6 de cada indicador en generar_indicador_ftp; si uno falla los demas siguen.
+    # Un reporte que piden varios indicadores (ej. CAMA, S_Ob) se baja del FTP una sola vez.
     resultados: dict[str, ResultadoGeneracion | str] = {}
+    descargas: DescargasFTP = {}
 
     for indicador in categoria_ftp.indicadores:
         try:
-            resultados[indicador] = generar_indicador_ftp(indicador, ano, mes, semana)
+            resultados[indicador] = generar_indicador_ftp(indicador, ano, mes, semana, descargas)
         except Exception as error:
             resultados[indicador] = str(error)
 

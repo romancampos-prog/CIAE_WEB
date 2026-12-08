@@ -8,15 +8,18 @@ from datos.bd_ciae.guardar_mes_Datos import guardar_mes_definitivo
 from datos.bd_ciae.poblacion_Datos import texto_poblacion_vigente
 from datos.bd_ciae.semanal_Datos import borrar_mes_semanal, guardar_mes_semanal
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_ftp
-from schemas.model.generacion_ftp_Model import ErrorExtraccion, ResultadoGeneracion, RutaAfectada
+from schemas.model.generacion_ftp_Model import DescargasFTP, ErrorExtraccion, ResultadoGeneracion, RutaAfectada
 from schemas.model.mapeo_comun_Model import FuentePoblacionInfoSalud
 from services.ftp.calcular_indicador_ftp_Services import calcular_indicador
 from services.ftp.extraer_indicador_ftp_Services import extraer_indicador
 from services.semaforo.color_semaforo_Services import semaforizar_unidades
 
 
-def generar_indicador_ftp(indicador: str, ano: str, mes: str, semana: str | int | None = None) -> ResultadoGeneracion:
-    """Genera un indicador de un mes (semanal si trae semana) y lo guarda; regresa sus unidades y restricciones."""
+def generar_indicador_ftp(indicador: str, ano: str, mes: str, semana: str | int | None = None, descargas: DescargasFTP | None = None) -> ResultadoGeneracion:
+    """
+    Genera un indicador de un mes (semanal si trae semana) y lo guarda; regresa sus unidades y restricciones.
+    `descargas`: los reportes ya bajados por otros indicadores de la misma categoria.
+    """
 
     # 1. Validar lo recibido: la semana llega como texto ("", "None", "3"); sin semana es el mes definitivo
     semana = None if semana is None or str(semana).strip() in ("", "None", "none") else int(semana)
@@ -25,7 +28,7 @@ def generar_indicador_ftp(indicador: str, ano: str, mes: str, semana: str | int 
     mapeo = cargar_indicador_ftp(indicador)
 
     # 3. Extracción (numerador y denominador): los reportes del FTP de las 46 unidades
-    extraidos, errores = extraer_indicador(indicador, ano, mes, semana, mapeo)
+    extraidos, errores = extraer_indicador(indicador, ano, mes, semana, mapeo, descargas)
 
     # 4. Cálculo del resultado: las formulas del mapeo por unidad y el TOTAL_OOAD
     resultados, errores_calculo = calcular_indicador(extraidos, mapeo.reporte.operacion)
