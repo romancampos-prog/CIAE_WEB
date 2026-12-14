@@ -3,6 +3,8 @@
 export interface ArchivoDeIndicador {
   /** Nombre legible ("SUI-13"). */
   archivo: string;
+  /** De qué plataforma se baja ("InfoSalud / IFU", "Extractor", "INDOQ"). */
+  plataforma?: string | null;
   requerido: boolean;
   uso: string;
 }
@@ -36,9 +38,12 @@ export interface ArchivoExtractor {
   requerido: boolean;
   /** Un solo archivo trae todos los meses (Parte II): al subirlo se generan los meses cerrados. */
   todoElAnio?: boolean;
+  /** El archivo no dice de qué mes es: se confirma al subirlo y reemplazarlo pide contraseña de administrador. */
+  confirmarMes?: boolean;
   uso: string;
   indicadores: string[];
-  /** De dónde se baja el archivo, si hace falta decirlo (INDOQC). */
+  plataforma?: string | null;
+  /** Pasos para bajar el archivo, si hace falta decirlos (INDOQC). */
   instrucciones?: string | null;
   meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null }[];
 }

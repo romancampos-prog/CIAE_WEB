@@ -38,6 +38,7 @@ class IndicadorGenerarIAAS(IndicadorGenerar):
 
 class ArchivoIndicadorExtractor(BaseModel):
     archivo:   str                             # nombre legible ("SUI-13")
+    plataforma: str | None = None              # de donde se baja ("InfoSalud / IFU", "Extractor")
     requerido: bool
     uso:       str
 

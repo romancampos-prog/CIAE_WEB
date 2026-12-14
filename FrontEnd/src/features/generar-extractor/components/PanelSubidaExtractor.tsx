@@ -20,11 +20,12 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const estado = estadoDelPanel?.estado;
   const visual = (estado && ESTADO_MES[estado]) || ESTADO_MES.pendiente;
   const yaSubido = estado === 'completo' || estado === 'parcial';
-  // Solo los archivos que no traen fecha (INDOQC) llegan con periodo: hay que confirmarlo.
+  // Los archivos que no dicen de qué mes son (INDOQC, IFU) los confirma quien los sube.
+  const pideConfirmar = !!archivoDelPanel.confirmarMes;
   const periodo = estadoDelPanel?.periodo;
-  const faltaConfirmar = !!periodo && confirmado !== ex.archivoSeleccionado;
-  // Sin fecha en el archivo, reemplazar un mes ya cargado lo autoriza un administrador.
-  const pideAdmin = !!periodo && yaSubido;
+  const faltaConfirmar = pideConfirmar && confirmado !== ex.archivoSeleccionado;
+  // Y reemplazar un mes ya cargado lo autoriza un administrador.
+  const pideAdmin = pideConfirmar && yaSubido;
 
   return (
     <div className="exa-capa" onClick={ex.cerrarPanel}>
@@ -77,6 +78,7 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 {estado === 'parcial' && !!estadoDelPanel?.faltan?.length && ` Falta en ${estadoDelPanel.faltan.join(', ')}.`}
               </p>
 
+              {archivoDelPanel.plataforma && <p className="exv-archivo-uso">Se baja de <strong>{archivoDelPanel.plataforma}</strong>.</p>}
               <p className="exv-archivo-uso">{archivoDelPanel.uso}</p>
               <div className="exv-alimenta">
                 <span>Alimenta a</span>
@@ -98,9 +100,9 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 onSeleccionar={ex.setArchivoSeleccionado}
               />
 
-              {periodo && (
+              {pideConfirmar && (
                 <div className="ex-aviso-reemplazo">
-                  <p>El archivo no trae fecha: el sistema no puede comprobar de qué mes es.</p>
+                  <p>El archivo no dice de qué mes es: el sistema no puede comprobarlo.</p>
                   <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, marginTop: 8, cursor: 'pointer' }}>
                     <input
                       type="checkbox"
@@ -109,7 +111,11 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                       disabled={!ex.archivoSeleccionado}
                       onChange={e => setConfirmado(e.target.checked ? ex.archivoSeleccionado : null)}
                     />
-                    <span>Estoy seguro de que el reporte es del periodo <strong>{periodo}</strong> ({panel.mes} {anio}).</span>
+                    <span>
+                      Estoy seguro de que {periodo
+                        ? <>el reporte es del periodo <strong>{periodo}</strong> ({panel.mes} {anio})</>
+                        : <>este archivo es el de <strong>{panel.mes} {anio}</strong></>}.
+                    </span>
                   </label>
                   {pideAdmin && (
                     <label style={{ display: 'block', marginTop: 8 }}>

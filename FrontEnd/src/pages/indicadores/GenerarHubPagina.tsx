@@ -62,9 +62,14 @@ const GenerarHubPagina = () => {
           </NavCard>
 
           <NavCard
-            titulo="Extractor"
+            titulo="Carga de archivos"
             eyebrow="Archivos mensuales"
-            desc="Sube SUI-13, Egresos, Defunciones, INDOQC y demás archivos y sigue el avance de cada indicador."
+            desc="Sube los archivos del mes: el sistema calcula los indicadores que dependen de cada uno y muestra qué meses faltan."
+            fuentes={[
+              { nombre: 'Extractor', detalle: 'Egresos, urgencias, consulta externa, cirugías y defunciones.' },
+              { nombre: 'InfoSalud', detalle: 'IFU y SIMOC - Parte II.' },
+              { nombre: 'INDOQ',     detalle: 'Oportunidad y suspensión de cirugías.' },
+            ]}
             chips={['DM', 'EH', 'MT', 'Neonatal', 'HOSP']}
             color="tinto"
             disabled={!puedeGenExtractor}

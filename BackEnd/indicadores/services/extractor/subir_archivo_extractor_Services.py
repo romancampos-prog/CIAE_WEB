@@ -22,6 +22,7 @@ from services.extractor.catalogo_extractor_Services import (
 )
 from compartido.auditoria_Services import registrar
 from compartido.validar_archivo_Services import validar_archivo_subido
+from services.extractor.estado_archivos_Services import pide_confirmar_mes
 from services.extractor.generar_anualizado_censo_Services import procesar_anualizado_con_censo
 from services.extractor.generar_con_desfase_Services import procesar_con_desfase
 from services.extractor.generar_corte_Services import procesar_corte
@@ -29,6 +30,7 @@ from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
 from services.extractor.generar_por_partes_Services import procesar_mes_por_partes
 from services.extractor.mes_repetido_Services import validar_que_no_repita_otro_mes
 from services.extractor.reemplazo_con_admin_Services import exigir_admin_para_reemplazar
+from services.extractor.validar_fecha_de_corte_Services import validar_fecha_de_corte
 from services.extractor.generar_todo_el_anio_Services import generar_todo_el_anio
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import MESES_ESTANDAR
@@ -143,11 +145,16 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
         raise ValueError(f"'{archivo}' no es un archivo del Extractor -- opciones: {archivos_base}")
 
     # 3. Sin fecha en el archivo, reemplazar un mes ya cargado lo autoriza un administrador
-    if catalogo_archivos_extractor().get(archivo, {}).get("periodo"):
-        exigir_admin_para_reemplazar(indicadores, anio, mes, password)
+    ficha_archivo = catalogo_archivos_extractor().get(archivo, {})
+    if pide_confirmar_mes(ficha_archivo):
+        exigir_admin_para_reemplazar(archivo, anio, mes, password)
 
-    # 4. Procesar cada indicador por su cuenta
+    # 4. Con fecha de corte en la portada (IFU), que no sea de otro periodo
     lector = LectorExcel(contenido)
+    if ficha_archivo.get("fechaDeCorte"):
+        validar_fecha_de_corte(lector, ficha_archivo["fechaDeCorte"], anio, mes)
+
+    # 5. Procesar cada indicador por su cuenta
     resultados = {}
 
     # El archivo de todo el año no depende del mes elegido en la pagina: genera los cerrados.
@@ -161,7 +168,7 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
         except (FileNotFoundError, KeyError, ValueError) as exc:
             resultados[indicador] = {"indicador": indicador, "anio": anio, "mes": mes, "error": str(exc)}
 
-    # 5. Auditar y armar el mensaje
+    # 6. Auditar y armar el mensaje
     return respuesta_de_subida(
         resultados, mes, anio, usuario,
         f"archivo=extractor-{archivo}({mes} {anio}, {nombre_archivo}) bytes={len(contenido)}",

@@ -41,6 +41,7 @@ const TarjetaIndicadorExtractor = ({ ind, ex }: Props) => {
               <span key={a.archivo} className={`exv-archivo-chip${a.requerido ? '' : ' exv-archivo-chip--opcional'}`}
                 title={a.uso}>
                 {a.archivo}{!a.requerido && ' · opcional'}
+                {a.plataforma && <small className="exv-plataforma">{a.plataforma}</small>}
               </span>
             ))}
           </dd>

@@ -567,7 +567,8 @@
                 "filtroColumna": {},
                 "sumarColumna": {
                     "columna": "[<=20]"
-                }
+                },
+                "segundoRenglon": "Realizar"
             },
             "denominador": {
                 "fuente": "extractor",
@@ -580,7 +581,8 @@
                 "filtroColumna": {},
                 "sumarColumna": {
                     "columna": "Solicitudes"
-                }
+                },
+                "segundoRenglon": "Realizar"
             },
             "operacion": {
                 "numerador": "numerador",
@@ -674,6 +676,63 @@
             "Esperado": ">= 75.0 a <= 100",
             "Medio": ">= 55.0 a < 75.0",
             "Bajo": "< 55.0 o > 100"
+        }
+    },
+    "HOSP 10": {
+        "nombreArchivoFinal": "HOSP 10",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 10 - Porcentaje de suspensión de cirugías electivas programadas en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Conocer la proporción de cirugías electivas programadas que se suspenden. Resultado aproximado: se calcula con lo descargado de INDOQ Central, que puede diferir del publicado oficialmente.",
+            "descNum": "Número de cirugías electivas programadas suspendidas en el mes evaluado en Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Número de cirugías electivas programadas en el mes evaluado en Unidades de Segundo o de Tercer Nivel de atención.",
+            "etiquetaNumerador": "suspendidas",
+            "etiquetaDenominador": "programadas"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "SUSPENSION_IQ",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "Cve",
+                "catalogoUnidades": "hospitales_hosp_08",
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "TOTAL"
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "SUSPENSION_IQ",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "Cve",
+                "catalogoUnidades": "hospitales_hosp_08",
+                "ceroEsSinDato": true,
+                "segundoRenglon": "Programar",
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "Solicitudes"
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": "<= 5.0",
+            "Medio": "> 5.0 a < 12.0",
+            "Bajo": ">= 12.0"
         }
     }
 }

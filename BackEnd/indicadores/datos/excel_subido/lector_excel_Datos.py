@@ -91,6 +91,20 @@ class LectorExcel:
 
     ##--------------------------------------
 
+    def renglon_con_texto(self, texto: str, renglones: int = 30) -> str | None:
+        """La primera celda de la portada (los primeros renglones de cada hoja) que empieza con 'texto'."""
+        for nombre in self._libro.sheet_names:
+            portada = pd.read_excel(self._libro, sheet_name=nombre, header=None, nrows=renglones)
+
+            for valor in portada.to_numpy().ravel():
+                if isinstance(valor, str) and valor.strip().lower().startswith(texto.lower()):
+                    return valor.strip()
+
+        return None
+
+
+    ##--------------------------------------
+
     def hoja_con_columnas(self, esperadas: dict[str, str], encabezado: int = 1, nombres: list[str] | None = None) -> pd.DataFrame:
         """
         La primera hoja que trae, en cada letra de 'esperadas' ({letra: encabezado}), ese

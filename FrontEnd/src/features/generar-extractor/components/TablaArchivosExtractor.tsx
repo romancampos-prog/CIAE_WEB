@@ -23,6 +23,7 @@ const TablaArchivosExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => (
                 {archivo.requerido ? 'Obligatorio' : 'Opcional'}
               </span>
             </div>
+            {archivo.plataforma && <span className="exv-plataforma">De {archivo.plataforma}</span>}
             <div className="exa-archivo-pie">
               <span className="exa-alimenta" title={`Alimenta a ${archivo.indicadores.join(', ')}`}>
                 {archivo.indicadores.map(c => (

@@ -491,3 +491,6 @@
 .exc-censo-fecha { color: var(--texto-suave); font-size: .78rem; }
 .exc-censo-vacio { margin: 0; font-size: .86rem; color: var(--texto-suave); }
 .exc-censo-boton { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Plataforma de donde se baja cada archivo, debajo de su nombre. */
+.exv-plataforma { display: block; font-size: .72rem; font-weight: 600; color: var(--texto-suave); }

@@ -69,6 +69,13 @@ def nombre_archivo(clave: str | None) -> str | None:
 
 ##--------------------------------------
 
+def plataforma_archivo(clave: str) -> str | None:
+    """De que plataforma se baja el archivo ("InfoSalud / IFU", "Extractor", "INDOQ")."""
+    return catalogo_archivos_extractor().get(clave, {}).get("plataforma")
+
+
+##--------------------------------------
+
 def nombre_sugerido_archivo(clave: str) -> str:
     """Nombre sugerido para guardar el archivo (catalogos/archivos_extractor.json), con {MM} y {AAAA} por llenar."""
     return catalogo_archivos_extractor().get(clave, {}).get("nombreSugerido", f"{clave}_{{MM}}_{{AAAA}}.xlsx")

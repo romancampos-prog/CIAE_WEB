@@ -16,6 +16,7 @@ import { IconoFlechaDerecha } from '@/components/icons';
  *   disabled     — bool           — bloquea clicks y opaca la card
  *   disabledMsg  — string         — chip extra cuando disabled (default 'Sin permiso')
  *   children     — ReactNode      — icono SVG dentro de la card
+ *   fuentes      — {nombre, detalle}[] — de dónde salen los datos; con ellas la card ocupa todo el ancho
  */
 interface Props {
   titulo: string;
@@ -27,6 +28,7 @@ interface Props {
   disabled?: boolean;
   disabledMsg?: string;
   children?: ReactNode;
+  fuentes?: { nombre: string; detalle: string }[];
 }
 
 const NavCard = ({
@@ -39,12 +41,13 @@ const NavCard = ({
   disabled = false,
   disabledMsg = 'Sin permiso',
   children,
+  fuentes,
 }: Props) => {
   const arrowColor = disabled ? 'disabled' : color === 'tinto' ? 'tinto' : 'green';
 
   return (
     <div
-      className={`home-card${disabled ? ' home-card--disabled' : ''}`}
+      className={`home-card${fuentes ? ' home-card--ancha' : ''}${disabled ? ' home-card--disabled' : ''}`}
       onClick={disabled ? undefined : onClick}
       title={disabled ? 'No tienes permiso para esta sección' : undefined}
     >
@@ -59,6 +62,17 @@ const NavCard = ({
       </div>
 
       <p className="hc-desc">{desc}</p>
+
+      {fuentes && (
+        <ul className="hc-fuentes">
+          {fuentes.map(f => (
+            <li key={f.nombre} className={`hc-fuente hc-fuente--${color}`}>
+              <span className="hc-fuente-nombre">{f.nombre}</span>
+              <span className="hc-fuente-detalle">{f.detalle}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="hc-footer">
         <div className="hc-chips">

@@ -95,6 +95,18 @@ def validar_mes_anio_archivo(df, anio: int, mes_nombre: str, columnas: dict | No
 
 ##--------------------------------------
 
+def validar_segundo_renglon(df: pd.DataFrame, texto: str | None) -> None:
+    """
+    Dos tablas de INDOQC tienen los mismos encabezados y solo se distinguen por el segundo
+    renglon ("Pendientes Realizar" / "Pendientes Programar"): asi no entra una por la otra.
+    """
+
+    if texto and (df.empty or texto.lower() not in [str(valor).strip().lower() for valor in df.iloc[0]]):
+        raise ValueError(f"La tabla no es la que se pide: en el segundo renglón de encabezados debe decir '{texto}'.")
+
+
+##--------------------------------------
+
 def filas_del_periodo(df: pd.DataFrame, columnas: dict, anio: int, mes_nombre: str | None) -> pd.DataFrame:
     """
     Para un archivo que trae todos los meses (Parte II): solo las filas del año y del mes
@@ -132,6 +144,7 @@ def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: 
 
     # La hoja elegida ya trae los encabezados del mapeo en sus letras (y la columna de unidad).
     df = lector.hoja_con_columnas(columnas_esperadas("FILTRO_CONTEO", config), config.get("encabezado", 1), columnas_por_nombre(config))
+    validar_segundo_renglon(df, config.get("segundoRenglon"))
     df = numeros_escritos_como_texto(df, config)
 
     if config.get("mesesEnElArchivo"):

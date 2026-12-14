@@ -8,13 +8,20 @@ from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extrac
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from services.extractor.catalogo_extractor_Services import (
     ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor,
-    nombre_archivo, nombre_sugerido_archivo, tiene_desfase, trae_todo_el_anio,
+    nombre_archivo, nombre_sugerido_archivo, plataforma_archivo, tiene_desfase, trae_todo_el_anio,
 )
 from services.extractor.generar_con_desfase_Services import clave_defunciones
 from services.extractor.periodo_de_consulta_Services import periodo_de_consulta
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
 
+
+def pide_confirmar_mes(catalogo: dict) -> bool:
+    """El archivo no dice de que mes es (consulta por fechas o 'confirmarMes'): quien lo sube lo confirma."""
+    return bool(catalogo.get("periodo") or catalogo.get("confirmarMes"))
+
+
+##--------------------------------------
 
 def estado_archivos(anio: int) -> dict:
     """
@@ -77,7 +84,9 @@ def estado_archivos(anio: int) -> dict:
         archivos.append({
             "archivo": nombre_archivo(clave), "prefijoArchivo": clave, "nombreSugerido": nombre_sugerido_archivo(clave),
             "requerido": True, "todoElAnio": trae_todo_el_anio(clave),
+            "confirmarMes": pide_confirmar_mes(catalogo),
             "instrucciones": catalogo.get("instrucciones"),
+            "plataforma": plataforma_archivo(clave),
             "uso": f"Base de {', '.join(inds)}", "indicadores": inds, "meses": meses,
         })
 
