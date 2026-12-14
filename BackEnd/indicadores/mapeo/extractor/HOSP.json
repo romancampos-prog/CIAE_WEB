@@ -1,133 +1,4 @@
 {
-    "HOSP 04": {
-        "nombreArchivoFinal": "HOSP 04",
-        "fechaModificacion": "11/12/2026",
-        "mostrarGenerar": true,
-        "mostrarGrafica": true,
-        "periodicidad": "Mensual - Mensual Acumulado",
-        "peridocidadGenerada": {
-            "mensual": true,
-            "mensualAcumulado": true
-        },
-        "informacion": {
-            "titulo": "HOSP 04 - Promedio de consultas diarias por consultorio de especialidad en Unidades de Segundo o Tercer Nivel de atención.",
-            "objetivo": "Medir la utilización de consultorios de especialidad, para llevar a cabo acciones que contribuyan a mejorar la eficiencia del recurso.",
-            "descNum": "Total de consultas de especialidades otorgadas en Unidades de Segundo o de Tercer Nivel de atención / Total de consultorios de especialidad en Unidades de Segundo o de Tercer Nivel de atención.",
-            "descDen": "Días hábiles en el periodo de medición.",
-            "etiquetaNumerador": "consultas",
-            "etiquetaDenominador": "consultorios x días hábiles"
-        },
-        "reporte": {
-            "numerador": {
-                "fuente": "extractor",
-                "archivo": "CONSULTA_EXTERNA",
-                "modoExtraccion": "FILTRO_CONTEO",
-                "encabezado": 1,
-                "agrupacion": "CVE_PRESUPUESTAL",
-                "catalogoUnidades": "hospitales_hosp_04",
-                "filtroColumna": {
-                    "E": {
-                        "tipo": "PREFIJO",
-                        "filtro": [
-                            "10",
-                            "11",
-                            "12",
-                            "14",
-                            "15",
-                            "16",
-                            "18",
-                            "19",
-                            "20",
-                            "21",
-                            "22",
-                            "23",
-                            "24",
-                            "25",
-                            "26",
-                            "27",
-                            "28",
-                            "30",
-                            "31",
-                            "32",
-                            "34",
-                            "35",
-                            "36",
-                            "38",
-                            "39",
-                            "41",
-                            "42",
-                            "43",
-                            "44",
-                            "45",
-                            "46",
-                            "51",
-                            "65",
-                            "68"
-                        ],
-                        "nombreColumna": "ESPECIALIDAD"
-                    }
-                }
-            },
-            "denominador": {
-                "fuente": "extractor",
-                "archivo": "IFU",
-                "modoExtraccion": "FILTRO_CONTEO",
-                "encabezado": 24,
-                "agrupacion": "Clave Presupuestal",
-                "catalogoUnidades": "hospitales_hosp_04",
-                "ceroEsSinDato": true,
-                "filtroColumna": {},
-                "sumarColumna": {
-                    "columnas": [
-                        "71400 Consultorio de Alergia e Inmunología",
-                        "71500 Consultorio de Angiología",
-                        "71600 Consultorio de Cirugía Maxilofacial",
-                        "71700 Consultorio de Cardiología",
-                        "71800 Consultorio de Cirugía Cardiovascular y Torácica",
-                        "71900 Consultorio de Cirugía General",
-                        "72000 Consultorio de Dermatología",
-                        "72100 Consultorio de Endocrinología",
-                        "72200 Consultorio de Gastroenterología",
-                        "72500 Total de Consultorios de Ginecología y Obstetricia",
-                        "72800 Consultorio de Hematología",
-                        "72900 Consultorio de Infectología",
-                        "73000 Consultorio de Medicina Interna",
-                        "73100 Consultorio de Nefrología",
-                        "73200 Consultorio de Neumología",
-                        "73300 Consultorio de Neurología",
-                        "73501 Consultorio de Oftalmología",
-                        "73600 Consultorio de Otorrinolaringología",
-                        "73700 Total de Consultorios de Pediatría Médica",
-                        "74002 Consultorio de Coloproctología",
-                        "74100 Total de Consultorios de Psiquiatría",
-                        "74200 Consultorio de Reumatología",
-                        "74300 Total de Consultorios de Traumatología y Ortopedia",
-                        "74500 Consultorio de Geriatría",
-                        "74600 Consultorio de Urología",
-                        "74700 Consultorio de Audiología y Otoneurología",
-                        "74800 Consultorio de Neurocirugía",
-                        "74900 Total de Consultorios de Cirugía Pediátrica",
-                        "75000 Consultorio de Oncología Médica",
-                        "75100 Consultorio de Cirugía Plástica y Reconstructiva",
-                        "75300 Total de Consultorios de Oncología Quirúrgica",
-                        "75500 Consultorio de Genética",
-                        "75601 Consultorio de Medicina Física y Rehabilitación"
-                    ],
-                    "multiplicarPorDiasHabiles": 20
-                }
-            },
-            "operacion": {
-                "numerador": "numerador",
-                "denominador": "denominador",
-                "resultado": "round(numerador / denominador, 2)"
-            }
-        },
-        "semaforo": {
-            "Esperado": ">= 24.0",
-            "Medio": ">= 15.9 a < 24.0",
-            "Bajo": "< 15.9"
-        }
-    },
     "HOSP 01": {
         "nombreArchivoFinal": "HOSP 01",
         "fechaModificacion": "10/12/2026",
@@ -297,6 +168,430 @@
             "Esperado": "<= 35.0",
             "Medio": "> 35.0 a < 46.0",
             "Bajo": ">= 46.0"
+        }
+    },
+    "HOSP 04": {
+        "nombreArchivoFinal": "HOSP 04",
+        "fechaModificacion": "11/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 04 - Promedio de consultas diarias por consultorio de especialidad en Unidades de Segundo o Tercer Nivel de atención.",
+            "objetivo": "Medir la utilización de consultorios de especialidad, para llevar a cabo acciones que contribuyan a mejorar la eficiencia del recurso.",
+            "descNum": "Total de consultas de especialidades otorgadas en Unidades de Segundo o de Tercer Nivel de atención / Total de consultorios de especialidad en Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Días hábiles en el periodo de medición.",
+            "etiquetaNumerador": "consultas",
+            "etiquetaDenominador": "consultorios x días hábiles"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "CONSULTA_EXTERNA",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "CVE_PRESUPUESTAL",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "filtroColumna": {
+                    "E": {
+                        "tipo": "PREFIJO",
+                        "filtro": [
+                            "10",
+                            "11",
+                            "12",
+                            "14",
+                            "15",
+                            "16",
+                            "18",
+                            "19",
+                            "20",
+                            "21",
+                            "22",
+                            "23",
+                            "24",
+                            "25",
+                            "26",
+                            "27",
+                            "28",
+                            "30",
+                            "31",
+                            "32",
+                            "34",
+                            "35",
+                            "36",
+                            "38",
+                            "39",
+                            "41",
+                            "42",
+                            "43",
+                            "44",
+                            "45",
+                            "46",
+                            "51",
+                            "65",
+                            "68"
+                        ],
+                        "nombreColumna": "ESPECIALIDAD"
+                    }
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "IFU",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 24,
+                "agrupacion": "Clave Presupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "ceroEsSinDato": true,
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columnas": [
+                        "71400 Consultorio de Alergia e Inmunología",
+                        "71500 Consultorio de Angiología",
+                        "71600 Consultorio de Cirugía Maxilofacial",
+                        "71700 Consultorio de Cardiología",
+                        "71800 Consultorio de Cirugía Cardiovascular y Torácica",
+                        "71900 Consultorio de Cirugía General",
+                        "72000 Consultorio de Dermatología",
+                        "72100 Consultorio de Endocrinología",
+                        "72200 Consultorio de Gastroenterología",
+                        "72500 Total de Consultorios de Ginecología y Obstetricia",
+                        "72800 Consultorio de Hematología",
+                        "72900 Consultorio de Infectología",
+                        "73000 Consultorio de Medicina Interna",
+                        "73100 Consultorio de Nefrología",
+                        "73200 Consultorio de Neumología",
+                        "73300 Consultorio de Neurología",
+                        "73501 Consultorio de Oftalmología",
+                        "73600 Consultorio de Otorrinolaringología",
+                        "73700 Total de Consultorios de Pediatría Médica",
+                        "74002 Consultorio de Coloproctología",
+                        "74100 Total de Consultorios de Psiquiatría",
+                        "74200 Consultorio de Reumatología",
+                        "74300 Total de Consultorios de Traumatología y Ortopedia",
+                        "74500 Consultorio de Geriatría",
+                        "74600 Consultorio de Urología",
+                        "74700 Consultorio de Audiología y Otoneurología",
+                        "74800 Consultorio de Neurocirugía",
+                        "74900 Total de Consultorios de Cirugía Pediátrica",
+                        "75000 Consultorio de Oncología Médica",
+                        "75100 Consultorio de Cirugía Plástica y Reconstructiva",
+                        "75300 Total de Consultorios de Oncología Quirúrgica",
+                        "75500 Consultorio de Genética",
+                        "75601 Consultorio de Medicina Física y Rehabilitación"
+                    ],
+                    "multiplicarPorDiasHabiles": 20
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round(numerador / denominador, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 24.0",
+            "Medio": ">= 15.9 a < 24.0",
+            "Bajo": "< 15.9"
+        }
+    },
+    "HOSP 05": {
+        "nombreArchivoFinal": "HOSP 05",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 05 - Porcentaje de ocupación hospitalaria en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Determinar el aprovechamiento de la capacidad instalada, así como la suficiencia y disponibilidad de los recursos para una demanda determinada a través de la medición del uso de camas censables, para establecer acciones oportunas que mejoren la eficiencia del servicio de hospitalización.",
+            "descNum": "Total de días paciente en Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Total de días cama en Unidades de Segundo o de Tercer Nivel de atención (camas censables del IFU por los días del periodo).",
+            "etiquetaNumerador": "días paciente",
+            "etiquetaDenominador": "días cama"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "PARTE_II",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "ClavePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "mesesEnElArchivo": {
+                    "mes": "mes",
+                    "anio": "Año",
+                    "estatus": "Estatus periodo",
+                    "abierto": "Abierto"
+                },
+                "filtroColumna": {
+                    "M": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            "Total Unidad"
+                        ],
+                        "nombreColumna": "Division"
+                    }
+                },
+                "sumarColumna": {
+                    "columna": "Dias Paciente"
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "IFU",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 24,
+                "agrupacion": "Clave Presupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "ceroEsSinDato": true,
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "50100 Total de Camas Censables de la unidad",
+                    "multiplicarPorDiasDelMes": "ANTERIOR"
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 80.0 a <= 90.0",
+            "Medio": ">= 70.0 a < 80.0",
+            "Bajo": "< 70.0 o > 90.0"
+        }
+    },
+    "HOSP 06": {
+        "nombreArchivoFinal": "HOSP 06",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 06 - Promedio de días estancia en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Conocer cuántos días en promedio permanecen hospitalizados los pacientes, para mejorar el aprovechamiento de las camas.",
+            "descNum": "Total de días paciente en Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Total de egresos hospitalarios en Unidades de Segundo o de Tercer Nivel de atención en el periodo.",
+            "etiquetaNumerador": "días paciente",
+            "etiquetaDenominador": "egresos"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "PARTE_II",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "ClavePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "mesesEnElArchivo": {
+                    "mes": "mes",
+                    "anio": "Año",
+                    "estatus": "Estatus periodo",
+                    "abierto": "Abierto"
+                },
+                "filtroColumna": {
+                    "M": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            "Total Unidad"
+                        ],
+                        "nombreColumna": "Division"
+                    }
+                },
+                "sumarColumna": {
+                    "columna": "Dias Paciente"
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "PARTE_II",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "ClavePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "ceroEsSinDato": true,
+                "mesesEnElArchivo": {
+                    "mes": "mes",
+                    "anio": "Año",
+                    "estatus": "Estatus periodo",
+                    "abierto": "Abierto"
+                },
+                "filtroColumna": {
+                    "M": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            "Total Unidad"
+                        ],
+                        "nombreColumna": "Division"
+                    }
+                },
+                "sumarColumna": {
+                    "columna": "Total Egreso"
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round(numerador / denominador, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": "<= 4.1",
+            "Medio": "> 4.1 a <= 4.5",
+            "Bajo": "> 4.5"
+        }
+    },
+    "HOSP 07": {
+        "nombreArchivoFinal": "HOSP 07",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 07 - Tasa de mortalidad hospitalaria en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Conocer la mortalidad de los pacientes hospitalizados, para llevar a cabo acciones que mejoren la calidad de la atención.",
+            "descNum": "Total de egresos hospitalarios por defunción en Unidades de Segundo o de Tercer Nivel de atención en el periodo.",
+            "descDen": "Total de egresos hospitalarios en Unidades de Segundo o de Tercer Nivel de atención en el periodo.",
+            "etiquetaNumerador": "defunciones",
+            "etiquetaDenominador": "egresos"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "PARTE_II",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "ClavePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "mesesEnElArchivo": {
+                    "mes": "mes",
+                    "anio": "Año",
+                    "estatus": "Estatus periodo",
+                    "abierto": "Abierto"
+                },
+                "filtroColumna": {
+                    "M": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            "Total Unidad"
+                        ],
+                        "nombreColumna": "Division"
+                    }
+                },
+                "sumarColumna": {
+                    "columna": "Egr Defuncion"
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "PARTE_II",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "ClavePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_04",
+                "ceroEsSinDato": true,
+                "mesesEnElArchivo": {
+                    "mes": "mes",
+                    "anio": "Año",
+                    "estatus": "Estatus periodo",
+                    "abierto": "Abierto"
+                },
+                "filtroColumna": {
+                    "M": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            "Total Unidad"
+                        ],
+                        "nombreColumna": "Division"
+                    }
+                },
+                "sumarColumna": {
+                    "columna": "Total Egreso"
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": "<= 5.0",
+            "Medio": "> 5.0 a < 5.6",
+            "Bajo": ">= 5.6"
+        }
+    },
+    "HOSP 08": {
+        "nombreArchivoFinal": "HOSP 08",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 08 - Porcentaje de pacientes a quienes se les realiza una cirugía electiva no concertada, a los 20 días hábiles o menos a partir de su solicitud, en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Determinar la oportunidad (<= 20 días) para la atención quirúrgica de las cirugías electivas no concertadas y realizadas en Unidades de Segundo o de Tercer Nivel de atención, para que en caso de que no exista oportunidad, poder establecer acciones de mejora.",
+            "descNum": "Total de pacientes a quienes se les realiza una cirugía electiva no concertada, dentro de los 20 días hábiles o menos a partir de la solicitud del cirujano tratante de las Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Total de pacientes con solicitud otorgada por el médico tratante para cirugía electiva no concertada en Unidades de Segundo o de Tercer Nivel de atención.",
+            "etiquetaNumerador": "operados a 20 días hábiles o menos",
+            "etiquetaDenominador": "solicitudes"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "OPORTUNIDAD_IQ",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "Cve",
+                "catalogoUnidades": "hospitales_hosp_08",
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "[<=20]"
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "OPORTUNIDAD_IQ",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "Cve",
+                "catalogoUnidades": "hospitales_hosp_08",
+                "ceroEsSinDato": true,
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "Solicitudes"
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 80.0",
+            "Medio": "> 72.0 a < 80.0",
+            "Bajo": "<= 72.0"
         }
     },
     "HOSP 09": {

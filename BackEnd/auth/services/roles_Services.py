@@ -7,7 +7,7 @@ Usado en: controllers de indicadores y epidemiología (con solo_roles)
 """
 
 ADMIN               = "admin"                # todo
-EDITA_INDICADORES   = "edita_indicadores"    # genera indicadores (FTP, IAAS, Extractor, INDOQC); Epidemiología solo la ve
+EDITA_INDICADORES   = "edita_indicadores"    # genera indicadores (FTP, IAAS, Extractor); Epidemiología solo la ve
 EDITA_EPIDEMIOLOGIA = "edita_epidemiologia"  # edita Epidemiología (Dengue, Acciones); Indicadores solo los ve
 EDITA_IAAS          = "edita_iaas"           # genera solo IAAS; lo demás solo lo ve
 UNIDAD              = "unidad"               # hospital/UMF: sus gráficas y sus Acciones, nada más
@@ -18,7 +18,7 @@ INTERNOS = (ADMIN, EDITA_INDICADORES, EDITA_EPIDEMIOLOGIA, EDITA_IAAS)
 VEN_GRAFICAS        = (*INTERNOS, UNIDAD)
 VEN_PAGINAS_GENERAR = INTERNOS                     # listas y estados que leen las páginas de Generar
 DESCARGAN_EXCEL     = INTERNOS                     # el Excel trae todas las unidades
-GENERAN_INDICADORES = (ADMIN, EDITA_INDICADORES)   # FTP, Extractor, INDOQC, población y censo DM
+GENERAN_INDICADORES = (ADMIN, EDITA_INDICADORES)   # FTP, Extractor, población y censo DM
 GENERAN_IAAS        = (ADMIN, EDITA_INDICADORES, EDITA_IAAS)
 
 # Epidemiología

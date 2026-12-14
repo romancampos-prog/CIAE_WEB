@@ -38,7 +38,6 @@ mapeo/
 ├── ftp/          {FAMILIA}.json   se generan desde los reportes SIAIS del FTP
 ├── iaas/         IAAS.json        Excel que sube el usuario + captura manual
 ├── extractor/    {FAMILIA}.json   Excel crudo mensual (SUI-13, Egresos, Defunciones...)
-├── indoqc/       {FAMILIA}.json   captura manual (o tabla pegada) de INDOQ Central, por mes (HOSP 08)
 ├── sin_generar/  {FAMILIA}.json   todavía no se automatizan (solo ficha y semáforo)
 ├── catalogos/
 │   ├── familias.json              nombre, ícono y color de cada familia
@@ -53,7 +52,7 @@ mapeo/
 ```
 
 - **La carpeta es el módulo.** Ningún indicador escribe `"modulo"`: el backend se lo pone
-  al leer (`ftp`, `iaas`, `extractor`, `indoqc`, o `""` si está en `sin_generar/`).
+  al leer (`ftp`, `iaas`, `extractor`, o `""` si está en `sin_generar/`).
 - **Una familia puede estar en varias carpetas.** Ejemplo: `ftp/EH.json` tiene EH 01 y
   EH 02, y `extractor/EH.json` tiene EH 03. La familia es la primera palabra del nombre del
   indicador (`"EH 03"` → `EH`).
@@ -724,19 +723,3 @@ denominador, y el bloque `excel`.
 Va en `sin_generar/` con `"mostrarGenerar": false`, `"reporte": {}` y todo lo demás
 (`periodicidad`, `informacion`, `semaforo`) igual que los otros. Así aparece en gráficas y su
 ficha técnica dice "no automatizado".
-
-## INDOQC (captura manual de INDOQ Central)
-
-`indoqc/{FAMILIA}.json` (hoy `HOSP.json` con HOSP 08). Nada se extrae de archivos: el usuario
-captura por unidad lo que muestra INDOQ Central (o pega su tabla y se llena sola) y se guarda el
-mes; con `peridocidadGenerada` mensual + mensualAcumulado, el acumulado lo arman la gráfica y el
-Excel sumando meses. En `reporte`:
-
-| Campo | Qué es |
-|---|---|
-| `catalogoUnidades` | Catálogo de `shared/UNIDADES.CATALOGOS_UNIDADES` (HOSP 08: `hospitales_hosp_08`, los 11 hospitales + UMAA 55 León) |
-| `consultaIndoqc.menu`, `tipoReporte`, `unidades` | Qué elegir en INDOQ Central (se le muestra al usuario) |
-| `consultaIndoqc.diaInicial`, `diaFinal` | Periodo de un mes: del `diaInicial` del mes anterior al `diaFinal` del mes (26 → 25) |
-| `consultaIndoqc.columnaClave`, `claveTotal` | Columna con la clave presupuestal y clave del renglón de totales (para leer la tabla pegada) |
-| `numerador.columna`, `denominador.columna` | Encabezado de la columna de INDOQC de cada valor (`"[<=20]"`, `"Solicitudes"`), `fuente: "capturaWeb"` |
-| `operacion` | Igual que los demás módulos |

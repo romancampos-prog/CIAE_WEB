@@ -5,15 +5,15 @@ import { useRol } from '@/features/auth';
 import NavCard from '@/components/ui/NavCard';
 import TopBar from '@/components/TopBar';
 // propios
-import { IconoModuloExtractor, IconoModuloFtp, IconoModuloIaas, IconoModuloIndoqc } from '@/components/icons';
+import { IconoModuloExtractor, IconoModuloFtp, IconoModuloIaas } from '@/components/icons';
 
 /**
  * Hub de selección de módulo de generación.
- * Muestra las tarjetas FTP, IAAS, Extractor e INDOQC; las deshabilita si el usuario no tiene permiso.
+ * Muestra las tarjetas FTP, IAAS y Extractor; las deshabilita si el usuario no tiene permiso.
  */
 const GenerarHubPagina = () => {
   const navigate = useNavigate();
-  const { puedeGenFTP, puedeGenIAAS, puedeGenExtractor, puedeGenIndoqc } = useRol();
+  const { puedeGenFTP, puedeGenIAAS, puedeGenExtractor } = useRol();
 
   useEffect(() => { document.title = 'Generar | CIAE'; }, []);
 
@@ -64,25 +64,13 @@ const GenerarHubPagina = () => {
           <NavCard
             titulo="Extractor"
             eyebrow="Archivos mensuales"
-            desc="Sube SUI-13, Egresos y Defunciones mes a mes y sigue el avance de cada indicador."
-            chips={['DM', 'EH', 'MT', 'Neonatal']}
+            desc="Sube SUI-13, Egresos, Defunciones, INDOQC y demás archivos y sigue el avance de cada indicador."
+            chips={['DM', 'EH', 'MT', 'Neonatal', 'HOSP']}
             color="tinto"
             disabled={!puedeGenExtractor}
             onClick={() => navigate('/CIAE/IndicadoresMedicos/Extractor/Generar')}
           >
             <IconoModuloExtractor />
-          </NavCard>
-
-          <NavCard
-            titulo="INDOQC"
-            eyebrow="Captura mensual"
-            desc="Captura por unidad lo que muestra INDOQ Central (o pega su tabla) y guarda el mes; el acumulado se calcula solo."
-            chips={['HOSP 08']}
-            color="green"
-            disabled={!puedeGenIndoqc}
-            onClick={() => navigate('/CIAE/IndicadoresMedicos/INDOQC')}
-          >
-            <IconoModuloIndoqc />
           </NavCard>
 
         </div>

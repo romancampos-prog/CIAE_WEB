@@ -18,6 +18,8 @@ export const explicacionPeriodo = (texto = ''): string => {
 export const resumenIndicador = (r: ResultadoIndicadorExtractor): { texto: string; tono: 'error' | 'progreso' | 'completo' } => {
   if (r.error) return { texto: r.error, tono: 'error' };
   if (r.pendiente) return { texto: r.pendiente, tono: 'progreso' };
+  // Archivo de todo el año: no hay un solo total, solo qué meses quedaron.
+  if (r.tipo === 'mensual' && !r.total && r.detalle) return { texto: r.detalle, tono: 'completo' };
   if (r.tipo === 'mensual' && r.total) {
     return { texto: `${r.total.numerador} / ${r.total.denominador} = ${r.total['%']} (${r.total.desempeno}). Mes generado.${r.detalle ? ` ${r.detalle}` : ''}`, tono: 'completo' };
   }

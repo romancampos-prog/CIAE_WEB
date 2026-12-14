@@ -30,5 +30,18 @@
     "INTERVENCIONES_QX": {
         "nombre": "Intervenciones quirúrgicas",
         "nombreSugerido": "INTERVENCIONES_QX_{MM}_{AAAA}.xlsx"
+    },
+    "PARTE_II": {
+        "nombre": "Parte II",
+        "nombreSugerido": "PARTE_II_{AAAA}.xlsx"
+    },
+    "OPORTUNIDAD_IQ": {
+        "nombre": "Oportunidad IQ (INDOQC)",
+        "nombreSugerido": "OPORTUNIDAD_IQ_{MM}_{AAAA}.xlsx",
+        "instrucciones": "INDOQ Central → Indicadores → Oportunidad Intervenciones Quirúrgicas Realizadas (sin concertadas), Unidades 0-Todas. Copia la tabla a Excel con sus encabezados.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        }
     }
 }

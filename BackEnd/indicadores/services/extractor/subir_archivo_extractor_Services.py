@@ -7,15 +7,18 @@ segun su periodicidad:
   - mensual con dos archivos o anualizado (Neonatal 06) -> generar_por_partes_Services
   - mensual con desfase (Neonatal 04)             -> generar_con_desfase_Services
   - anualizado con el Censo DM (DM 05)            -> generar_anualizado_censo_Services
+  - archivo con todo el año (Parte II: HOSP 06/07) -> generar_todo_el_anio_Services
 Usado en: Controller/extractor_Controller.py
 """
 from fastapi import HTTPException
 
 from datos.excel_subido.lector_excel_Datos import LectorExcel
+from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extractor
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.mapeo_extractor_Model import FuenteExtractor
 from services.extractor.catalogo_extractor_Services import (
-    ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor, tiene_desfase, usa_censo_dm,
+    ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor, tiene_desfase,
+    trae_todo_el_anio, usa_censo_dm,
 )
 from compartido.auditoria_Services import registrar
 from compartido.validar_archivo_Services import validar_archivo_subido
@@ -24,6 +27,9 @@ from services.extractor.generar_con_desfase_Services import procesar_con_desfase
 from services.extractor.generar_corte_Services import procesar_corte
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
 from services.extractor.generar_por_partes_Services import procesar_mes_por_partes
+from services.extractor.mes_repetido_Services import validar_que_no_repita_otro_mes
+from services.extractor.reemplazo_con_admin_Services import exigir_admin_para_reemplazar
+from services.extractor.generar_todo_el_anio_Services import generar_todo_el_anio
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import MESES_ESTANDAR
 from shared.reglas_periodicidad import clave_periodicidad, es_periodicidad_de_corte
@@ -59,6 +65,10 @@ def _procesar_indicador(indicador: str, anio: int, mes_nombre: str, lector: Lect
 
     numerador   = valor_por_unidad(lector, mapeo.reporte.numerador.model_dump(), anio, mes_nombre)
     denominador = valor_por_unidad(lector, mapeo.reporte.denominador.model_dump(), anio, mes_nombre)
+
+    # El archivo que sale de una consulta por fechas no dice de que mes es.
+    if catalogo_archivos_extractor().get(archivo, {}).get("periodo"):
+        validar_que_no_repita_otro_mes(indicador, anio, mes_nombre, numerador, denominador)
 
     return calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador)
 
@@ -108,7 +118,7 @@ def validar_mes(mes: str) -> None:
 ##--------------------------------------
 
 def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_archivo: str, contenido: bytes, peso: int,
-                            archivo: str) -> tuple[str, dict]:
+                            archivo: str, password: str = "") -> tuple[str, dict]:
     """
     Endpoint de subir el Excel de un mes de un archivo base: se procesa para los
     indicadores que el mapeo le asigna a ESE archivo, leyendo cada hoja una sola vez. Si uno
@@ -132,9 +142,18 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
     if archivo not in archivos_base:
         raise ValueError(f"'{archivo}' no es un archivo del Extractor -- opciones: {archivos_base}")
 
-    # 3. Procesar cada indicador por su cuenta
+    # 3. Sin fecha en el archivo, reemplazar un mes ya cargado lo autoriza un administrador
+    if catalogo_archivos_extractor().get(archivo, {}).get("periodo"):
+        exigir_admin_para_reemplazar(indicadores, anio, mes, password)
+
+    # 4. Procesar cada indicador por su cuenta
     lector = LectorExcel(contenido)
     resultados = {}
+
+    # El archivo de todo el año no depende del mes elegido en la pagina: genera los cerrados.
+    if trae_todo_el_anio(archivo):
+        resultados, mes = generar_todo_el_anio(indicadores, anio, lector)
+        indicadores = []
 
     for indicador in indicadores:
         try:
@@ -142,7 +161,7 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
         except (FileNotFoundError, KeyError, ValueError) as exc:
             resultados[indicador] = {"indicador": indicador, "anio": anio, "mes": mes, "error": str(exc)}
 
-    # 4. Auditar y armar el mensaje
+    # 5. Auditar y armar el mensaje
     return respuesta_de_subida(
         resultados, mes, anio, usuario,
         f"archivo=extractor-{archivo}({mes} {anio}, {nombre_archivo}) bytes={len(contenido)}",

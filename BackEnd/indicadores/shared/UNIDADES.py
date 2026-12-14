@@ -27,7 +27,7 @@ CLAVE_HOSPITALES = _hospitales["CLAVE_HOSPITALES"]
 CLAVE_HOSPITALES_NEONATAL_06 = _hospitales["CLAVE_HOSPITALES_NEONATAL_06"]
 CLAVE_HOSPITALES_NEONATAL_04 = _hospitales["CLAVE_HOSPITALES_NEONATAL_04"]
 
-# HOSP 08 (INDOQC) trae ademas la UMAA 55 Leon (cirugia ambulatoria), como el reporte oficial.
+# HOSP 08 (tabla de INDOQC) trae ademas la UMAA 55 Leon (cirugia ambulatoria), como el reporte oficial.
 CLAVE_HOSPITALES_HOSP_08 = _hospitales["CLAVE_HOSPITALES_HOSP_08"]
 
 # HOSP 04 trae ademas el HGZ 10 Guanajuato, como el reporte oficial; sin la UMAA 55 (la ficha
@@ -40,7 +40,7 @@ CLAVE_HOSPITALES_HOSP_09 = _hospitales["CLAVE_HOSPITALES_HOSP_09"]
 # {catalogo: unidades que se calculan y se muestran pero no suman al TOTAL_OOAD}; hoy ninguna.
 FUERA_DEL_TOTAL_OOAD = _hospitales.get("FUERA_DEL_TOTAL_OOAD", {})
 
-# Catalogos que un indicador (Extractor o INDOQC) puede pedir en 'catalogoUnidades' del mapeo.
+# Catalogos que un indicador (del Extractor) puede pedir en 'catalogoUnidades' del mapeo.
 CATALOGOS_UNIDADES = {
     "hospitales":             CLAVE_HOSPITALES,
     "hospitales_neonatal_06": CLAVE_HOSPITALES_NEONATAL_06,

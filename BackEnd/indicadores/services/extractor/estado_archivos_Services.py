@@ -4,12 +4,14 @@ la pagina de Generar del Extractor).
 Usado en: Controller/extractor_Controller.py
 """
 from datos.bd_ciae.extractor_Datos import leer_partes, leer_reporte_extractor
+from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extractor
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from services.extractor.catalogo_extractor_Services import (
     ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor,
-    nombre_archivo, nombre_sugerido_archivo, tiene_desfase,
+    nombre_archivo, nombre_sugerido_archivo, tiene_desfase, trae_todo_el_anio,
 )
 from services.extractor.generar_con_desfase_Services import clave_defunciones
+from services.extractor.periodo_de_consulta_Services import periodo_de_consulta
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
 
@@ -64,15 +66,18 @@ def estado_archivos(anio: int) -> dict:
 
     for clave, inds in por_base.items():
         meses = []
+        catalogo = catalogo_archivos_extractor().get(clave, {})
 
         for mes in MESES_ESTANDAR:
             faltan = [ind for ind in inds if not subido(ind, clave, mes)]
             estado = "pendiente" if len(faltan) == len(inds) else "parcial" if faltan else "completo"
-            meses.append({"mes": mes, "estado": estado, "faltan": faltan})
+            meses.append({"mes": mes, "estado": estado, "faltan": faltan,
+                          "periodo": periodo_de_consulta(catalogo.get("periodo"), anio, mes)})
 
         archivos.append({
             "archivo": nombre_archivo(clave), "prefijoArchivo": clave, "nombreSugerido": nombre_sugerido_archivo(clave),
-            "requerido": True,
+            "requerido": True, "todoElAnio": trae_todo_el_anio(clave),
+            "instrucciones": catalogo.get("instrucciones"),
             "uso": f"Base de {', '.join(inds)}", "indicadores": inds, "meses": meses,
         })
 

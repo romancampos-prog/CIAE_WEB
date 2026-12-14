@@ -92,13 +92,3 @@ export const IconoModuloAcciones = (props: PropsIcono) => (
     <path d="M27 24h7M27 35h7"/>
   </Base>
 );
-
-// INDOQC: tablilla de captura con renglones y la palomita dorada de "capturado".
-export const IconoModuloIndoqc = (props: PropsIcono) => (
-  <Base {...props}>
-    <rect x="9" y="7" width="30" height="36" rx="3.5" {...RELLENO}/>
-    <path d="M18 4h12v6H18z" fill="currentColor" fillOpacity={0.45}/>
-    <path d="M15 19h10M15 26h10M15 33h7"/>
-    <path d="M28 30l4 4 9-10" stroke={ACENTO} strokeWidth={2.8}/>
-  </Base>
-);

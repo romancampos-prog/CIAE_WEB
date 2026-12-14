@@ -4,7 +4,6 @@ from ..Controller import ftp_Controller
 from ..Controller import poblacion_Controller
 from ..Controller import iaas_Controller
 from ..Controller import extractor_Controller
-from ..Controller import indoqc_Controller
 from ..Controller import censo_dm_Controller
 from ..Controller import excel_Controller
 from ..Controller import informacion_Controller
@@ -25,8 +24,6 @@ routesIndicadores.include_router(iaas_Controller.iaasApi, prefix="/iaas")
 #EndPoints EXTRACTOR (GENERACION DE EH 03 / DM 04 MEDIANTE EXCEL CRUDO MENSUAL)
 routesIndicadores.include_router(extractor_Controller.extractorApi, prefix="/extractor")
 
-#EndPoints INDOQC (CAPTURA MANUAL DE LO QUE MUESTRA INDOQ CENTRAL: HOSP 08)
-routesIndicadores.include_router(indoqc_Controller.indoqcApi, prefix="/indoqc")
 
 #EndPoints CENSO DM (CENSO DE PACIENTES CON DIABETES: DENOMINADOR DE DM 05)
 routesIndicadores.include_router(censo_dm_Controller.censoDmApi, prefix="/censo-dm")

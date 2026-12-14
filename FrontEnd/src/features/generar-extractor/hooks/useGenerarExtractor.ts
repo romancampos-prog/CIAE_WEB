@@ -92,8 +92,8 @@ export function useGenerarExtractor() {
   // ── Panel de subida ────────────────────────────────────────────────────────
 
   const subida = useMutation({
-    mutationFn: ({ panel: p, archivo }: { panel: PanelSubida; archivo: File }) =>
-      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo),
+    mutationFn: ({ panel: p, archivo, password }: { panel: PanelSubida; archivo: File; password: string }) =>
+      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password),
     onMutate: () => setError(''),
     onSuccess: (res, { panel: p }) => {
       // El resultado se queda en el mismo panel donde se subió, para que no se pierda.
@@ -127,9 +127,9 @@ export function useGenerarExtractor() {
     return () => window.removeEventListener('keydown', alPresionar);
   }, [panel, cerrarPanel]);
 
-  const procesar = () => {
+  const procesar = (password = '') => {
     if (!archivoSeleccionado || !panel) return;
-    subida.mutate({ panel, archivo: archivoSeleccionado });
+    subida.mutate({ panel, archivo: archivoSeleccionado, password });
   };
 
   const cambiarAnio = (a: number) => {

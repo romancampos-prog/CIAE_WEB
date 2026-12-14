@@ -30,6 +30,8 @@ class FuenteExtractor(BaseModel):
     N horas (HOSP 02), sumar horas en vez de contar (HOSP 01) o sumar una columna x horas del
     mes (camas del IFU) o por dias habiles fijos (consultorios del IFU, HOSP 04); ver
     services/extractor/valor_por_unidad_Services.py.
+    mesesEnElArchivo (extra): el archivo trae todos los meses del año (Parte II): columnas de
+    mes, año y estatus; se generan de una subida los meses que no esten abiertos.
     Sin "hoja": el usuario convierte los archivos a Excel y la hoja cambia de nombre segun
     la version; se lee la primera hoja que trae los encabezados del mapeo en sus letras.
     """

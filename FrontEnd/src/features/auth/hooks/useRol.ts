@@ -17,7 +17,6 @@ export function useRol() {
     puedeDescargarExcel: !esUnidad,
     puedeGenFTP:        generaIndicadores,
     puedeGenExtractor:  generaIndicadores,
-    puedeGenIndoqc:     generaIndicadores,
     puedeGenIAAS:       generaIndicadores || rol === 'edita_iaas',
     // Todos entran a Epidemiología; la unidad solo a Acciones (Dengue es de los internos).
     puedeVerDengue:     !esUnidad,

@@ -46,13 +46,14 @@ export const extractorApi = {
    * Sube el Excel crudo de un mes y lo procesa para todos los indicadores que lo usan.
    * archivoBase (SUI_13, EGRESOS_TOCO...) decide qué indicadores se procesan.
    */
-  async subirArchivoMensual(anio: number, mes: string, archivo: File, archivoBase: string): Promise<ResultadoPorIndicador> {
+  async subirArchivoMensual(anio: number, mes: string, archivo: File, archivoBase: string, password = ''): Promise<ResultadoPorIndicador> {
     const form = new FormData();
     form.append('anio', String(anio));
     form.append('mes', mes);
     form.append('archivo', archivo);
     form.append('pesoArchivo', String(archivo.size));
     form.append('archivoBase', archivoBase);
+    if (password) form.append('password', password);
     const { data } = await api.post<ResultadoPorIndicador>('/Indicadores/extractor/generar', form);
     return data;
   },

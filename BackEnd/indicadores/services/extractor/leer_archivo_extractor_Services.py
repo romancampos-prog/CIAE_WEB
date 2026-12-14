@@ -32,6 +32,9 @@ def columnas_por_nombre(config: dict) -> list[str]:
         if regla.get(columna):
             nombres.append(regla[columna])
 
+    if config.get("mesesEnElArchivo"):
+        nombres += [config["mesesEnElArchivo"][clave] for clave in ("mes", "anio", "estatus")]
+
     if config.get("columnaMesDeConteo"):
         nombres.append(config["columnaMesDeConteo"])
 
@@ -92,7 +95,26 @@ def validar_mes_anio_archivo(df, anio: int, mes_nombre: str, columnas: dict | No
 
 ##--------------------------------------
 
-def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: str,
+def filas_del_periodo(df: pd.DataFrame, columnas: dict, anio: int, mes_nombre: str | None) -> pd.DataFrame:
+    """
+    Para un archivo que trae todos los meses (Parte II): solo las filas del año y del mes
+    pedidos; sin mes, las de todo el año.
+    """
+
+    filas = df[pd.to_numeric(df[columnas["anio"]], errors="coerce") == anio]
+
+    if mes_nombre:
+        filas = filas[pd.to_numeric(filas[columnas["mes"]], errors="coerce") == MESES_ESTANDAR.index(mes_nombre) + 1]
+
+    if filas.empty:
+        raise ValueError(f"El archivo no trae datos de {f'{mes_nombre} ' if mes_nombre else ''}{anio}.")
+
+    return filas
+
+
+##--------------------------------------
+
+def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: str | None,
                       con_fuera_de_catalogo: bool = False) -> tuple[pd.DataFrame, dict]:
     """
     Las filas del archivo que pasan los filtros del bloque del mapeo (filtroColumna +
@@ -111,7 +133,12 @@ def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: 
     # La hoja elegida ya trae los encabezados del mapeo en sus letras (y la columna de unidad).
     df = lector.hoja_con_columnas(columnas_esperadas("FILTRO_CONTEO", config), config.get("encabezado", 1), columnas_por_nombre(config))
     df = numeros_escritos_como_texto(df, config)
-    validar_mes_anio_archivo(df, anio, mes_nombre, config.get("columnasPeriodo"))
+
+    if config.get("mesesEnElArchivo"):
+        df = filas_del_periodo(df, config["mesesEnElArchivo"], anio, mes_nombre)
+    else:
+        validar_mes_anio_archivo(df, anio, mes_nombre, config.get("columnasPeriodo"))
+
 
     filas = df[mascara_filtros(df, DetalleFiltroConteo.model_validate(config))].copy()
 

@@ -71,6 +71,12 @@ def _horas_del_mes(anio: int, mes_nombre: str, cual: str) -> int:
 
 ##--------------------------------------
 
+def _dias_del_mes(anio: int, mes_nombre: str, cual: str) -> int:
+    return _horas_del_mes(anio, mes_nombre, cual) // 24
+
+
+##--------------------------------------
+
 def _numeros_de_columna(columna):
     """La columna como numeros (con coma de miles o como texto); lo que no sea numero cuenta como 0."""
     valores = columna.astype(str).str.strip().str.replace(",", "", regex=False)
@@ -82,6 +88,9 @@ def _numeros_de_columna(columna):
 def _multiplicador(regla: dict, anio: int, mes_nombre: str) -> int:
     if regla.get("multiplicarPorHorasDelMes"):
         return _horas_del_mes(anio, mes_nombre, regla["multiplicarPorHorasDelMes"])
+    # HOSP 05: cada cama esta disponible todos los dias del periodo (26 al 25).
+    if regla.get("multiplicarPorDiasDelMes"):
+        return _dias_del_mes(anio, mes_nombre, regla["multiplicarPorDiasDelMes"])
     # HOSP 04: dias habiles fijos del mapeo (el usuario los fijo en 20 para todos los meses).
     if regla.get("multiplicarPorDiasHabiles"):
         return regla["multiplicarPorDiasHabiles"]

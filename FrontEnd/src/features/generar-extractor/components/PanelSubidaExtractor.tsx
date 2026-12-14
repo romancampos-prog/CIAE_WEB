@@ -1,3 +1,5 @@
+// react
+import { useState } from 'react';
 // propios
 import { IconoCerrar, IconoDocumento, IconoPalomitaAncha } from '@/components/icons';
 import { DESCRIPCION_ESTADO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
@@ -10,11 +12,19 @@ import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/
 /** Panel lateral para subir el archivo del mes elegido y ver qué pasó con cada indicador. */
 const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const { panel, archivoDelPanel, estadoDelPanel, resultado, anio } = ex;
+  // Se confirma el archivo elegido, no el panel: al cambiar de archivo hay que volver a confirmar.
+  const [confirmado, setConfirmado] = useState<File | null>(null);
+  const [password, setPassword] = useState('');
   if (!panel || !archivoDelPanel) return null;
 
   const estado = estadoDelPanel?.estado;
   const visual = (estado && ESTADO_MES[estado]) || ESTADO_MES.pendiente;
   const yaSubido = estado === 'completo' || estado === 'parcial';
+  // Solo los archivos que no traen fecha (INDOQC) llegan con periodo: hay que confirmarlo.
+  const periodo = estadoDelPanel?.periodo;
+  const faltaConfirmar = !!periodo && confirmado !== ex.archivoSeleccionado;
+  // Sin fecha en el archivo, reemplazar un mes ya cargado lo autoriza un administrador.
+  const pideAdmin = !!periodo && yaSubido;
 
   return (
     <div className="exa-capa" onClick={ex.cerrarPanel}>
@@ -29,7 +39,7 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           <span className="exv-archivo-icono"><IconoDocumento /></span>
           <div className="exa-panel-titulos">
             <h2 id="exa-panel-titulo">{panel.archivo}</h2>
-            <p>{panel.mes} {anio}</p>
+            <p>{archivoDelPanel.todoElAnio ? `Trae todos los meses de ${anio}` : `${panel.mes} ${anio}`}</p>
           </div>
           <button type="button" className="exa-panel-cerrar" onClick={ex.cerrarPanel} aria-label="Cerrar panel" autoFocus>
             <IconoCerrar tamano={18} strokeWidth="2.4" />
@@ -42,7 +52,7 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
               <div className="exa-resultado-encabezado">
                 <span className="exa-resultado-ok"><IconoPalomitaAncha /></span>
                 <div>
-                  <p className="exa-resultado-titulo">{resultado.archivo} de {resultado.mes} procesado</p>
+                  <p className="exa-resultado-titulo">{resultado.archivo} de {archivoDelPanel.todoElAnio ? resultado.anio : resultado.mes} procesado</p>
                   {resultado.mensaje && <p className="exa-resultado-sub">{resultado.mensaje}</p>}
                 </div>
               </div>
@@ -80,11 +90,41 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 </p>
               )}
 
+              {archivoDelPanel.instrucciones && <p className="exv-archivo-uso">{archivoDelPanel.instrucciones}</p>}
+
               <ZonaArchivo
                 sugerido={archivoDelPanel.nombreSugerido.replace('{MM}', numeroMes(panel.mes)).replace('{AAAA}', String(anio))}
                 archivo={ex.archivoSeleccionado}
                 onSeleccionar={ex.setArchivoSeleccionado}
               />
+
+              {periodo && (
+                <div className="ex-aviso-reemplazo">
+                  <p>El archivo no trae fecha: el sistema no puede comprobar de qué mes es.</p>
+                  <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 44, marginTop: 8, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      style={{ width: 18, height: 18, flexShrink: 0 }}
+                      checked={!!ex.archivoSeleccionado && !faltaConfirmar}
+                      disabled={!ex.archivoSeleccionado}
+                      onChange={e => setConfirmado(e.target.checked ? ex.archivoSeleccionado : null)}
+                    />
+                    <span>Estoy seguro de que el reporte es del periodo <strong>{periodo}</strong> ({panel.mes} {anio}).</span>
+                  </label>
+                  {pideAdmin && (
+                    <label style={{ display: 'block', marginTop: 8 }}>
+                      {panel.mes} ya está cargado. Contraseña de administrador para reemplazarlo:
+                      <input
+                        type="password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        style={{ display: 'block', width: '100%', minHeight: 44, marginTop: 6, padding: '0 10px', borderRadius: 8, border: '1px solid var(--borde-fuerte)' }}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
 
               {ex.error && <p className="ex-error">{ex.error}</p>}
             </>
@@ -100,7 +140,12 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           ) : (
             <>
               <button type="button" className="exa-boton-secundario" onClick={ex.cerrarPanel}>Cancelar</button>
-              <button type="button" className="ex-boton-confirmar" onClick={ex.procesar} disabled={!ex.archivoSeleccionado}>
+              <button
+                type="button"
+                className="ex-boton-confirmar"
+                onClick={() => { ex.procesar(pideAdmin ? password : ''); setPassword(''); }}
+                disabled={!ex.archivoSeleccionado || faltaConfirmar || (pideAdmin && !password)}
+              >
                 Procesar {panel.archivo}
               </button>
             </>

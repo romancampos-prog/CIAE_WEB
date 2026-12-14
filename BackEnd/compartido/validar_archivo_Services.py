@@ -9,7 +9,7 @@ from fastapi import HTTPException
 
 from auth.services.auth_Services import verificar_credenciales
 
-PESO_MAXIMO = 10 * 1024 * 1024  # 10 MB, para que un archivo no llene la RAM del servidor
+PESO_MAXIMO = 30 * 1024 * 1024  # 30 MB (la consulta externa y la Parte II pasan de 20), para que un archivo no llene la RAM del servidor
 
 # .xlsb: el IFU (Inventario Fisico de Unidades) se publica asi y se sube sin convertir (lo lee pyxlsb).
 _EXTENSIONES_EXCEL = (".xlsx", ".xls", ".xlsb")

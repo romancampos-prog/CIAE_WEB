@@ -34,9 +34,13 @@ export interface ArchivoExtractor {
   /** Cómo conviene llamar el archivo, con {MM} y {AAAA} por llenar (catalogos/archivos_extractor.json). */
   nombreSugerido: string;
   requerido: boolean;
+  /** Un solo archivo trae todos los meses (Parte II): al subirlo se generan los meses cerrados. */
+  todoElAnio?: boolean;
   uso: string;
   indicadores: string[];
-  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[] }[];
+  /** De dónde se baja el archivo, si hace falta decirlo (INDOQC). */
+  instrucciones?: string | null;
+  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null }[];
 }
 
 /** GET /Indicadores/extractor/estado-cortes: cada ventana de corte ("Junio 2026", ...). */
