@@ -36,6 +36,7 @@ main.py
          ├─ /ftp/poblacion  → Controller/poblacion_Controller.py
          ├─ /iaas           → Controller/iaas_Controller.py
          ├─ /extractor      → Controller/extractor_Controller.py
+         ├─ /indoqc         → Controller/indoqc_Controller.py
          ├─ /censo-dm       → Controller/censo_dm_Controller.py
          ├─ /reportes       → Controller/reportes_Controller.py
          ├─ /informacion    → Controller/informacion_Controller.py
@@ -93,7 +94,7 @@ Las capas:
 | `bd_ciae/poblacion_Datos.py` | `POBLACION_{año}.json`: leer, su periodo y guardar |
 | `bd_ciae/censo_dm_Datos.py` | `BD_CIAE/CENSO_DM/CENSO_DM_{año}.json`: leer, guardar y qué años hay |
 | `lectura_mapeo/mapeo_indicadores_Datos.py` | **Único** lector del mapeo: `bloque_mapeo`, catálogos de familias y de archivos del Extractor |
-| `lectura_mapeo/mapeo_por_modulo_Datos.py` | El mapeo tipado de cada módulo: `cargar_indicador_ftp`, `cargar_indicador_iaas`, `cargar_indicador_extractor` |
+| `lectura_mapeo/mapeo_por_modulo_Datos.py` | El mapeo tipado de cada módulo: `cargar_indicador_ftp`, `cargar_indicador_iaas`, `cargar_indicador_extractor`, `cargar_indicador_indoqc` |
 | `lectura_mapeo/mapeo_poblacion_Datos.py` | `mapeo/POBLACION.json` (cómo viene el Excel nacional) |
 | `lectura_mapeo/mapeo_censo_dm_Datos.py` | `mapeo/CENSO_DM.json` (cómo viene el Excel del censo) |
 | `excel_subido/lector_excel_Datos.py` | `LectorExcel` (busca la hoja por su contenido), validar encabezados, números escritos como texto |
@@ -144,7 +145,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `excel/estilos_excel_Services.py`, `excel/leyendas_semaforo_excel_Services.py` | Estilos y leyendas del semáforo del Excel estándar |
 | `excel/excel_iaas_Services.py` | Excel propio de IAAS (orquesta), con `excel_iaas_calculo_Services.py` (datos) y `excel_iaas_dibujo_Services.py` (formato) |
 
-### services/ftp/, iaas/, extractor/
+### services/ftp/, iaas/, extractor/, indoqc/
 
 | Archivo | Qué hace |
 |---|---|
@@ -164,9 +165,18 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `iaas/completar_unidad_iaas_Services.py` | Completar una unidad tardía |
 | `extractor/catalogo_extractor_Services.py` | Qué indicadores y archivos tiene el Extractor, cuáles van por corte y cuáles tienen desfase |
 | `extractor/pagina_generar_extractor_Services.py` | Indicadores de la página Generar Extractor |
-| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan y fechas |
+| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan (con `filtroHorasEntre`, HOSP 02), fechas y horas de estancia |
 | `extractor/conteo_por_unidad_Services.py` | Conteo por unidad (y por mes de nacimiento, Neonatal 04, o de una fecha de la fila, DM 05) |
+| `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04 |
 | `extractor/subir_archivo_extractor_Services.py` | Subir un archivo del mes: decide el flujo de cada indicador |
+| `indoqc/catalogo_indoqc_Services.py` | Mapeo y unidades (`{clave: nombre}`) de un indicador de INDOQC; 404 si es de otro módulo |
+| `indoqc/pagina_generar_indoqc_Services.py` | Indicadores de la página INDOQC: reporte, fechas, columnas y unidades a capturar |
+| `indoqc/periodo_consulta_indoqc_Services.py` | Fechas a poner en INDOQ Central para un mes (26 del mes anterior al 25) |
+| `indoqc/captura_guardada_indoqc_Services.py` | Lo capturado de un mes (para precargar), las fechas y los meses guardados |
+| `indoqc/calcular_captura_indoqc_Services.py` | Resultado y semáforo de lo capturado (lo usan la vista previa y el guardado) |
+| `indoqc/vista_previa_indoqc_Services.py` | % y color mientras se captura, sin guardar |
+| `indoqc/leer_tabla_pegada_indoqc_Services.py` | Lee la tabla de INDOQC copiada del navegador (columnas por encabezado, unidad por clave) |
+| `indoqc/guardar_captura_indoqc_Services.py` | Guarda el mes en BD_CIAE (el acumulado lo arman gráfica y Excel) |
 | `extractor/generar_corte_Services.py` | Mes de un indicador de corte (+ cortes que lo incluyen) |
 | `extractor/corte_semestral_Services.py` | Corte Semestral Anualizado y su recálculo con población |
 | `extractor/generar_mensual_Services.py` | Resultado mensual (calcular, semaforizar, guardar) |
@@ -184,7 +194,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `shared/UNIDADES.py` | Carga `mapeo/unidades/*.json` (listas de unidades, claves, grupos IAAS, alias HGSZ) |
 | `shared/reglas_periodicidad.py` | Qué meses muestra cada periodicidad, su clave normalizada y su texto de ayuda |
 | `schemas/DTO/*_ViewModel.py` | Peticiones de FTP, población e IAAS (`comun_ViewModel.TextoObligatorio`) |
-| `schemas/model/mapeo_{comun,ftp,iaas,extractor}_Model.py` | Forma del mapeo que lee cada módulo (`IndicadorFTPMapeo`, `IndicadorIAASMapeo`, `IndicadorExtractorMapeo`) |
+| `schemas/model/mapeo_{comun,ftp,iaas,extractor,indoqc}_Model.py` | Forma del mapeo que lee cada módulo (`IndicadorFTPMapeo`, `IndicadorIAASMapeo`, `IndicadorExtractorMapeo`, `IndicadorIndoqcMapeo`) |
 | `schemas/model/reporte_guardado_Model.py` | Lo guardado en BD_CIAE (`UnidadDatos`, `MesReporte`, `ReporteIndicador`) |
 | `schemas/model/ficha_indicador_Model.py` | Fichas y lista por familia |
 | `schemas/model/unidad_resultado_Model.py` | Valores por unidad (extraído → calculado → semaforizado) |
@@ -226,6 +236,11 @@ internos (`VEN_PAGINAS_GENERAR`, `DESCARGAN_EXCEL`); generar FTP/Extractor/pobla
 | `GET /extractor/estado-cortes?anio=` | Cuántos de los 12 meses de cada corte van | `extractor/estado_cortes_Services.estado_ventanas` |
 | `GET /extractor/estado-archivos?anio=` | Por archivo y mes: completo / parcial / pendiente | `extractor/estado_archivos_Services.estado_archivos` |
 | `POST /extractor/generar` | Subir el Excel de un mes de un archivo | `extractor/subir_archivo_extractor_Services.generar_archivo_mensual` |
+| `GET /indoqc/indicadores` | Indicadores de la página INDOQC | `indoqc/pagina_generar_indoqc_Services.indicadores_para_generar` |
+| `GET /indoqc/captura?indicador=&anio=&mes=` | Lo guardado del mes, fechas a consultar y meses guardados | `indoqc/captura_guardada_indoqc_Services.captura_del_mes` |
+| `POST /indoqc/vista-previa` | % y semáforo de lo capturado, sin guardar | `indoqc/vista_previa_indoqc_Services.vista_previa` |
+| `POST /indoqc/leer-tabla` | La tabla de INDOQC pegada → valores por unidad | `indoqc/leer_tabla_pegada_indoqc_Services.leer_tabla_pegada` |
+| `POST /indoqc/guardar` | Guarda el mes (sobrescribe si existía) | `indoqc/guardar_captura_indoqc_Services.guardar_captura` |
 | `GET /reportes/{indicador}/grafica?ano=` | Ficha + reporte + estadísticas | `grafica/grafica_indicador_Services.consultar_grafica_indicador` |
 | `GET /informacion/indicadores?campo=&modulo=` | Familias con sus indicadores | `informacion/lista_indicadores_Services.todos_los_indicadores` |
 | `GET /informacion/ficha/{indicador}` | Título, objetivo, semáforo, periodicidad | `informacion/ficha_indicador_Services.obtener_ficha_indicador` |

@@ -19,12 +19,12 @@ from services.extractor.catalogo_extractor_Services import (
 )
 from compartido.auditoria_Services import registrar
 from compartido.validar_archivo_Services import validar_archivo_subido
-from services.extractor.conteo_por_unidad_Services import contar_por_unidad
 from services.extractor.generar_anualizado_censo_Services import procesar_anualizado_con_censo
 from services.extractor.generar_con_desfase_Services import procesar_con_desfase
 from services.extractor.generar_corte_Services import procesar_corte
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
 from services.extractor.generar_por_partes_Services import procesar_mes_por_partes
+from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import MESES_ESTANDAR
 from shared.reglas_periodicidad import clave_periodicidad, es_periodicidad_de_corte
 
@@ -57,8 +57,8 @@ def _procesar_indicador(indicador: str, anio: int, mes_nombre: str, lector: Lect
     if not isinstance(mapeo.reporte.denominador, FuenteExtractor):
         raise ValueError(f"{indicador}: un indicador mensual del Extractor necesita el denominador del mismo archivo (fuente 'extractor').")
 
-    numerador   = contar_por_unidad(lector, mapeo.reporte.numerador.model_dump(), anio, mes_nombre)
-    denominador = contar_por_unidad(lector, mapeo.reporte.denominador.model_dump(), anio, mes_nombre)
+    numerador   = valor_por_unidad(lector, mapeo.reporte.numerador.model_dump(), anio, mes_nombre)
+    denominador = valor_por_unidad(lector, mapeo.reporte.denominador.model_dump(), anio, mes_nombre)
 
     return calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador)
 

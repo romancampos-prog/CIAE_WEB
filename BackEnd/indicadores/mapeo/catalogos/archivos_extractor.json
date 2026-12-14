@@ -14,5 +14,17 @@
     "DEFUNCIONES": {
         "nombre": "Defunciones (unidad de atención)",
         "nombreSugerido": "DEFUNCIONES_{MM}_{AAAA}.xlsx"
+    },
+    "EGRESOS_URGENCIAS": {
+        "nombre": "Egresos de urgencias",
+        "nombreSugerido": "EGRESOS_URGENCIAS_{MM}_{AAAA}.xlsx"
+    },
+    "IFU": {
+        "nombre": "Inventario Físico de Unidades (IFU)",
+        "nombreSugerido": "IFU_{MM}_{AAAA}.xlsb"
+    },
+    "CONSULTA_EXTERNA": {
+        "nombre": "Consulta externa - Detalle (SUI 27)",
+        "nombreSugerido": "CONSULTA_EXTERNA_{MM}_{AAAA}.xlsx"
     }
 }

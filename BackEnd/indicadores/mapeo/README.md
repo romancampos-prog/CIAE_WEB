@@ -38,6 +38,7 @@ mapeo/
 ├── ftp/          {FAMILIA}.json   se generan desde los reportes SIAIS del FTP
 ├── iaas/         IAAS.json        Excel que sube el usuario + captura manual
 ├── extractor/    {FAMILIA}.json   Excel crudo mensual (SUI-13, Egresos, Defunciones...)
+├── indoqc/       {FAMILIA}.json   captura manual (o tabla pegada) de INDOQ Central, por mes (HOSP 08)
 ├── sin_generar/  {FAMILIA}.json   todavía no se automatizan (solo ficha y semáforo)
 ├── catalogos/
 │   ├── familias.json              nombre, ícono y color de cada familia
@@ -52,7 +53,7 @@ mapeo/
 ```
 
 - **La carpeta es el módulo.** Ningún indicador escribe `"modulo"`: el backend se lo pone
-  al leer (`ftp`, `iaas`, `extractor`, o `""` si está en `sin_generar/`).
+  al leer (`ftp`, `iaas`, `extractor`, `indoqc`, o `""` si está en `sin_generar/`).
 - **Una familia puede estar en varias carpetas.** Ejemplo: `ftp/EH.json` tiene EH 01 y
   EH 02, y `extractor/EH.json` tiene EH 03. La familia es la primera palabra del nombre del
   indicador (`"EH 03"` → `EH`).
@@ -526,6 +527,9 @@ uno**. Se suma a lo anterior (además de cumplir `filtroColumna` y los grupos).
 | `columnasPeriodo` | Extractor | **Nombres** de las columnas del propio archivo con su mes y año. Se compara el valor **que más se repite** contra el mes que declaró el usuario; si no coincide, se rechaza. Si el archivo no trae esas columnas, no se valida | `{"mes": "mes", "anio": "anio"}` (SUI-13); Egresos/Defunciones usan `mesm`/`aniom` |
 | `columnaMesDeConteo` | Extractor (`FILTRO_CONTEO`) | **Nombre** de la columna de fecha con la que cada fila se cuenta en el mes de esa fecha, no en el del archivo. EH 03, DM 04 y DM 05 usan `fechaIngreso`: el corte o la ventana solo suman los ingresos que caen dentro de sus 12 meses | — |
 | `ceroEsSinDato` | Extractor (en el **denominador**) | `true` = denominador 0 significa "no hubo a quién medir" → la unidad sale **Gris**, no "0 = Esperado" | `false` |
+| `filtroHorasEntre` | Extractor (`FILTRO_CONTEO`) | `{"inicio", "fin", "mayorQue"}`: además de los filtros, solo cuentan las filas cuya estancia (fecha-hora `fin` − `inicio`, columnas por **nombre**) es de **más** de `mayorQue` horas; las 12:00 exactas no entran. HOSP 02: `FEING`/`FEEGR`, 12 | — |
+| `sumarHorasEntre` | Extractor (`FILTRO_CONTEO`) | `{"inicio", "fin"}`: en vez de contar filas, suma las horas de estancia (solo las positivas). HOSP 01: horas paciente con `FEING`/`FEEGR`. Se usa la fecha completa, no `HRING`/`HREGR` (vienen redondeadas) | — |
+| `sumarColumna` | Extractor (`FILTRO_CONTEO`) | `{"columna", "multiplicarPorHorasDelMes"}`: en vez de contar filas, suma la columna (por **nombre**, así no importa si cambia de letra) y la multiplica por días × 24. `"ANTERIOR"` = días del mes anterior (lo que hace el oficial de HOSP 01: marzo usa los 28 de febrero), `"MISMO"` = días del mes. HOSP 01: camas `60202` del IFU = horas cama. Con `"columnas": [...]` suma varias (HOSP 04: los 33 consultorios de especialidad del IFU) y con `"multiplicarPorDiasHabiles": 20` multiplica por ese número fijo de días hábiles (HOSP 04: consultorios × días = denominador; el resultado `consultas / (consultorios × días)` es igual a la ficha, `(consultas / consultorios) / días`, y así el TOTAL_OOAD suma consultas y consultorios por separado) | — |
 | `nombreArchivo` | IAAS | Etiqueta del archivo para la ficha técnica | — |
 
 ---
@@ -719,3 +723,19 @@ denominador, y el bloque `excel`.
 Va en `sin_generar/` con `"mostrarGenerar": false`, `"reporte": {}` y todo lo demás
 (`periodicidad`, `informacion`, `semaforo`) igual que los otros. Así aparece en gráficas y su
 ficha técnica dice "no automatizado".
+
+## INDOQC (captura manual de INDOQ Central)
+
+`indoqc/{FAMILIA}.json` (hoy `HOSP.json` con HOSP 08). Nada se extrae de archivos: el usuario
+captura por unidad lo que muestra INDOQ Central (o pega su tabla y se llena sola) y se guarda el
+mes; con `peridocidadGenerada` mensual + mensualAcumulado, el acumulado lo arman la gráfica y el
+Excel sumando meses. En `reporte`:
+
+| Campo | Qué es |
+|---|---|
+| `catalogoUnidades` | Catálogo de `shared/UNIDADES.CATALOGOS_UNIDADES` (HOSP 08: `hospitales_hosp_08`, los 11 hospitales + UMAA 55 León) |
+| `consultaIndoqc.menu`, `tipoReporte`, `unidades` | Qué elegir en INDOQ Central (se le muestra al usuario) |
+| `consultaIndoqc.diaInicial`, `diaFinal` | Periodo de un mes: del `diaInicial` del mes anterior al `diaFinal` del mes (26 → 25) |
+| `consultaIndoqc.columnaClave`, `claveTotal` | Columna con la clave presupuestal y clave del renglón de totales (para leer la tabla pegada) |
+| `numerador.columna`, `denominador.columna` | Encabezado de la columna de INDOQC de cada valor (`"[<=20]"`, `"Solicitudes"`), `fuente: "capturaWeb"` |
+| `operacion` | Igual que los demás módulos |

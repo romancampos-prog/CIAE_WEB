@@ -495,7 +495,7 @@ FrontEnd/src/
 ├── api/                  TODAS las llamadas al backend: un archivo por controller, igual que el backend
 │   ├── cliente/          axiosClient.ts (cookie de sesión + 401), mensajeDeError.ts
 │   ├── auth/             authApi.ts                       /auth
-│   ├── indicadores/      informacionApi, reportesApi, excelApi, ftpApi, poblacionApi, iaasApi, extractorApi
+│   ├── indicadores/      informacionApi, reportesApi, excelApi, ftpApi, poblacionApi, iaasApi, extractorApi, indoqcApi
 │   ├── dengue/           archivosApi, pipelineApi, reportesApi         /epidemiologia/*
 │   └── epidemiologia/    ftpApi (ftpEpidemiologiaApi)                  /epidemiologia/ftp/*
 ├── app/
@@ -507,7 +507,7 @@ FrontEnd/src/
 │   ├── indicadores/      Hub, GenerarHub, Graficas, ftp/, iaas/, extractor/
 │   └── epidemiologia/    Portada, dengue/ (Carga, Canal, Mapa, Alertas, Duplicados) y acciones/ (OC30)
 ├── features/             cada funcionalidad encapsulada
-│   ├── auth/  indicadores/  graficas/  generar-ftp/  generar-iaas/  generar-extractor/  dengue/  acciones/
+│   ├── auth/  indicadores/  graficas/  generar-ftp/  generar-iaas/  generar-extractor/  generar-indoqc/  dengue/  acciones/
 │   │   ├── components/   piezas visuales de la feature
 │   │   ├── hooks/        estado y llamadas (useQuery / useMutation)
 │   │   ├── constants/  utils/  context/   (donde haga falta)

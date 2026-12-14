@@ -27,14 +27,23 @@ CLAVE_HOSPITALES = _hospitales["CLAVE_HOSPITALES"]
 CLAVE_HOSPITALES_NEONATAL_06 = _hospitales["CLAVE_HOSPITALES_NEONATAL_06"]
 CLAVE_HOSPITALES_NEONATAL_04 = _hospitales["CLAVE_HOSPITALES_NEONATAL_04"]
 
+# HOSP 08 (INDOQC) trae ademas la UMAA 55 Leon (cirugia ambulatoria), como el reporte oficial.
+CLAVE_HOSPITALES_HOSP_08 = _hospitales["CLAVE_HOSPITALES_HOSP_08"]
+
+# HOSP 04 trae ademas el HGZ 10 Guanajuato, como el reporte oficial; sin la UMAA 55 (la ficha
+# excluye las UMAA) y sin la UMF 53 Leon, que sale del SIAIS y no del SUI 27.
+CLAVE_HOSPITALES_HOSP_04 = _hospitales["CLAVE_HOSPITALES_HOSP_04"]
+
 # {catalogo: unidades que se calculan y se muestran pero no suman al TOTAL_OOAD}; hoy ninguna.
 FUERA_DEL_TOTAL_OOAD = _hospitales.get("FUERA_DEL_TOTAL_OOAD", {})
 
-# Catalogos que un indicador del Extractor puede pedir en 'catalogoUnidades' del mapeo.
+# Catalogos que un indicador (Extractor o INDOQC) puede pedir en 'catalogoUnidades' del mapeo.
 CATALOGOS_UNIDADES = {
     "hospitales":             CLAVE_HOSPITALES,
     "hospitales_neonatal_06": CLAVE_HOSPITALES_NEONATAL_06,
     "hospitales_neonatal_04": CLAVE_HOSPITALES_NEONATAL_04,
+    "hospitales_hosp_08":     CLAVE_HOSPITALES_HOSP_08,
+    "hospitales_hosp_04":     CLAVE_HOSPITALES_HOSP_04,
 }
 
 # Como se describe cada agrupacion en pantalla; None = sin catalogoUnidades (UMF de adscripcion).
@@ -43,6 +52,8 @@ NOMBRE_AGRUPACION = {
     "hospitales":             _hospitales["nombreAgrupacion"],
     "hospitales_neonatal_06": _hospitales["nombreAgrupacion"],
     "hospitales_neonatal_04": _hospitales["nombreAgrupacion"],
+    "hospitales_hosp_08":     _hospitales["nombreAgrupacion"],
+    "hospitales_hosp_04":     _hospitales["nombreAgrupacion"],
 }
 
 ORDEN_IAAS01        = _iaas["ORDEN_IAAS01"]

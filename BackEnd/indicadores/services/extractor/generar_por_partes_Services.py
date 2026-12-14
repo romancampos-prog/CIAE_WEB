@@ -8,8 +8,8 @@ from datos.bd_ciae.extractor_Datos import guardar_parte_mes, leer_partes
 from datos.excel_subido.lector_excel_Datos import LectorExcel
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.extractor.catalogo_extractor_Services import ANUALIZADO, nombre_archivo
-from services.extractor.conteo_por_unidad_Services import contar_por_unidad
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes, resultado_pendiente
+from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
 
@@ -69,7 +69,7 @@ def procesar_mes_por_partes(indicador: str, mapeo: IndicadorExtractorMapeo, anio
 
     for lado, fuente in (("numerador", mapeo.reporte.numerador), ("denominador", mapeo.reporte.denominador)):
         if fuente.archivo == archivo:
-            partes = guardar_parte_mes(indicador, anio, mes_nombre, lado, contar_por_unidad(lector, fuente.model_dump(), anio, mes_nombre))
+            partes = guardar_parte_mes(indicador, anio, mes_nombre, lado, valor_por_unidad(lector, fuente.model_dump(), anio, mes_nombre))
 
     if clave_periodicidad(mapeo.periodicidad) != ANUALIZADO:
         aviso = _aviso_lado_faltante(mapeo, partes, mes_nombre)

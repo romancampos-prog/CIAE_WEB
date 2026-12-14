@@ -1,6 +1,6 @@
 """
 Lectura del mapeo de indicadores (indicadores/mapeo/): es lo unico que sabe en que carpeta y
-archivo vive cada indicador. La carpeta es el modulo (ftp/, iaas/, extractor/; sin_generar/
+archivo vive cada indicador. La carpeta es el modulo (ftp/, iaas/, extractor/, indoqc/; sin_generar/
 son los que todavia no se automatizan) y catalogos/ trae lo comun de cada familia.
 Usado en: services/*, datos/lectura_mapeo/mapeo_por_modulo_Datos.py
 """
@@ -13,7 +13,7 @@ _RUTA_MAPEO = Path(__file__).parent.parent.parent / "mapeo"
 
 # mapeo/{carpeta}/{FAMILIA}.json: la carpeta ES el modulo de sus indicadores (ya no se
 # escribe "modulo" en cada uno). "sin_generar" son los que todavia no se automatizan.
-MODULOS = ("ftp", "iaas", "extractor")
+MODULOS = ("ftp", "iaas", "extractor", "indoqc")
 
 _CARPETA_SIN_GENERAR = "sin_generar"
 
@@ -77,3 +77,4 @@ def catalogo_familias() -> dict[str, dict]:
 def catalogo_archivos_extractor() -> dict[str, dict]:
     """catalogos/archivos_extractor.json: {clave: {nombre, nombreSugerido}} de cada archivo que sube el Extractor."""
     return json.loads((_RUTA_MAPEO / "catalogos" / "archivos_extractor.json").read_text(encoding="utf-8"))
+

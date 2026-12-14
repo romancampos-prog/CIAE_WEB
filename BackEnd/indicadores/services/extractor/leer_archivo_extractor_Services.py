@@ -2,7 +2,7 @@
 Leer el Excel crudo mensual del Extractor: la hoja que trae las columnas del mapeo, validar que
 sea del mes declarado, las filas que pasan los filtros con su unidad, y las fechas tal como
 vienen (2025 en texto, 2026 como fecha de Excel).
-Usado en: services/extractor/conteo_*_Services.py
+Usado en: services/extractor/conteo_*_Services.py, services/extractor/valor_por_unidad_Services.py
 """
 import pandas as pd
 
@@ -19,7 +19,11 @@ DIGITOS_CLAVE_UMF = 6
 
 
 def columnas_por_nombre(config: dict) -> list[str]:
-    """Columnas que el codigo usa por nombre (no por letra): la de unidad y las fechas (sobrevida, mes de conteo)."""
+    """
+    Columnas que el codigo usa por nombre (no por letra): la de unidad, las fechas (sobrevida,
+    mes de conteo, horas de estancia de HOSP 01/02) y la que se suma (camas del IFU, que cambia
+    de letra cuando el IFU agrega variables).
+    """
     nombres = [config["agrupacion"]] if config.get("agrupacion") else []
 
     regla = config.get("mesDelReporte") or {}
@@ -31,7 +35,21 @@ def columnas_por_nombre(config: dict) -> list[str]:
     if config.get("columnaMesDeConteo"):
         nombres.append(config["columnaMesDeConteo"])
 
+    for bloque in ("sumarHorasEntre", "filtroHorasEntre"):
+        if config.get(bloque):
+            nombres += [config[bloque]["inicio"], config[bloque]["fin"]]
+
+    if config.get("sumarColumna"):
+        nombres += columnas_a_sumar(config["sumarColumna"])
+
     return nombres
+
+
+##--------------------------------------
+
+def columnas_a_sumar(regla: dict) -> list[str]:
+    """Las columnas de 'sumarColumna': una ("columna", camas 60202 de HOSP 01) o varias ("columnas", consultorios de HOSP 04)."""
+    return regla.get("columnas") or [regla["columna"]]
 
 
 ##--------------------------------------
@@ -93,6 +111,12 @@ def filas_que_cuentan(lector: LectorExcel, config: dict, anio: int, mes_nombre: 
     validar_mes_anio_archivo(df, anio, mes_nombre, config.get("columnasPeriodo"))
 
     filas = df[mascara_filtros(df, DetalleFiltroConteo.model_validate(config))].copy()
+
+    # HOSP 02: solo cuentan las estancias de MAS de 'mayorQue' horas (12:00 exactas no entran).
+    if config.get("filtroHorasEntre"):
+        regla = config["filtroHorasEntre"]
+        filas = filas[horas_entre(filas, regla["inicio"], regla["fin"]) > regla["mayorQue"]]
+
     # Una clave numerica con celdas vacias en la columna llega como float ("110804012151.0").
     claves = filas[config["agrupacion"]].astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
     if nombre_catalogo is None:
@@ -119,3 +143,14 @@ def leer_fecha(columna: pd.Series) -> pd.Series:
     pegadas = texto.str.replace(r"\.0$", "", regex=True)
     pegadas = pegadas.where(pegadas.str.fullmatch(r"\d{7,8}")).str.zfill(8)
     return fechas.fillna(pd.to_datetime(pegadas, errors="coerce", format="%d%m%Y"))
+
+
+##--------------------------------------
+
+def horas_entre(filas: pd.DataFrame, columna_inicio: str, columna_fin: str) -> pd.Series:
+    """
+    Horas de estancia de cada fila: fecha-hora de 'columna_fin' menos la de 'columna_inicio'
+    (Egreso de urgencias: FEEGR - FEING). Con la fecha completa, no con HRING/HREGR, que
+    vienen redondeadas a 2 decimales y ya no cuadran con el oficial. Sin fecha queda vacio.
+    """
+    return (leer_fecha(filas[columna_fin]) - leer_fecha(filas[columna_inicio])).dt.total_seconds() / 3600

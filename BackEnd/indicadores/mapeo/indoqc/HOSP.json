@@ -1,0 +1,51 @@
+{
+    "HOSP 08": {
+        "nombreArchivoFinal": "HOSP 08",
+        "fechaModificacion": "11/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 08 - Porcentaje de pacientes a quienes se les realiza una cirugía electiva no concertada, a los 20 días hábiles o menos a partir de su solicitud, en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Determinar la oportunidad (<= 20 días) para la atención quirúrgica de las cirugías electivas no concertadas y realizadas en Unidades de Segundo o de Tercer Nivel de atención, para que en caso de que no exista oportunidad, poder establecer acciones de mejora.",
+            "descNum": "Total de pacientes a quienes se les realiza una cirugía electiva no concertada, dentro de los 20 días hábiles o menos a partir de la solicitud del cirujano tratante de las Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Total de pacientes con solicitud otorgada por el médico tratante para cirugía electiva no concertada en Unidades de Segundo o de Tercer Nivel de atención.",
+            "etiquetaNumerador": "operados a 20 días hábiles o menos",
+            "etiquetaDenominador": "solicitudes"
+        },
+        "reporte": {
+            "catalogoUnidades": "hospitales_hosp_08",
+            "consultaIndoqc": {
+                "menu": "Indicadores",
+                "tipoReporte": "Oportunidad Intervenciones Quirúrgicas Realizadas",
+                "unidades": "0-Todas las unidades",
+                "diaInicial": 26,
+                "diaFinal": 25,
+                "columnaClave": "Cve Presupuestal",
+                "claveTotal": "999999999999"
+            },
+            "numerador": {
+                "fuente": "capturaWeb",
+                "columna": "[<=20]"
+            },
+            "denominador": {
+                "fuente": "capturaWeb",
+                "columna": "Solicitudes"
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 80.0",
+            "Medio": "> 72.0 a < 80.0",
+            "Bajo": "<= 72.0"
+        }
+    }
+}

@@ -16,6 +16,7 @@ import GenerarFtpPagina             from '@/pages/indicadores/ftp/GenerarFtpPagi
 import MenuIaasPagina               from '@/pages/indicadores/iaas/MenuIaasPagina';
 import GenerarIaasPagina            from '@/pages/indicadores/iaas/GenerarIaasPagina';
 import GenerarExtractorPagina       from '@/pages/indicadores/extractor/GenerarExtractorPagina';
+import CapturaIndoqcPagina          from '@/pages/indicadores/indoqc/CapturaIndoqcPagina';
 import PortadaEpidemiologiaPagina   from '@/pages/epidemiologia/PortadaEpidemiologiaPagina';
 import CargaPagina                  from '@/pages/epidemiologia/dengue/CargaPagina';
 import CanalPagina                  from '@/pages/epidemiologia/dengue/CanalPagina';
@@ -48,7 +49,7 @@ export default function AppRoutes() {
           <Route element={<MainLayout />}>
             <Route path="CIAE/Inicio" element={<InicioPagina />} />
 
-            {/* Indicadores Médicos (FTP, IAAS, Extractor y gráficas) */}
+            {/* Indicadores Médicos (FTP, IAAS, Extractor, INDOQC y gráficas) */}
             <Route path="CIAE/IndicadoresMedicos">
               <Route index           element={<HubIndicadoresPagina />} />
               <Route path="Graficas" element={<GraficasPagina />} />
@@ -60,6 +61,7 @@ export default function AppRoutes() {
                 <Route path="IAAS/Reporte"      element={<GenerarIaasPagina />} />
                 <Route path="Extractor"         element={<GenerarExtractorPagina />} />
                 <Route path="Extractor/Generar" element={<GenerarExtractorPagina />} />
+                <Route path="INDOQC"            element={<CapturaIndoqcPagina />} />
               </Route>
             </Route>
 

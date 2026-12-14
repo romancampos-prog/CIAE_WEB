@@ -9,9 +9,9 @@ from pydantic import BaseModel, Field, field_validator
 from schemas.model.reporte_guardado_Model import MesReporte
 from shared.MESES import MESES_ESTANDAR
 
-Modulo = Literal["FTP", "IAAS", "Extractor"]
+Modulo = Literal["FTP", "IAAS", "Extractor", "INDOQC"]
 
-_MODULO_CANONICO = {"ftp": "FTP", "iaas": "IAAS", "extractor": "Extractor"}
+_MODULO_CANONICO = {"ftp": "FTP", "iaas": "IAAS", "extractor": "Extractor", "indoqc": "INDOQC"}
 
 
 class SolicitudExcel(BaseModel):

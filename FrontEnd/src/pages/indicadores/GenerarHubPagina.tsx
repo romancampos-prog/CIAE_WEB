@@ -5,15 +5,15 @@ import { useRol } from '@/features/auth';
 import NavCard from '@/components/ui/NavCard';
 import TopBar from '@/components/TopBar';
 // propios
-import { IconoModuloExtractor, IconoModuloFtp, IconoModuloIaas } from '@/components/icons';
+import { IconoModuloExtractor, IconoModuloFtp, IconoModuloIaas, IconoModuloIndoqc } from '@/components/icons';
 
 /**
  * Hub de selección de módulo de generación.
- * Muestra las tarjetas FTP e IAAS; las deshabilita si el usuario no tiene permiso.
+ * Muestra las tarjetas FTP, IAAS, Extractor e INDOQC; las deshabilita si el usuario no tiene permiso.
  */
 const GenerarHubPagina = () => {
   const navigate = useNavigate();
-  const { puedeGenFTP, puedeGenIAAS, puedeGenExtractor } = useRol();
+  const { puedeGenFTP, puedeGenIAAS, puedeGenExtractor, puedeGenIndoqc } = useRol();
 
   useEffect(() => { document.title = 'Generar | CIAE'; }, []);
 
@@ -71,6 +71,18 @@ const GenerarHubPagina = () => {
             onClick={() => navigate('/CIAE/IndicadoresMedicos/Extractor/Generar')}
           >
             <IconoModuloExtractor />
+          </NavCard>
+
+          <NavCard
+            titulo="INDOQC"
+            eyebrow="Captura mensual"
+            desc="Captura por unidad lo que muestra INDOQ Central (o pega su tabla) y guarda el mes; el acumulado se calcula solo."
+            chips={['HOSP 08']}
+            color="green"
+            disabled={!puedeGenIndoqc}
+            onClick={() => navigate('/CIAE/IndicadoresMedicos/INDOQC')}
+          >
+            <IconoModuloIndoqc />
           </NavCard>
 
         </div>

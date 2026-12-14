@@ -3,7 +3,8 @@ import { useState, type DragEvent } from 'react';
 // propios
 import { IconoDocumento, IconoSubirNube } from '@/components/icons';
 
-const EXTENSIONES_EXCEL = ['.xlsx', '.xls'];
+// .xlsb: el IFU se publica así y se sube sin convertir.
+const EXTENSIONES_EXCEL = ['.xlsx', '.xls', '.xlsb'];
 const esExcel = (archivo: File) => EXTENSIONES_EXCEL.some(ext => archivo.name.toLowerCase().endsWith(ext));
 
 interface Props {
@@ -21,7 +22,7 @@ const ZonaArchivo = ({ sugerido, archivo, onSeleccionar }: Props) => {
   const elegir = (file: File | undefined) => {
     if (!file) return;
     if (!esExcel(file)) {
-      setRechazado(`"${file.name}" no es un Excel. Solo se aceptan archivos .xlsx o .xls.`);
+      setRechazado(`"${file.name}" no es un Excel. Solo se aceptan archivos .xlsx, .xls o .xlsb.`);
       return;
     }
     setRechazado('');
@@ -54,7 +55,7 @@ const ZonaArchivo = ({ sugerido, archivo, onSeleccionar }: Props) => {
         <input type="file" accept={EXTENSIONES_EXCEL.join(',')} onChange={e => { elegir(e.target.files?.[0]); e.target.value = ''; }} />
         <IconoSubirNube />
         <p className="ex-dz-texto">Arrastra o <span>selecciona</span> el archivo</p>
-        <p className="exv-dz-formato">Solo archivos Excel (.xlsx o .xls)</p>
+        <p className="exv-dz-formato">Solo archivos Excel (.xlsx, .xls o .xlsb)</p>
         <p className="ex-dz-sugerido">Ejemplo: {sugerido} · el nombre puede ser otro</p>
       </div>
       {rechazado && <p className="ex-error">{rechazado}</p>}
