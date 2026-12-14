@@ -78,3 +78,10 @@ def catalogo_archivos_extractor() -> dict[str, dict]:
     """catalogos/archivos_extractor.json: {clave: {nombre, nombreSugerido}} de cada archivo que sube el Extractor."""
     return json.loads((_RUTA_MAPEO / "catalogos" / "archivos_extractor.json").read_text(encoding="utf-8"))
 
+
+##--------------------------------------
+
+def catalogo_festivos() -> dict[str, list[str]]:
+    """catalogos/festivos.json: {año: ["AAAA-MM-DD"]} de dias no habiles (HOSP 09)."""
+    catalogo = json.loads((_RUTA_MAPEO / "catalogos" / "festivos.json").read_text(encoding="utf-8"))
+    return {anio: dias for anio, dias in catalogo.items() if anio.isdigit()}

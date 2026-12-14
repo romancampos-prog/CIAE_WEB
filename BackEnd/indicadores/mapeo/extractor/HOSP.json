@@ -298,5 +298,87 @@
             "Medio": "> 35.0 a < 46.0",
             "Bajo": ">= 46.0"
         }
+    },
+    "HOSP 09": {
+        "nombreArchivoFinal": "HOSP 09",
+        "fechaModificacion": "14/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 09 - Porcentaje de ocupación de las salas de quirófano en días hábiles, en horario diurno en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Conocer el tiempo de uso de salas de quirófano en días hábiles, en horario diurno y, en caso de subutilización, llevar a cabo acciones que mejoren la eficiencia de las salas.",
+            "descNum": "Tiempo total de ocupación de las salas de quirófano en días hábiles en horario diurno del periodo evaluado.",
+            "descDen": "Tiempo total disponible de las salas de quirófano en días hábiles en horario diurno del mes de proceso.",
+            "etiquetaNumerador": "horas ocupadas",
+            "etiquetaDenominador": "horas disponibles"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "INTERVENCIONES_QX",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 1,
+                "agrupacion": "cvePresupuestal",
+                "catalogoUnidades": "hospitales_hosp_09",
+                "columnasPeriodo": {
+                    "mes": "mesm",
+                    "anio": "aniom"
+                },
+                "filtroColumna": {
+                    "L": {
+                        "tipo": "LISTA",
+                        "filtro": [
+                            1
+                        ],
+                        "nombreColumna": "INTNO"
+                    },
+                    "K": {
+                        "tipo": "PREFIJO",
+                        "filtro": [
+                            "Q",
+                            "C"
+                        ],
+                        "nombreColumna": "NO_QUIR"
+                    }
+                },
+                "sumarOcupacion": {
+                    "fecha": "FEINTQ",
+                    "inicio": "HRINI",
+                    "fin": "HRFIN",
+                    "desdeHora": 8,
+                    "hastaHora": 20,
+                    "minutosExtra": 50
+                }
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "IFU",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 24,
+                "agrupacion": "Clave Presupuestal",
+                "catalogoUnidades": "hospitales_hosp_09",
+                "ceroEsSinDato": true,
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "80364 Sala de Quirófano",
+                    "multiplicarPorHorasPorDiaHabil": 12
+                }
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 75.0 a <= 100",
+            "Medio": ">= 55.0 a < 75.0",
+            "Bajo": "< 55.0 o > 100"
+        }
     }
 }

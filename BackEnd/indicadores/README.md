@@ -167,7 +167,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `extractor/pagina_generar_extractor_Services.py` | Indicadores de la página Generar Extractor |
 | `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan (con `filtroHorasEntre`, HOSP 02), fechas y horas de estancia |
 | `extractor/conteo_por_unidad_Services.py` | Conteo por unidad (y por mes de nacimiento, Neonatal 04, o de una fecha de la fila, DM 05) |
-| `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04 |
+| `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04. `sumarOcupacion` suma las horas de cirugía en horario diurno de días hábiles (HOSP 09, días del periodo en `dias_habiles_periodo_Services.py`) |
 | `extractor/subir_archivo_extractor_Services.py` | Subir un archivo del mes: decide el flujo de cada indicador |
 | `indoqc/catalogo_indoqc_Services.py` | Mapeo y unidades (`{clave: nombre}`) de un indicador de INDOQC; 404 si es de otro módulo |
 | `indoqc/pagina_generar_indoqc_Services.py` | Indicadores de la página INDOQC: reporte, fechas, columnas y unidades a capturar |

@@ -26,5 +26,9 @@
     "CONSULTA_EXTERNA": {
         "nombre": "Consulta externa - Detalle (SUI 27)",
         "nombreSugerido": "CONSULTA_EXTERNA_{MM}_{AAAA}.xlsx"
+    },
+    "INTERVENCIONES_QX": {
+        "nombre": "Intervenciones quirúrgicas",
+        "nombreSugerido": "INTERVENCIONES_QX_{MM}_{AAAA}.xlsx"
     }
 }

@@ -3,14 +3,18 @@ Lo que aporta cada unidad de un archivo del Extractor segun el bloque del mapeo:
 contar las filas que pasan los filtros; con "sumarHorasEntre" se suman las horas de estancia
 (HOSP 01: horas paciente) y con "sumarColumna" se suman una o varias columnas, por las horas
 del mes (HOSP 01: camas del IFU x dias x 24 = horas cama) o por los dias habiles que dice el
-mapeo (HOSP 04: consultorios del IFU x 20 dias habiles).
+mapeo (HOSP 04: consultorios del IFU x 20 dias habiles; HOSP 09: salas x 12 h x dias habiles del
+periodo). Con "sumarOcupacion" se suman las horas de cirugia dentro del horario diurno (HOSP 09).
 Usado en: services/extractor/generar_por_partes_Services.py, services/extractor/subir_archivo_extractor_Services.py
 """
 import calendar
 
+import pandas as pd
+
 from datos.excel_subido.lector_excel_Datos import LectorExcel
 from services.extractor.conteo_por_unidad_Services import contar_por_unidad
-from services.extractor.leer_archivo_extractor_Services import columnas_a_sumar, filas_que_cuentan, horas_entre
+from services.extractor.dias_habiles_periodo_Services import dias_habiles_del_periodo, es_dia_habil
+from services.extractor.leer_archivo_extractor_Services import columnas_a_sumar, filas_que_cuentan, horas_entre, leer_fecha
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 
 # Que mes da los dias de "horas del mes". El oficial de HOSP 01 usa los del mes ANTERIOR
@@ -28,6 +32,30 @@ def _sumar_horas(lector: LectorExcel, config: dict, anio: int, mes_nombre: str) 
 
     # 4 decimales (no 2): las horas van en minutos (1/60) y el TOTAL_OOAD, que se redondea a 2
     # al sumar, saldria 0.01 distinto del oficial si cada unidad ya viniera redondeada.
+    return {nombre: round(float(por_unidad.get(nombre, 0)), 4) for nombre in catalogo.values()}
+
+
+##--------------------------------------
+
+def _sumar_ocupacion(lector: LectorExcel, config: dict, anio: int, mes_nombre: str) -> dict[str, float]:
+    """
+    {unidad: horas de quirofano usadas} (HOSP 09): de cada cirugia en dia habil, la parte entre
+    'desdeHora' y 'hastaHora' (horas en decimal: 14.5 = 14:30) mas 'minutosExtra' de preparacion
+    y limpieza; las que quedan fuera del horario no cuentan.
+    """
+
+    regla = config["sumarOcupacion"]
+    filas, catalogo = filas_que_cuentan(lector, config, anio, mes_nombre)
+    filas = filas[es_dia_habil(leer_fecha(filas[regla["fecha"]]), anio)]
+
+    inicio = pd.to_numeric(filas[regla["inicio"]], errors="coerce")
+    fin = pd.to_numeric(filas[regla["fin"]], errors="coerce")
+    fin = fin.where(fin >= inicio, fin + 24)   # termino al dia siguiente
+
+    dentro = fin.clip(upper=regla["hastaHora"]) - inicio.clip(lower=regla["desdeHora"])
+    horas = (dentro + regla["minutosExtra"] / 60).where(dentro > 0, 0)
+    por_unidad = horas.groupby(filas["unidad"]).sum()
+
     return {nombre: round(float(por_unidad.get(nombre, 0)), 4) for nombre in catalogo.values()}
 
 
@@ -57,6 +85,9 @@ def _multiplicador(regla: dict, anio: int, mes_nombre: str) -> int:
     # HOSP 04: dias habiles fijos del mapeo (el usuario los fijo en 20 para todos los meses).
     if regla.get("multiplicarPorDiasHabiles"):
         return regla["multiplicarPorDiasHabiles"]
+    # HOSP 09: cada sala esta disponible estas horas en cada dia habil del periodo.
+    if regla.get("multiplicarPorHorasPorDiaHabil"):
+        return regla["multiplicarPorHorasPorDiaHabil"] * dias_habiles_del_periodo(anio, mes_nombre)
     return 1
 
 
@@ -93,5 +124,7 @@ def valor_por_unidad(lector: LectorExcel, config: dict, anio: int, mes_nombre: s
         return _sumar_horas(lector, config, anio, mes_nombre)
     if config.get("sumarColumna"):
         return _sumar_columna(lector, config, anio, mes_nombre)
+    if config.get("sumarOcupacion"):
+        return _sumar_ocupacion(lector, config, anio, mes_nombre)
 
     return contar_por_unidad(lector, config, anio, mes_nombre)

@@ -34,6 +34,9 @@ CLAVE_HOSPITALES_HOSP_08 = _hospitales["CLAVE_HOSPITALES_HOSP_08"]
 # excluye las UMAA) y sin la UMF 53 Leon, que sale del SIAIS y no del SUI 27.
 CLAVE_HOSPITALES_HOSP_04 = _hospitales["CLAVE_HOSPITALES_HOSP_04"]
 
+# HOSP 09 (quirofanos): la ficha excluye los HGS y HGSMF; si entra la UMAA 55 Leon.
+CLAVE_HOSPITALES_HOSP_09 = _hospitales["CLAVE_HOSPITALES_HOSP_09"]
+
 # {catalogo: unidades que se calculan y se muestran pero no suman al TOTAL_OOAD}; hoy ninguna.
 FUERA_DEL_TOTAL_OOAD = _hospitales.get("FUERA_DEL_TOTAL_OOAD", {})
 
@@ -44,6 +47,7 @@ CATALOGOS_UNIDADES = {
     "hospitales_neonatal_04": CLAVE_HOSPITALES_NEONATAL_04,
     "hospitales_hosp_08":     CLAVE_HOSPITALES_HOSP_08,
     "hospitales_hosp_04":     CLAVE_HOSPITALES_HOSP_04,
+    "hospitales_hosp_09":     CLAVE_HOSPITALES_HOSP_09,
 }
 
 # Como se describe cada agrupacion en pantalla; None = sin catalogoUnidades (UMF de adscripcion).
@@ -54,6 +58,7 @@ NOMBRE_AGRUPACION = {
     "hospitales_neonatal_04": _hospitales["nombreAgrupacion"],
     "hospitales_hosp_08":     _hospitales["nombreAgrupacion"],
     "hospitales_hosp_04":     _hospitales["nombreAgrupacion"],
+    "hospitales_hosp_09":     _hospitales["nombreAgrupacion"],
 }
 
 ORDEN_IAAS01        = _iaas["ORDEN_IAAS01"]

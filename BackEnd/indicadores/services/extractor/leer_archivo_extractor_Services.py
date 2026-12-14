@@ -39,6 +39,9 @@ def columnas_por_nombre(config: dict) -> list[str]:
         if config.get(bloque):
             nombres += [config[bloque]["inicio"], config[bloque]["fin"]]
 
+    if config.get("sumarOcupacion"):
+        nombres += [config["sumarOcupacion"][clave] for clave in ("fecha", "inicio", "fin")]
+
     if config.get("sumarColumna"):
         nombres += columnas_a_sumar(config["sumarColumna"])
 
