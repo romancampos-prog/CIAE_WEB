@@ -2,10 +2,10 @@ import './indicadores.css';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRol } from '@/features/auth';
-import NavCard from '@/components/ui/NavCard';
+import TarjetaModulo from '@/components/ui/TarjetaModulo';
+import { IlustracionCarga, IlustracionFtp, IlustracionIaas } from '@/components/ilustraciones';
 import TopBar from '@/components/TopBar';
 // propios
-import { IconoModuloExtractor, IconoModuloFtp, IconoModuloIaas } from '@/components/icons';
 
 /**
  * Hub de selección de módulo de generación.
@@ -35,49 +35,16 @@ const GenerarHubPagina = () => {
           <p className="ftp-hub-sub">Selecciona el módulo a generar</p>
         </div>
 
-        <div className="home-cards ftp-hub-cards">
-
-          <NavCard
-            titulo="FTP"
-            eyebrow="Servidor FTP"
-            desc="Lee los reportes SIAIS del servidor FTP y genera los indicadores en Excel, por mes o por semana."
-            chips={['CACU', 'CAMA', 'EH', 'DM', 'etc.']}
-            color="green"
-            disabled={!puedeGenFTP}
-            onClick={() => navigate('/CIAE/IndicadoresMedicos/FTP/Generar')}
-          >
-            <IconoModuloFtp />
-          </NavCard>
-
-          <NavCard
-            titulo="IAAS"
-            eyebrow="Infecciones asociadas"
-            desc="Sube el Excel de cada unidad y genera los 6 indicadores de infecciones asociadas a la atención."
-            chips={['IAAS 01–06']}
-            color="gold"
-            disabled={!puedeGenIAAS}
-            onClick={() => navigate('/CIAE/IndicadoresMedicos/IAAS/Reporte')}
-          >
-            <IconoModuloIaas />
-          </NavCard>
-
-          <NavCard
-            titulo="Carga de archivos"
-            eyebrow="Archivos mensuales"
-            desc="Sube los archivos del mes: el sistema calcula los indicadores que dependen de cada uno y muestra qué meses faltan."
-            fuentes={[
-              { nombre: 'Extractor', detalle: 'Egresos, urgencias, consulta externa, cirugías y defunciones.' },
-              { nombre: 'InfoSalud', detalle: 'IFU y SIMOC - Parte II.' },
-              { nombre: 'INDOQ',     detalle: 'Oportunidad y suspensión de cirugías.' },
-            ]}
-            chips={['DM', 'EH', 'MT', 'Neonatal', 'HOSP']}
-            color="tinto"
-            disabled={!puedeGenExtractor}
-            onClick={() => navigate('/CIAE/IndicadoresMedicos/Extractor/Generar')}
-          >
-            <IconoModuloExtractor />
-          </NavCard>
-
+        <div className="tm-fila tm-fila--tres">
+          <TarjetaModulo titulo="FTP" frase="Desde los reportes SIAIS" tono="azul" orden={0} disabled={!puedeGenFTP} onClick={() => navigate('/CIAE/IndicadoresMedicos/FTP/Generar')}>
+            <IlustracionFtp />
+          </TarjetaModulo>
+          <TarjetaModulo titulo="IAAS" frase="Infecciones asociadas" tono="dorado" orden={1} disabled={!puedeGenIAAS} onClick={() => navigate('/CIAE/IndicadoresMedicos/IAAS/Reporte')}>
+            <IlustracionIaas />
+          </TarjetaModulo>
+          <TarjetaModulo titulo="Carga de archivos" frase="Sube los del mes" tono="tinto" orden={2} disabled={!puedeGenExtractor} onClick={() => navigate('/CIAE/IndicadoresMedicos/Extractor/Generar')}>
+            <IlustracionCarga />
+          </TarjetaModulo>
         </div>
       </main>
     </div>

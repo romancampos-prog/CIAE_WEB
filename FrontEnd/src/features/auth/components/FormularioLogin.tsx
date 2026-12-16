@@ -1,5 +1,5 @@
 // react
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 // propios
 import type { CredencialesLogin } from '@/types/api/auth';
 import { IconoCandado, IconoFlechaDerecha, IconoInfo, IconoOjo, IconoOjoTachado, IconoUsuario } from '@/components/icons';
@@ -16,12 +16,15 @@ interface Props {
   enviar: (e: FormEvent<HTMLFormElement>) => void;
   verContrasena: boolean;
   alternarVerContrasena: () => void;
+  revisarMayusculas: (e: KeyboardEvent<HTMLInputElement>) => void;
+  mayusculas: boolean;
+  faltan: { usuario: boolean; contrasena: boolean };
   entrando: boolean;
   error: string;
 }
 
 /** Formulario de usuario/contraseña (los estilos cl-* están en pages/login/login.css). */
-const FormularioLogin = ({ credenciales, cambiarCampo, enviar, verContrasena, alternarVerContrasena, entrando, error }: Props) => (
+const FormularioLogin = ({ credenciales, cambiarCampo, enviar, verContrasena, alternarVerContrasena, revisarMayusculas, mayusculas, faltan, entrando, error }: Props) => (
   <div className="cl-form-wrap">
 
     <div className="cl-form-header">
@@ -47,8 +50,11 @@ const FormularioLogin = ({ credenciales, cambiarCampo, enviar, verContrasena, al
             onChange={cambiarCampo}
             required
             autoComplete="username"
+            aria-invalid={faltan.usuario}
+            aria-describedby={faltan.usuario ? 'cl-falta-usuario' : undefined}
           />
         </div>
+        {faltan.usuario && <p id="cl-falta-usuario" className="cl-falta" role="alert">Escriba su usuario</p>}
       </div>
 
       <div className="cl-field">
@@ -65,16 +71,23 @@ const FormularioLogin = ({ credenciales, cambiarCampo, enviar, verContrasena, al
             onChange={cambiarCampo}
             required
             autoComplete="current-password"
+            onKeyDown={revisarMayusculas}
+            onKeyUp={revisarMayusculas}
+            aria-invalid={faltan.contrasena}
+            aria-describedby={faltan.contrasena ? 'cl-falta-contrasena' : undefined}
           />
           <button
             type="button"
             className="cl-eye-btn"
+            aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             onClick={alternarVerContrasena}
             tabIndex={-1}
           >
             <IconEye open={verContrasena} />
           </button>
         </div>
+        {faltan.contrasena && <p id="cl-falta-contrasena" className="cl-falta" role="alert">Escriba su contraseña</p>}
+        {mayusculas && <p className="cl-mayusculas" role="status"><IconoInfo />Bloq Mayús está activado</p>}
       </div>
 
       {error && (
@@ -88,7 +101,7 @@ const FormularioLogin = ({ credenciales, cambiarCampo, enviar, verContrasena, al
         <span className="cl-btn-shimmer" />
         <span className="cl-btn-label">
           {entrando
-            ? <span className="cl-spinner" />
+            ? <><span className="cl-spinner" /><span>Verificando…</span></>
             : <><span>Ingresar al sistema</span><span className="cl-arrow" aria-hidden="true"><IconoFlechaDerecha tamano={16} /></span></>
           }
         </span>

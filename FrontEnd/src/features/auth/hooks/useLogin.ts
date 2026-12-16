@@ -1,5 +1,5 @@
 // react
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 // propios
@@ -20,6 +20,9 @@ export function useLogin() {
   const [credenciales, setCredenciales] = useState<CredencialesLogin>({ usuario: '', contrasena: '' });
   const [verContrasena, setVerContrasena] = useState(false);
 
+  const [mayusculas, setMayusculas] = useState(false);
+  const [faltan, setFaltan] = useState({ usuario: false, contrasena: false });
+
   const envio = useMutation({
     mutationFn: authApi.iniciarSesion,
     onSuccess: ({ usuario, rol }) => {
@@ -29,12 +32,17 @@ export function useLogin() {
     },
   });
 
-  const cambiarCampo = (e: ChangeEvent<HTMLInputElement>) =>
-    setCredenciales(previas => ({ ...previas, [e.target.name]: e.target.value }));
+  const cambiarCampo = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCredenciales(previas => ({ ...previas, [name]: value }));
+    setFaltan(previos => ({ ...previos, [name]: false }));
+  };
 
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    envio.mutate(credenciales);
+    const vacios = { usuario: !credenciales.usuario.trim(), contrasena: !credenciales.contrasena };
+    setFaltan(vacios);
+    if (!vacios.usuario && !vacios.contrasena) envio.mutate(credenciales);
   };
 
   return {
@@ -43,6 +51,9 @@ export function useLogin() {
     enviar,
     verContrasena,
     alternarVerContrasena: () => setVerContrasena(v => !v),
+    revisarMayusculas: (e: KeyboardEvent<HTMLInputElement>) => setMayusculas(e.getModifierState('CapsLock')),
+    mayusculas,
+    faltan,
     entrando: envio.isPending,
     error: envio.isError ? mensajeDeError(envio.error) : '',
   };

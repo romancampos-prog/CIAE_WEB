@@ -100,8 +100,13 @@ export function useGenerarExtractor() {
       extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password),
     onMutate: () => setError(''),
     onSuccess: (res, { panel: p }) => {
-      // El resultado se queda en el mismo panel donde se subió, para que no se pierda.
-      setResultado({ archivo: p.archivo, mes: p.mes, anio, porIndicador: res.data, mensaje: res.message });
+      // Si todo salió bien la ventana se cierra sola (la casilla queda con su palomita);
+      // solo se queda abierta cuando algo falló, para que se vea qué fue.
+      if (Object.values(res.data).some(r => r.error)) {
+        setResultado({ archivo: p.archivo, mes: p.mes, anio, porIndicador: res.data, mensaje: res.message });
+      } else {
+        setPanel(null);
+      }
       setArchivoSeleccionado(null);
       const actualizados = Object.entries(res.data).filter(([, r]) => !r.error).map(([clave]) => clave);
       setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados } : null);

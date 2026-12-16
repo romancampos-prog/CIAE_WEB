@@ -1,8 +1,9 @@
 // react
 import { useState, type KeyboardEvent } from 'react';
 // propios
-import { IconoPalomita } from '@/components/icons';
 import ArchivoUnidadIaas from './ArchivoUnidadIaas';
+import CasillaDenominadorIaas from './CasillaDenominadorIaas';
+import PuntosAvanceIaas from './PuntosAvanceIaas';
 import type { EstadoGenerarIaas } from '@/features/generar-iaas/hooks/useGenerarIaas';
 
 /**
@@ -17,13 +18,15 @@ const moverEnCuadricula = (e: KeyboardEvent<HTMLInputElement>, fila: number, col
   if (e.key === 'ArrowLeft'  && columna <= 0) return;
 
   e.preventDefault();
-  const inputs = document.querySelectorAll<HTMLInputElement>('.ia-num');
-  const idx  = fila * columnas + columna;
-  const next = e.key === 'ArrowDown'  ? idx + columnas
-             : e.key === 'ArrowUp'    ? idx - columnas
-             : e.key === 'ArrowRight' ? idx + 1
-             :                          idx - 1;
-  inputs[next]?.focus();
+  // Las casillas guardadas no son inputs: se salta a la siguiente que se pueda escribir.
+  const pasoFila = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  const pasoColumna = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  for (let f = fila + pasoFila, c = columna + pasoColumna; f >= 0 && c >= 0 && c < columnas; f += pasoFila, c += pasoColumna) {
+    const celda = document.querySelector(`[data-celda="${f}-${c}"]`);
+    if (!celda) return;
+    const input = celda.querySelector('input');
+    if (input) { input.focus(); return; }
+  }
 };
 
 /** Captura en escritorio: unidades × (Excel numerador | denominadores IAAS 02–06). El Excel global de IAAS 01 va arriba (TarjetaGlobalIaas). */
@@ -35,70 +38,53 @@ const TablaCapturaIaas = ({ iaas }: { iaas: EstadoGenerarIaas }) => {
     <table className="ia-table">
       <thead>
         <tr>
-          <th rowSpan={2} className="ia-col-unidad">Unidad</th>
-          <th rowSpan={2} className="ia-col-num">
-            Excel numerador
-            <small>IAAS 01 – 06</small>
-          </th>
-          <th colSpan={indicadores.length} className="ia-col-grupo">Denominadores</th>
-        </tr>
-        <tr>
-          {indicadores.map((d) => (
-            <th key={d.indicador} className="ia-col-denom">
+          <th className="ia-col-unidad">Unidad</th>
+          <th>Excel numerador<small>IAAS 01 – 06</small></th>
+          {indicadores.map(d => (
+            <th key={d.indicador}>
               <span className="ia-th-ind">{d.indicador}</span>
               <small>{d.columnaDenominador}</small>
             </th>
           ))}
+          <th>Avance</th>
         </tr>
       </thead>
       <tbody>
         {unidades.map((u, i) => {
-          const okNum = !!archivosUnidad[u];
+          const [tipo, numero] = u.split(' ');
           return (
-            <tr key={u} className={`ia-tr ${iaas.denominadoresCompletos(u) && okNum ? 'ia-tr--ok' : ''}`} style={{ animationDelay: `${i * 0.02}s` }}>
-              <td className="ia-td-unidad">
-                <div className="ia-td-unidad-inner">
-                  <span className={`ia-row-status ${okNum ? 'ia-row-status--ok' : ''}`}>
-                    {okNum ? <IconoPalomita tamano={10} /> : <span className="ia-row-dot" />}
-                  </span>
+            <tr key={u} className={`ia-tr ia-tr--${iaas.avanceUnidad(u).estado}`}>
+              <td>
+                <div className="ia-unidad">
+                  <span className="ia-avatar" aria-hidden="true"><small>{tipo}</small>{numero}</span>
                   <span className="ia-unit-name">{u}</span>
                 </div>
               </td>
 
               <td
-                className={`ia-td-num ${sobreUnidad === u ? 'ia-td-num--over' : ''}`}
+                className={sobreUnidad === u ? 'ia-td-num--over' : ''}
                 onDragOver={e => { e.preventDefault(); setSobreUnidad(u); }}
                 onDragLeave={() => setSobreUnidad(null)}
-                onDrop={e => { e.preventDefault(); setSobreUnidad(null); iaas.elegirArchivoUnidad(u, e.dataTransfer.files[0]); }}
+                onDrop={e => { e.preventDefault(); setSobreUnidad(null); if (iaas.puedeGenIAAS && !iaas.excelGuardado(u)) iaas.elegirArchivoUnidad(u, e.dataTransfer.files[0]); }}
               >
                 <ArchivoUnidadIaas
                   archivo={archivosUnidad[u]}
+                  guardado={iaas.excelGuardado(u)}
+                  soloLectura={!iaas.puedeGenIAAS}
                   textoSubir="Subir"
                   onElegir={archivo => iaas.elegirArchivoUnidad(u, archivo)}
                   onQuitar={() => iaas.quitarArchivoUnidad(u)}
                 />
               </td>
 
-              {indicadores.map((d, j) => {
-                const valor = iaas.denominadorDe(u, d.indicador);
-                return (
-                  <td key={d.indicador} className="ia-td-denom">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className={`ia-num ${valor !== '' ? 'ia-num--lleno' : ''}`}
-                      placeholder="—"
-                      value={valor}
-                      onChange={e => {
-                        // type="number" no bloqueaba letras en todos los navegadores: solo dígitos y un punto.
-                        const v = e.target.value;
-                        if (v === '' || /^\d*\.?\d*$/.test(v)) iaas.capturarDenominador(u, d.indicador, v);
-                      }}
-                      onKeyDown={e => moverEnCuadricula(e, i, j, indicadores.length)}
-                    />
-                  </td>
-                );
-              })}
+              {indicadores.map((d, j) => (
+                <td key={d.indicador} data-celda={`${i}-${j}`}>
+                  <CasillaDenominadorIaas iaas={iaas} unidad={u} indicador={d.indicador}
+                    onKeyDown={e => moverEnCuadricula(e, i, j, indicadores.length)} />
+                </td>
+              ))}
+
+              <td><PuntosAvanceIaas iaas={iaas} unidad={u} /></td>
             </tr>
           );
         })}

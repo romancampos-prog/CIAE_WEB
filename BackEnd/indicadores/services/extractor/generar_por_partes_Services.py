@@ -8,7 +8,9 @@ from datos.bd_ciae.extractor_Datos import guardar_parte_mes, leer_partes
 from datos.excel_subido.lector_excel_Datos import LectorExcel
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.extractor.catalogo_extractor_Services import ANUALIZADO, nombre_archivo
+from services.extractor.generar_con_denominador_anterior_Services import generar_con_denominador_anterior
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes, resultado_pendiente
+from services.extractor.rellenar_meses_siguientes_Services import rellenar_meses_siguientes
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
@@ -22,8 +24,7 @@ def _aviso_lado_faltante(mapeo: IndicadorExtractorMapeo, partes_del_mes: dict, m
 
     fuente_faltante = mapeo.reporte.numerador if faltan[0] == "numerador" else mapeo.reporte.denominador
     archivo_faltante = nombre_archivo(fuente_faltante.archivo)
-    return (f"Se guardó el {'denominador' if faltan == ['numerador'] else 'numerador'} de {mes_nombre}. "
-            f"Falta subir el {archivo_faltante} de {mes_nombre} para generar el mes.")
+    return f"Se generará al subir el {archivo_faltante} de {mes_nombre}."
 
 
 ##--------------------------------------
@@ -72,10 +73,16 @@ def procesar_mes_por_partes(indicador: str, mapeo: IndicadorExtractorMapeo, anio
             partes = guardar_parte_mes(indicador, anio, mes_nombre, lado, valor_por_unidad(lector, fuente.model_dump(), anio, mes_nombre))
 
     if clave_periodicidad(mapeo.periodicidad) != ANUALIZADO:
+        # Si este archivo es el denominador, los meses siguientes que no tienen el suyo lo aprovechan.
+        if getattr(mapeo.reporte.denominador, "archivo", None) == archivo:
+            rellenar_meses_siguientes(indicador, mapeo, anio, mes_nombre)
+
         aviso = _aviso_lado_faltante(mapeo, partes, mes_nombre)
-        if aviso:
-            return resultado_pendiente(indicador, anio, mes_nombre, partes, aviso)
-        return calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, partes["numerador"], partes["denominador"])
+        if not aviso:
+            return calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, partes["numerador"], partes["denominador"])
+
+        con_anterior = "numerador" in partes and generar_con_denominador_anterior(indicador, mapeo, anio, mes_nombre, partes["numerador"])
+        return con_anterior or resultado_pendiente(indicador, anio, mes_nombre, partes, aviso)
 
     # Anualizado: el mes se reporta con sus ultimos 12 meses. Ademas entra en la ventana de los
     # 11 siguientes: si ya estaban completos se recalculan, y si era el que les faltaba se generan.

@@ -1,17 +1,20 @@
 // propios
 import { ESTADO_CURSO, ESTADO_FALTA, ESTADO_FUTURO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
+import EtiquetaUso from './EtiquetaUso';
 import IconoEstadoMes from './IconoEstadoMes';
-import type { ArchivoExtractor, EstadoMesArchivo } from '@/types/api/indicadores/extractor';
+import type { ArchivoDeIndicador, ArchivoExtractor, EstadoMesArchivo } from '@/types/api/indicadores/extractor';
 import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/useGenerarExtractor';
 
 /** Cada archivo con sus doce meses. Clic en un mes abre la ventana de subida. */
 interface Props {
   ex: EstadoGenerarExtractor;
-  /** Qué archivos pintar; sin esto, todos. */
+  /** Qué archivos pintar, en este orden; sin esto, todos. */
   archivos?: ArchivoExtractor[];
+  /** Lo que aporta cada archivo al indicador elegido. */
+  usos?: ArchivoDeIndicador[];
 }
 
-const TablaArchivosExtractor = ({ ex, archivos = ex.archivos }: Props) => {
+const TablaArchivosExtractor = ({ ex, archivos = ex.archivos, usos = [] }: Props) => {
   const visualDe = (mes: string, estado: EstadoMesArchivo) => {
     if (ex.esFuturo(mes)) return ESTADO_FUTURO;
     if (estado === 'pendiente') return ex.mesesCerrados.includes(mes) ? ESTADO_FALTA : ESTADO_CURSO;
@@ -27,6 +30,7 @@ const TablaArchivosExtractor = ({ ex, archivos = ex.archivos }: Props) => {
           <div key={archivo.archivo} className="exi-archivo">
             <div className="exi-archivo-cabeza">
               <div className="exi-archivo-nombre">
+                {usos.filter(u => u.archivo === archivo.archivo).map(u => <EtiquetaUso key={u.papel} uso={u.uso} papel={u.papel} />)}
                 <strong>{archivo.archivo}</strong>
                 <span className={`exv-tag ${archivo.requerido ? 'exv-tag--requerido' : 'exv-tag--opcional'}`}>
                   {archivo.requerido ? 'Obligatorio' : 'Opcional'}

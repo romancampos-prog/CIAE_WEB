@@ -9,6 +9,7 @@ import { FichaTecnicaBoton, MESES_LARGOS, urlIcono } from '@/features/indicadore
 import '@/pages/indicadores/indicadores.css';
 import './generarFtp.css';
 import './generarFtpConfig.css';
+import './generarFtpPulido.css';
 
 /** Generar FTP: panel de categorías a la izquierda y, a la derecha, un indicador o toda la categoría. */
 const GenerarFtpPagina = () => {
@@ -38,7 +39,7 @@ const GenerarFtpPagina = () => {
     : `${ftp.categoria} (${ftp.indicadores.length} indicadores)`;
 
   return (
-    <div className="ind-root">
+    <div className="ind-root ftp-generar">
       <div className="ind-bg" aria-hidden>
         <div className="ind-blob ind-blob-1" />
         <div className="ind-blob ind-blob-2" />

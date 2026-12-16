@@ -30,7 +30,10 @@ export type Segmento = string | { codigos: (string | number)[] };
 
 export interface DescripcionFiltro {
   hoja?: string;
-  condiciones: Segmento[];
+  /** Cada filtro por separado: es un paso de la receta. */
+  condiciones: Segmento[][];
+  /** Lo que se hace con las filas que quedan: contar, sumar o tomar un valor. */
+  accion: Segmento[];
   /** Reglas que no son filtros: por cuánto se multiplica, cómo se cuentan horas y fechas. */
   notas?: string[];
 }

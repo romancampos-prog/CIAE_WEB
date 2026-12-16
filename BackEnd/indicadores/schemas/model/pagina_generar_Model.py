@@ -40,7 +40,8 @@ class ArchivoIndicadorExtractor(BaseModel):
     archivo:   str                             # nombre legible ("SUI-13")
     plataforma: str | None = None              # de donde se baja ("InfoSalud / IFU", "Extractor")
     requerido: bool
-    uso:       str
+    uso:       str                             # texto a mostrar, con respecto a este indicador
+    papel:     Literal["numerador", "denominador", "ambos"]
 
 
 ##--------------------------------------
@@ -49,5 +50,6 @@ class IndicadorGenerarExtractor(IndicadorGenerar):
     tipo:        Literal["corte", "mensual"]
     agrupacion:  str
     denominador: str
-    archivos:    list[ArchivoIndicadorExtractor]
+    archivos:    list[ArchivoIndicadorExtractor]   # ya en orden: primero el del numerador
+    denominadorSinArchivo: str | None = None    # poblacion o censo: de donde sale, si no es de un archivo de arriba
     usaCensoDm:  bool = False                  # su denominador es el Censo de DM, que se sube aparte (DM 05)

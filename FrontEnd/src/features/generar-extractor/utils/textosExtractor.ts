@@ -21,7 +21,7 @@ export const resumenIndicador = (r: ResultadoIndicadorExtractor): { texto: strin
   // Archivo de todo el año: no hay un solo total, solo qué meses quedaron.
   if (r.tipo === 'mensual' && !r.total && r.detalle) return { texto: r.detalle, tono: 'completo' };
   if (r.tipo === 'mensual' && r.total) {
-    return { texto: `${r.total.numerador} / ${r.total.denominador} = ${r.total['%']} (${r.total.desempeno}). Mes generado.${r.detalle ? ` ${r.detalle}` : ''}`, tono: 'completo' };
+    return { texto: `Mes generado.${r.detalle ? ` ${r.detalle}` : ''}`, tono: 'completo' };
   }
   const casos = Object.values(r.numerador_por_unidad ?? {}).reduce((a, b) => a + b, 0);
   if (r.corte_generado) return { texto: `${casos} casos. Se generó el corte.`, tono: 'completo' };

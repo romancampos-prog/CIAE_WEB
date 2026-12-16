@@ -1,10 +1,10 @@
 // react
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 // propios
 import type { FichaTecnicaCompleta, FuenteCalculo, MetasSemaforo, Umbral } from '@/types/api/indicadores/informacion';
 import type { CalculoParseado, DescripcionFiltro, FuenteAgrupada, Segmento } from '@/types/pantallas/fichaTecnica';
-import { IconoBarras, IconoCalculo, IconoChevronAbajo } from '@/components/icons';
-import { parsearNumerador, parsearDenominador, parsearResultado, descripcionExtraccion, describirFuenteCalculo, pct } from './operacionParser';
+import { IconoBarras, IconoCalculo, IconoDocumento, IconoInfo, IconoPalomita, IconoTendencia } from '@/components/icons';
+import { parsearNumerador, parsearDenominador, parsearResultado, describirFuenteCalculo, pct } from './operacionParser';
 import './informacionIndicador.css';
 
 type LadoResuelto =
@@ -12,41 +12,38 @@ type LadoResuelto =
   | ({ tipo: 'filtro' } & DescripcionFiltro)
   | { tipo: 'sin_desglose'; fuente: string };
 
-// ── Tarjeta de fuente — colapsable ────────────────────────────────────────────
-const TarjetaFuente = ({ fuente }: { fuente: FuenteAgrupada }) => {
-  const [abierta, setAbierta] = useState(false);
-  const todasCols  = fuente.grupos.flatMap(g => g.cols);
-  const extraccion = descripcionExtraccion(fuente.cfg, todasCols);
-  const idVisual   = fuente.id.split('_')[0];
-  const numCols    = todasCols.length;
-
-  return (
-    <div className={`fuente-card ${abierta ? 'fuente-card--open' : ''}`}>
-      <button className="fuente-card-toggle" onClick={() => setAbierta(v => !v)}>
-        <div className="fc-labels">
-          <span className="fc-id">{idVisual}</span>
-          <span className="fc-sep">·</span>
-          <span className="fc-hoja">{fuente.hoja}</span>
-          {fuente.cfg && !Array.isArray(fuente.cfg) && fuente.cfg.modoExtraccion && <span className="fc-modo">{fuente.cfg.modoExtraccion}</span>}
-        </div>
-        <div className="fc-toggle-right">
-          {!abierta && numCols > 0 && (
-            <span className="fc-col-count">{numCols} col{numCols !== 1 ? 's' : ''}</span>
-          )}
-          <IconoChevronAbajo tamano={12} className={`fc-chevron ${abierta ? 'fc-chevron--open' : ''}`} />
-        </div>
-      </button>
-
-      {abierta && (
-        <div className="fuente-card-body">
-          {extraccion && <p className="fc-extraccion">{extraccion}</p>}
-          {/* Solo qué columnas se extraen; cómo se agrupan y qué prevalencia se descuenta lo explica la operación de abajo */}
-          <div className="tags-flex">
-            {todasCols.map((c, j) => <span key={j} className="col-tag">{c}</span>)}
-          </div>
-        </div>
-      )}
+// ── Un paso de la receta: ícono, verbo y qué se hace ─────────────────────────
+const Paso = ({ icono, verbo, children }: { icono: ReactNode; verbo: string; children: ReactNode }) => (
+  <li>
+    <span className="receta-icono" aria-hidden="true">{icono}</span>
+    <div className="receta-texto">
+      <b className="receta-verbo">{verbo}</b>
+      <p>{children}</p>
     </div>
+  </li>
+);
+
+// ── Pasos de un archivo leído por posición: abrir, ubicar y tomar columnas ──
+const PasosFuente = ({ fuente }: { fuente: FuenteAgrupada }) => {
+  const cfg = fuente.cfg && !Array.isArray(fuente.cfg) ? fuente.cfg : null;
+  const cols = fuente.grupos.flatMap(g => g.cols);
+  return (
+    <>
+      <Paso icono={<IconoDocumento />} verbo="Abre">
+        <strong>{fuente.id.split('_')[0]}</strong> · {fuente.hoja}
+      </Paso>
+      {cfg?.modoExtraccion === 'INTERSECCION_COLUMNA' && (
+        <Paso icono={<IconoTendencia tamano={15} />} verbo="Busca">
+          la fila <mark>{cfg.buscar}</mark> en la columna {cfg.columna}
+        </Paso>
+      )}
+      {cfg?.modoExtraccion === 'ULTIMA_FILA' && (
+        <Paso icono={<IconoTendencia tamano={15} />} verbo="Baja">al último dato (encabezado en la fila {cfg.encabezado})</Paso>
+      )}
+      <Paso icono={<IconoPalomita tamano={15} strokeWidth="2.5" />} verbo={cfg?.modoExtraccion === 'INTERSECCION_FILA' ? 'Toma las celdas' : 'Toma'}>
+        <span className="tags-flex">{cols.map((c, i) => <span key={i} className="col-tag">{c}</span>)}</span>
+      </Paso>
+    </>
   );
 };
 
@@ -104,11 +101,9 @@ const BloqueFormula = ({ fuentes, operacion, resumen }: CalculoParseado) => {
   const conPrevalencia = fuentes.some(f => f.grupos.some(g => g.prev));
   return (
     <>
-      {fuentes.length > 0 && (
-        <div className="fuentes-wrap">
-          {fuentes.map((f, i) => <TarjetaFuente key={i} fuente={f} />)}
-        </div>
-      )}
+      <ol className="receta">
+        {fuentes.map((f, i) => <PasosFuente key={i} fuente={f} />)}
+      </ol>
       {fuentes.length > 0 && (conPrevalencia ? <TablaPrevalencias fuentes={fuentes} /> : (
         <div className="operacion-box">
           <span className="op-lbl">Operación:</span>
@@ -136,25 +131,24 @@ const Segmentos = ({ segmentos }: { segmentos: Segmento[] }) => (
   </>
 );
 
-// ── Bloque "filtro" (FILTRO_CONTEO / FILTRO_UNIDAD_VALOR) ──
-const BloqueFiltro = ({ hoja, condiciones, notas }: DescripcionFiltro) => (
-  <div className="fuentes-wrap">
-    <div className="fuente-card fuente-card--open">
-      <div className="fuente-card-toggle">
-        <div className="fc-labels">
-          <span className="fc-hoja">{hoja}</span>
-        </div>
-      </div>
-      <div className="fuente-card-body">
-        <p className="fc-extraccion"><Segmentos segmentos={condiciones} /></p>
-        {!!notas?.length && (
-          <ul className="fc-notas">
-            {notas.map(n => <li key={n}>{n}</li>)}
-          </ul>
-        )}
-      </div>
-    </div>
-  </div>
+// ── Bloque "filtro" (FILTRO_CONTEO / FILTRO_UNIDAD_VALOR / Censo DM) ──
+const BloqueFiltro = ({ hoja, condiciones, accion, notas }: DescripcionFiltro) => (
+  <>
+    <ol className="receta">
+      <Paso icono={<IconoDocumento />} verbo="Abre">
+        <strong>{hoja ?? 'El archivo que se sube para este indicador'}</strong>
+      </Paso>
+      {condiciones.map((condicion, i) => (
+        <Paso key={i} icono={<IconoTendencia tamano={15} />} verbo={i === 0 ? 'Deja solo' : 'Y además'}>
+          <Segmentos segmentos={condicion} />
+        </Paso>
+      ))}
+      <Paso icono={<IconoPalomita tamano={15} strokeWidth="2.5" />} verbo="Calcula">
+        <Segmentos segmentos={accion} />
+      </Paso>
+    </ol>
+    {notas?.map(n => <p key={n} className="receta-aviso"><IconoInfo tamano={14} /> {n}</p>)}
+  </>
 );
 
 // ── Bloque de un paso (numerador o denominador) ─────────────────────────────
@@ -176,7 +170,9 @@ const BloquePaso = ({ num, titulo, descripcion, resultado }: PropsPaso) => (
     {resultado?.tipo === 'formula' && <BloqueFormula {...resultado.parsed} />}
     {resultado?.tipo === 'filtro' && <BloqueFiltro {...resultado} />}
     {resultado?.tipo === 'sin_desglose' && (
-      <p className="resumen-op">Valor de fuente "{resultado.fuente}" — sin desglose de extracción disponible.</p>
+      <ol className="receta">
+        <Paso icono={<IconoDocumento />} verbo="Captura">Valor de fuente "{resultado.fuente}" — sin desglose de extracción disponible.</Paso>
+      </ol>
     )}
   </div>
 );
@@ -192,38 +188,39 @@ const numeroDe = (valor: Umbral | null | undefined): number => {
 const textoUmbral = (valor: Umbral | null | undefined, operadorLegado: string): string =>
   typeof valor === 'string' ? valor : `${operadorLegado} ${valor}`;
 
-// ── Bloque de metas (Esperado/Medio/Bajo|Alto) -- genérico: no asume que las
-//    3 siempre existen (ej. IAAS 05 no trae "Bajo"), y usa el texto de "Medio"
-//    tal cual viene del mapeo en vez de calcularlo, porque ya viene explícito
-//    -- necesario para rangos compuestos (ej. IAAS: ">= 4 a <= 7") que no se
-//    pueden reconstruir sacando solo un número con numeroDe(). ─────────────────
-const BloqueMetas = ({ metas }: { metas: MetasSemaforo }) => {
-  const esDec  = metas.Alto != null;
+// ── Regla de colores de una meta, de los valores bajos a los altos. Genérica: no
+//    asume que existan las 3 (IAAS 05 no trae "Bajo") y un texto compuesto
+//    ("... o ...", rango ideal) se parte en sus tramos. ──
+const tramosDeMetas = (metas: MetasSemaforo) => {
+  const esDec = metas.Alto != null;
   const critico = esDec ? metas.Alto : metas.Bajo;
   const sinMedio = metas.Medio == null && numeroDe(metas.Esperado) === numeroDe(critico);
-
-  const bEsperado = metas.Esperado != null && (
-    <div className="meta-blk meta-verde"><span className="meta-lbl">Esperado</span><span className="meta-val">{textoUmbral(metas.Esperado, esDec ? '≤' : '≥')}</span></div>
-  );
-  const bMedio = !sinMedio && metas.Medio != null && (
-    <div className="meta-blk meta-amarillo"><span className="meta-lbl">Medio</span><span className="meta-val">{textoUmbral(metas.Medio, '')}</span></div>
-  );
-  const bCritico = critico != null && (
-    <div className={`meta-blk ${esDec ? 'meta-rojo' : 'meta-rojo'}`}>
-      <span className="meta-lbl">{esDec ? 'Alto' : 'Bajo'}</span>
-      <span className="meta-val">{textoUmbral(critico, esDec ? (sinMedio ? '>' : '≥') : (sinMedio ? '<' : '≤'))}</span>
-    </div>
-  );
-
-  return (
-    <div className="metas-fijas-row">
-      {esDec ? <>{bEsperado}{bMedio}{bCritico}</> : <>{bCritico}{bMedio}{bEsperado}</>}
-    </div>
-  );
+  const zonas = [
+    { nombre: 'Esperado', color: 'meta-verde', valor: metas.Esperado, operador: esDec ? '≤' : '≥' },
+    { nombre: 'Medio', color: 'meta-amarillo', valor: sinMedio ? null : metas.Medio, operador: '' },
+    { nombre: esDec ? 'Alto' : 'Bajo', color: 'meta-rojo', valor: critico, operador: esDec ? (sinMedio ? '>' : '≥') : (sinMedio ? '<' : '≤') },
+  ];
+  return zonas
+    .filter(z => z.valor != null)
+    .flatMap(z => textoUmbral(z.valor, z.operador).split(' o ').map(texto => {
+      // Un tramo abierto ("< 3", "> 7") va en la orilla; uno cerrado, por su primer número.
+      const abierto = !texto.includes(' a ');
+      const orden = abierto && /^\s*[<≤]/.test(texto) ? -Infinity : abierto && /^\s*[>≥]/.test(texto) ? Infinity : numeroDe(texto);
+      return { ...z, texto, orden };
+    }))
+    .sort((x, y) => (x.orden === y.orden ? 0 : x.orden < y.orden ? -1 : 1));
 };
 
-// ── Semáforo fijo: una sola meta para todos los cortes ──────────────────────
-const SemaforoFijo = ({ semaforo }: { semaforo: MetasSemaforo }) => <BloqueMetas metas={semaforo} />;
+const ReglaMetas = ({ metas }: { metas: MetasSemaforo }) => (
+  <div className="regla">
+    {tramosDeMetas(metas).map((t, i) => (
+      <div key={i} className={`meta-blk ${t.color}`}>
+        <span className="meta-lbl">{t.nombre}</span>
+        <span className="meta-val">{t.texto}</span>
+      </div>
+    ))}
+  </div>
+);
 
 // ── Semáforo agrupado: la meta cambia según un grupo que NO es mes (ej. tipo
 //    de hospital en IAAS 01) -- genérico, no le importa cuáles son los grupos
@@ -233,35 +230,23 @@ const SemaforoAgrupado = ({ semaforo }: { semaforo: Record<string, MetasSemaforo
     {Object.entries(semaforo).map(([grupo, metas]) => (
       <div key={grupo} className="grupo-semaforo-item">
         <p className="grupo-semaforo-nombre">{grupo}</p>
-        <BloqueMetas metas={metas} />
+        <ReglaMetas metas={metas} />
       </div>
     ))}
   </div>
 );
 
-// ── Semáforo mensual ──────────────────────────────────────────────────────────
+// ── Semáforo mensual: un cuadro por mes con sus tres rangos ─────────────────
 const SemaforoMensual = ({ semaforo }: { semaforo: Record<string, MetasSemaforo> }) => (
-  <div className="table-responsive">
-    <table className="tabla-evaluacion">
-      <thead>
-        <tr>
-          <th>Mes</th>
-          <th className="c-critico">Bajo</th>
-          <th className="c-regular">Medio</th>
-          <th className="c-esperado">Esperado</th>
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(semaforo).map(([mes, v]) => (
-          <tr key={mes}>
-            <td>{mes}</td>
-            <td className="cell-critico">{textoUmbral(v.Bajo, '≤')}%</td>
-            <td className="cell-regular">&gt; {numeroDe(v.Bajo)}% y &lt; {numeroDe(v.Esperado)}%</td>
-            <td className="cell-esperado">{textoUmbral(v.Esperado, '≥')}%</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+  <div className="mosaico">
+    {Object.entries(semaforo).map(([mes, v]) => (
+      <div key={mes} className="mosaico-mes">
+        <b>{mes}</b>
+        <span className="meta-verde"><i className="solo-lector">Esperado </i>{textoUmbral(v.Esperado, '≥')}%</span>
+        <span className="meta-amarillo"><i className="solo-lector">Medio </i>&gt; {numeroDe(v.Bajo)}% y &lt; {numeroDe(v.Esperado)}%</span>
+        <span className="meta-rojo"><i className="solo-lector">Bajo </i>{textoUmbral(v.Bajo, '≤')}%</span>
+      </div>
+    ))}
   </div>
 );
 
@@ -375,7 +360,7 @@ const InformacionIndicador = ({ data }: { data: FichaTecnicaCompleta | null }) =
             ? <SemaforoMensual  semaforo={porGrupo} />
             : esAgrupado
               ? <SemaforoAgrupado semaforo={porGrupo} />
-              : <SemaforoFijo     semaforo={semaforo as MetasSemaforo} />
+              : <ReglaMetas       metas={semaforo as MetasSemaforo} />
           }
         </div>
       )}

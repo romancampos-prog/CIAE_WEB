@@ -85,7 +85,8 @@ def _numeros_de_columna(columna):
 
 ##--------------------------------------
 
-def _multiplicador(regla: dict, anio: int, mes_nombre: str) -> int:
+def multiplicador_del_mes(regla: dict, anio: int, mes_nombre: str) -> int:
+    """Por cuanto se multiplica la columna sumada en ese mes (horas, dias o dias habiles); 1 si no se pide."""
     if regla.get("multiplicarPorHorasDelMes"):
         return _horas_del_mes(anio, mes_nombre, regla["multiplicarPorHorasDelMes"])
     # HOSP 05: cada cama esta disponible todos los dias del periodo (26 al 25).
@@ -114,7 +115,7 @@ def _sumar_columna(lector: LectorExcel, config: dict, anio: int, mes_nombre: str
     numeros = sum(_numeros_de_columna(filas[columna]) for columna in columnas_a_sumar(regla))
     por_unidad = numeros.groupby(filas["unidad"]).sum()
 
-    multiplicador = _multiplicador(regla, anio, mes_nombre)
+    multiplicador = multiplicador_del_mes(regla, anio, mes_nombre)
     resultado = {}
 
     for nombre in catalogo.values():

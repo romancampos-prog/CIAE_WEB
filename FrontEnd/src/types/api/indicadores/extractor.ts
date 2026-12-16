@@ -1,5 +1,8 @@
 // Lo que responde src/api/indicadores/extractorApi.ts (copia de los modelos del backend).
 
+/** Lo que aporta un archivo a un indicador. */
+export type PapelArchivo = 'numerador' | 'denominador' | 'ambos';
+
 export interface ArchivoDeIndicador {
   /** Nombre legible ("SUI-13"). */
   archivo: string;
@@ -7,6 +10,7 @@ export interface ArchivoDeIndicador {
   plataforma?: string | null;
   requerido: boolean;
   uso: string;
+  papel: PapelArchivo;
 }
 
 /** GET /Indicadores/extractor/indicadores. */
@@ -24,7 +28,10 @@ export interface IndicadorGenerarExtractor {
   tipo: 'corte' | 'mensual';
   agrupacion: string;
   denominador: string;
+  /** Ya en orden: primero el del numerador. */
   archivos: ArchivoDeIndicador[];
+  /** De dónde sale el denominador cuando no es de un archivo (población, censo). */
+  denominadorSinArchivo: string | null;
   /** Su denominador es el Censo de pacientes con DM, que se sube aparte. */
   usaCensoDm?: boolean;
 }

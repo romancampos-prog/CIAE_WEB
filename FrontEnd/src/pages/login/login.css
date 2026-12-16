@@ -253,7 +253,7 @@
 }
 .cl-legal-footer {
   font-size: 0.7rem; line-height: 1.55;
-  color: rgba(255,255,255,0.42);
+  color: rgba(255,255,255,0.66);
 }
 .cl-left-footer span:last-child {
   font-size: 0.68rem;
@@ -280,7 +280,7 @@
    ════════════════════════════════════════════════════════════ */
 .cl-right {
   flex: 1;
-  background: var(--superficie);
+  background: var(--fondo);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -346,8 +346,13 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 380px;
-  padding: 0 40px;
+  max-width: 420px;
+  margin: 1rem;
+  padding: 40px 38px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
 }
 
 /* Encabezado */
@@ -541,11 +546,65 @@
 .cl-spinner {
   width: 20px; height: 20px;
   border: 2.5px solid rgba(255,255,255,0.3);
-  border-top-color: var(--superficie);
+  border-top-color: #fff;
   border-radius: 50%;
   animation: cl-spin 0.75s linear infinite;
 }
 @keyframes cl-spin { to { transform: rotate(360deg); } }
+
+/* Avisos junto al campo */
+.cl-input[aria-invalid="true"] { border-color: var(--guinda-texto); }
+.cl-falta { font-size: 0.8rem; color: var(--guinda-texto); }
+.cl-mayusculas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--tinte-aviso);
+  color: var(--dorado-texto);
+  font-size: 0.8rem;
+}
+
+/* Gráfica decorativa del panel izquierdo */
+.cl-grafica {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(8rem, 28vh, 17.5rem);
+  flex-shrink: 0;
+  padding: 0 52px;
+}
+.cl-barra {
+  fill: rgba(255,255,255,0.09);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: cl-barraSube 0.8s cubic-bezier(0.16,1,0.3,1) both;
+}
+.cl-traza {
+  fill: none;
+  stroke: #f4d58d;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: cl-trazar linear both;
+}
+.cl-punto { fill: #f4d58d; animation: cl-aparece 0.4s both; }
+@keyframes cl-barraSube { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes cl-trazar    { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cl-aparece   { from { opacity: 0; } to { opacity: 1; } }
+@media (max-height: 34rem) { .cl-grafica { display: none; } }
+/* Cada vuelta se construye, se queda y se desvanece antes de empezar otra */
+.cl-grafica svg { animation: cl-ciclo 9s both; }
+@keyframes cl-ciclo { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* En oscuro el panel baja de tono para no deslumbrar junto al formulario */
+@media (min-width: 48.01rem) {
+  html[data-theme="dark"] .cl-left { background: #0a3a30; }
+}
+@media (max-width: 48rem) {
+  html[data-theme="dark"] .cl-root { background: #0a3a30; }
+}
 
 /* Fondo animado a pantalla completa — solo se usa en mobile (ver media query) */
 .cl-mobile-bg {
@@ -603,7 +662,8 @@
   .cl-badge-platform { display: none; }
   /* CIAE crece de forma fluida según el ancho de pantalla (mín 2.1rem, máx 3.4rem) */
   .cl-brand     { font-size: clamp(2.1rem, 9vw, 3.4rem); letter-spacing: -1px; }
-  .cl-left-footer { display: none; }
+  .cl-left-footer,
+  .cl-grafica { display: none; }
 
   .cl-right     { flex: 1; flex-direction: column; align-items: stretch; background: transparent; }
   /* El formulario en una tarjeta blanca sobre el verde: mismo diseño que en computadora */

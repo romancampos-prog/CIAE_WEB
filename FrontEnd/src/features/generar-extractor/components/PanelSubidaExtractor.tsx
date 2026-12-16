@@ -5,6 +5,7 @@ import { IconoCerrar, IconoDocumento, IconoPalomitaAncha } from '@/components/ic
 import { DESCRIPCION_ESTADO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
 import { numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/textosExtractor';
 import ChipIndicador from './ChipIndicador';
+import EtiquetaUso from './EtiquetaUso';
 import IconoEstadoMes from './IconoEstadoMes';
 import ZonaArchivo from './ZonaArchivo';
 import { usePosicionFlotante } from '@/features/generar-extractor/hooks/usePosicionFlotante';
@@ -19,6 +20,8 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const posicion = usePosicionFlotante(panel?.ancla);
   if (!panel || !archivoDelPanel) return null;
 
+  const elegido = ex.indicadorElegido;
+  const aporta = elegido?.archivos.find(a => a.archivo === panel.archivo);
   const estado = estadoDelPanel?.estado;
   const visual = (estado && ESTADO_MES[estado]) || ESTADO_MES.pendiente;
   const yaSubido = estado === 'completo' || estado === 'parcial';
@@ -52,6 +55,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
         </header>
 
         <div className="exa-panel-cuerpo">
+          {elegido && aporta && <p className="exi-uso-panel"><EtiquetaUso uso={aporta.uso} papel={aporta.papel} /> de {elegido.indicador}</p>}
           {resultado ? (
             <>
               <div className="exa-resultado-encabezado">
@@ -76,14 +80,15 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
             </>
           ) : (
             <>
-              <p className={`exa-estado-mes exa-estado-mes--${visual.clase}`}>
-                <IconoEstadoMes clase={visual.clase} />
-                {(estado && DESCRIPCION_ESTADO[estado]) ?? DESCRIPCION_ESTADO.pendiente}
-                {estado === 'parcial' && !!estadoDelPanel?.faltan?.length && ` Falta en ${estadoDelPanel.faltan.join(', ')}.`}
-              </p>
+              {estado && estado !== 'pendiente' && (
+                <p className={`exa-estado-mes exa-estado-mes--${visual.clase}`}>
+                  <IconoEstadoMes clase={visual.clase} />
+                  {DESCRIPCION_ESTADO[estado]}
+                  {estado === 'parcial' && !!estadoDelPanel?.faltan?.length && ` Falta en ${estadoDelPanel.faltan.join(', ')}.`}
+                </p>
+              )}
 
               {archivoDelPanel.plataforma && <p className="exv-archivo-uso">Se baja de <strong>{archivoDelPanel.plataforma}</strong>.</p>}
-              <p className="exv-archivo-uso">{archivoDelPanel.uso}</p>
               <div className="exv-alimenta">
                 <span>Alimenta a</span>
                 {archivoDelPanel.indicadores.map(c => <ChipIndicador key={c} clave={c} icono={ex.iconoDe[c]} />)}

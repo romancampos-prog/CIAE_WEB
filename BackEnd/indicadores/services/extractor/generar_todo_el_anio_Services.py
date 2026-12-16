@@ -10,6 +10,7 @@ from datos.bd_ciae.extractor_Datos import guardar_parte_mes
 from datos.excel_subido.lector_excel_Datos import LectorExcel
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from services.extractor.catalogo_extractor_Services import archivo_denominador_aparte, nombre_archivo
+from services.extractor.generar_con_denominador_anterior_Services import generar_con_denominador_anterior
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
 from services.extractor.leer_archivo_extractor_Services import filas_que_cuentan
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
@@ -61,6 +62,8 @@ def _generar_indicador(indicador: str, anio: int, lector: LectorExcel) -> tuple[
 
         if "denominador" in partes:
             calcular_y_guardar_mes(indicador, mapeo, anio, mes, conteo, partes["denominador"])
+            generados.append(mes)
+        elif generar_con_denominador_anterior(indicador, mapeo, anio, mes, conteo):
             generados.append(mes)
         else:
             sin_denominador.append(mes)

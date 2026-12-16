@@ -1,0 +1,111 @@
+/* Tarjetas grandes con dibujo para moverse entre módulos (Inicio y portadas). */
+.tm-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+}
+.tm-fila--tres { max-width: 80rem; }
+.tm-tarjeta {
+  flex: 1 1 19rem;
+  max-width: 32.5rem;
+  height: clamp(16rem, 48vh, 29rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 1.875rem;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.1);
+  animation: tm-entra 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.tm-tarjeta:hover:not(:disabled) { transform: translateY(-10px); box-shadow: 0 28px 54px rgba(0, 0, 0, 0.22); }
+.tm-tarjeta:focus-visible { outline: 4px solid #e0a526; outline-offset: 3px; }
+.tm-tarjeta:disabled { cursor: not-allowed; filter: grayscale(0.7); opacity: 0.6; }
+
+.tm-verde  { --tm-a: #0b6b56; --tm-b: #17a583; }
+.tm-dorado { --tm-a: #7a5212; --tm-b: #c8912a; }
+.tm-azul   { --tm-a: #14455f; --tm-b: #2b86b3; }
+.tm-tinto  { --tm-a: #6d2440; --tm-b: #b0446a; }
+
+.tm-arte {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.375rem;
+  background: linear-gradient(145deg, var(--tm-a), var(--tm-b));
+}
+.tm-arte::after {
+  content: "";
+  position: absolute;
+  width: 16rem;
+  height: 16rem;
+  right: -5rem;
+  top: -6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tm-arte svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0.625rem;
+  box-sizing: border-box;
+  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.tm-tarjeta:hover:not(:disabled) .tm-arte svg { transform: scale(1.07); }
+
+.tm-pie { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; padding: 1rem 0.875rem 0.5rem; }
+.tm-titulo { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.tm-frase  { display: block; margin-top: 0.125rem; font-size: 0.9rem; color: var(--texto-suave); }
+.tm-ir {
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tm-a);
+  color: #fff;
+  transition: transform 0.25s;
+}
+.tm-tarjeta:hover:not(:disabled) .tm-ir { transform: translateX(6px) rotate(-10deg); }
+
+/* ── Movimiento de los dibujos ── */
+@keyframes tm-entra{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+.tm-crece,.tm-flota,.tm-vuela,.tm-ala,.tm-onda,.tm-aguja,.tm-gira,.tm-viaja,.tm-cae,.tm-late,.tm-germen{transform-box:fill-box;transform-origin:center}
+.tm-crece{transform-origin:bottom;animation:tm-crece 3.6s cubic-bezier(.2,1.2,.4,1) infinite}
+@keyframes tm-crece{0%{transform:scaleY(0)}25%,90%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+.tm-traza,.tm-marca{stroke-dasharray:1;animation:tm-traza 3.6s ease infinite}
+@keyframes tm-traza{0%{stroke-dashoffset:1}40%,92%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.tm-flota{animation:tm-flota 3.2s ease-in-out infinite}@keyframes tm-flota{50%{transform:translateY(-9px)}}
+.tm-vuela{animation:tm-vuela 4s ease-in-out infinite}@keyframes tm-vuela{25%{transform:translate(-16px,10px) rotate(-6deg)}50%{transform:translate(6px,-8px)}75%{transform:translate(16px,8px) rotate(6deg)}}
+path.tm-ala{transform-origin:bottom;animation:tm-ala .16s linear infinite alternate}@keyframes tm-ala{to{transform:scaleY(.55)}}
+.tm-onda{animation:tm-onda 2.7s ease-out infinite}@keyframes tm-onda{from{transform:scale(.4);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.tm-marcha{animation:tm-marcha 1.4s linear infinite}@keyframes tm-marcha{to{stroke-dashoffset:-24}}
+.tm-luz{animation:tm-luz 2.4s ease-in-out infinite}@keyframes tm-luz{0%,55%{opacity:.25}75%{opacity:1}}
+.tm-aguja{transform-origin:bottom;animation:tm-aguja 4s cubic-bezier(.4,1.5,.5,1) infinite}@keyframes tm-aguja{0%{transform:rotate(-70deg)}30%{transform:rotate(-8deg)}55%,85%{transform:rotate(52deg)}100%{transform:rotate(-70deg)}}
+.tm-gira{animation:tm-gira 6s linear infinite}@keyframes tm-gira{to{transform:rotate(360deg)}}
+.tm-viaja{opacity:0;animation:tm-viaja 1.8s linear infinite}@keyframes tm-viaja{0%{transform:translateX(0);opacity:0}15%,80%{opacity:1}100%{transform:translateX(56px);opacity:0}}
+.tm-aparece{animation:tm-aparece 3.6s ease infinite}@keyframes tm-aparece{0%{opacity:0}20%,88%{opacity:1}100%{opacity:0}}
+.tm-cae{animation:tm-cae 2.4s ease-in infinite}@keyframes tm-cae{0%{transform:translateY(-44px);opacity:0}20%{opacity:1}75%{transform:translateY(62px);opacity:1}100%{transform:translateY(78px);opacity:0}}
+.tm-late{animation:tm-late 2s ease-in-out infinite}@keyframes tm-late{50%{transform:scale(1.06)}}
+.tm-germen{animation:tm-germen 3.4s ease-in-out infinite}@keyframes tm-germen{50%{transform:translate(9px,-9px) rotate(30deg);opacity:.5}}
+
+@media (max-width: 48rem) {
+  .tm-fila { gap: 1rem; }
+  .tm-tarjeta { flex-basis: 100%; height: 15rem; }
+  .tm-titulo { font-size: 1.25rem; }
+  .tm-ir { width: 2.75rem; height: 2.75rem; }
+}

@@ -1,6 +1,6 @@
 .ex-root {
   position: relative;
-  min-height: 100vh;
+  min-height: 100%;
   background: var(--superficie-suave);
 }
 
@@ -113,7 +113,7 @@
 .ex-page-main.exv-main {
   width: min(100% - 3rem, var(--ancho-pagina));
   max-width: none;
-  padding: var(--esp-4) 0 4.5rem;
+  padding: var(--esp-4) 0 var(--esp-3);
   box-sizing: border-box;
 }
 
@@ -194,26 +194,7 @@
 .exv-tag--semestral { background: var(--tinte-aviso); color: var(--dorado-texto); }
 .exv-tag--mensual { background: var(--tinte-info); color: var(--info-texto); }
 
-.exv-cortes { display: flex; flex-direction: column; gap: 10px; }
-.exv-corte {
-  display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px; border-radius: 12px; background: var(--superficie-suave);
-}
-.exv-corte-info { flex: 1; }
-.exv-corte-titulo { margin: 0 0 4px; font-weight: 700; color: var(--texto); font-size: 0.76rem; }
-.exv-badge { margin-left: 0; }
-.exv-boton-excel {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px; border-radius: 9px;
-  background: var(--tinte-marca); color: var(--primario-texto);
-  border: 1px solid var(--borde-marca); font-weight: 700; font-size: 0.69rem; cursor: pointer;
-}
-.exv-boton-excel:disabled { opacity: .6; cursor: not-allowed; }
 
-.exv-anillo-fondo, .exv-anillo-relleno { fill: none; stroke-width: 5; transform: rotate(-90deg); transform-origin: 28px 28px; }
-.exv-anillo-fondo { stroke: var(--borde-suave); }
-.exv-anillo-relleno { stroke: var(--primario-texto); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
-.exv-anillo-num { font-size: 0.66rem; font-weight: 800; fill: var(--texto); }
 
 /* ── Tarjeta de cada indicador ── */
 /* Qué indicadores ver: todas las categorías o solo una */
@@ -287,9 +268,6 @@
   .exv-ind { padding: 16px; }
   .exv-ind-datos > div { grid-template-columns: 1fr; gap: 2px; }
   .exv-mensual { grid-template-columns: repeat(4, 1fr); }
-  .exv-mensual-header .exv-boton-excel { width: 100%; justify-content: center; }
-  .exv-corte { flex-wrap: wrap; }
-  .exv-corte .exv-boton-excel { width: 100%; justify-content: center; }
   .exv-panel { padding: 16px; }
   
   
@@ -623,18 +601,7 @@
 @keyframes exi-latido { 50% { opacity: .5; } }
 
 /* Resultados con el color de su semáforo */
-.exi-sem--Esperado { --sem: var(--primario-texto); }
-.exi-sem--Medio { --sem: var(--dorado-texto); }
-.exi-sem--Bajo { --sem: var(--peligro-texto); }
-.exi-sem--Gris { --sem: var(--texto-suave); }
-.exi-resultados { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-1); }
-.exi-mes-resultado { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 3.5rem; border: 1px solid color-mix(in srgb, var(--sem, var(--borde)) 45%, transparent); border-radius: 0.625rem; background: color-mix(in srgb, var(--sem, transparent) 10%, transparent); color: var(--sem, var(--texto-suave)); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
-.exi-mes-resultado strong { font-size: .95rem; }
-.exi-mes-resultado--vacio { border: 1px dashed var(--borde-fuerte); background: transparent; cursor: default; }
-.exi-cifra { display: flex; align-items: center; gap: var(--esp-1); margin: 0.25rem 0 0; color: var(--sem); }
-.exi-cifra strong { font-size: 1.5rem; }
-.exi-cifra span { padding: 0.125rem var(--esp-2); border-radius: 0.75rem; background: color-mix(in srgb, var(--sem) 12%, transparent); font-size: .72rem; font-weight: 800; }
-.exi-listo button:focus-visible, .exi-falla button:focus-visible, .exi-mes-resultado:focus-visible { outline: 2px solid var(--primario-texto); outline-offset: 2px; }
+.exi-listo button:focus-visible, .exi-falla button:focus-visible { outline: 2px solid var(--primario-texto); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .exa-celda--nueva, .exi-silueta { animation: none; } }
 
 /* Modo oscuro: mismas familias de color en tonos apagados, sin bloques claros ni rellenos brillantes */
@@ -659,13 +626,11 @@
   .exi-inds { animation: exi-entrar .2s ease-out backwards; }
   .exi-cabecera-imagen img { animation: exi-icono .4s ease-out .08s backwards; }
   @keyframes exi-icono { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
-  .exi-item, .exi-cat, .exi-mes-resultado, .exv-corte { transition: transform .15s ease, background-color .15s ease, filter .15s ease; }
+  .exi-item, .exi-cat { transition: transform .15s ease, background-color .15s ease, filter .15s ease; }
   @media (hover: hover) {
     .exi-item:hover { transform: translateX(3px); }
-    button.exi-mes-resultado:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
   }
   .exi-pagina button:active:not(:disabled), .exa-capa button:active:not(:disabled) { transform: scale(.96); }
-  .exv-anillo-relleno { transition: stroke-dashoffset .5s ease; }
 }
 
 /* Ficha técnica: acción secundaria, discreta */
@@ -674,7 +639,6 @@
 /* Topes: que nada se estire sin medida en pantallas grandes */
 .exi-nombre, .exi-meta, .exi-aviso { max-width: 70ch; }
 .exi-meses { grid-template-columns: repeat(6, minmax(0, 6rem)); }
-.exi-resultados { grid-template-columns: repeat(4, minmax(0, 8rem)); }
 
 /* Tres tamaños: celular (<48rem) en una columna, laptop con reportes sobre resultado y monitor (>=80rem) lado a lado */
 .exi-columnas { flex-direction: column; flex-wrap: nowrap; }
@@ -709,3 +673,18 @@
 @keyframes exi-subir { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @media (max-width: 30rem) { .exi-meses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 48rem) and (prefers-reduced-motion: reduce) { .exa-capa--flotante.exa-capa--centro .exa-panel { animation: none; } }
+
+/* Descarga del Excel en la cabecera: hasta qué periodo + botón */
+.exi-descarga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); }
+.exi-descarga select { min-height: 2.75rem; padding: 0 var(--esp-3); border: 1px solid var(--borde-fuerte); border-radius: 6.25rem; background: var(--superficie); color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+.exi-descarga select:focus-visible { outline: 2px solid var(--primario-texto); outline-offset: 2px; }
+
+/* Papel de cada archivo en el indicador: numerador relleno, denominador con contorno, ambos teñido */
+.exi-uso { flex-shrink: 0; padding: 3px 10px; border: 1.5px solid var(--familia, var(--primario-texto)); border-radius: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+.exi-uso--numerador { background: var(--familia, var(--primario-texto)); color: var(--texto-sobre-familia); }
+.exi-uso--denominador { background: transparent; color: var(--texto); }
+.exi-uso--ambos { background: color-mix(in srgb, var(--familia, var(--primario-texto)) 16%, var(--superficie)); color: var(--texto); }
+.exi-uso-panel { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.8rem; font-weight: 800; color: var(--texto); }
+.exi-fuente-den { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); margin-top: var(--esp-3); padding: var(--esp-3); border: 1px dashed var(--borde-fuerte); border-radius: 0.75rem; }
+.exi-fuente-den p { flex: 1 1 16rem; margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--texto); }
+.exi-fuente-den small { display: block; font-size: 0.7rem; font-weight: 500; color: var(--texto-suave); }

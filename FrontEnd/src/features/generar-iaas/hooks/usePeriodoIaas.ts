@@ -53,7 +53,7 @@ export function usePeriodoIaas() {
   return {
     anio, mes,
     cambiarAnio,
-    cambiarMes: setMes,
+    cambiarMes: (nuevo: string) => setMes(nuevo),
     aniosDisponibles,
     mesesDisponibles,
     mesNombre: MESES_LARGOS_ARR[parseInt(mes, 10) - 1] || '',

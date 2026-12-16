@@ -202,7 +202,7 @@ def escribir_hoja_indicador(wb: xlsxwriter.Workbook, fmt: dict,
             continue
 
         sc = pos * 3 + 1
-        ws.merge_range(ultima_fila + 1, sc, ultima_fila + 1, sc + 2, f"Población: {poblacion_mes}", fmt['poblacion_leyenda'])
+        ws.merge_range(ultima_fila + 1, sc, ultima_fila + 1, sc + 2, poblacion_mes if poblacion_mes.startswith("Calculado") else f"Población: {poblacion_mes}", fmt['poblacion_leyenda'])
 
     # Solo indicadores que piden mensual Y mensual acumulado (MT 03-05): bloque aparte debajo,
     # dejando una fila libre tras la leyenda de poblacion.

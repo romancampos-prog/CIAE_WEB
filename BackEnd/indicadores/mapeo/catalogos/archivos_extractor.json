@@ -29,7 +29,8 @@
         "nombreSugerido": "IFU_{MM}_{AAAA}.xlsb",
         "plataforma": "InfoSalud / IFU",
         "confirmarMes": true,
-        "fechaDeCorte": {"texto": "Fecha de corte", "mesesMaximos": 3}
+        "fechaDeCorte": {"texto": "Fecha de corte", "mesesMaximos": 3},
+        "usarElUltimo": true
     },
     "CONSULTA_EXTERNA": {
         "nombre": "Consulta externa - Detalle (SUI 27)",

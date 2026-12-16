@@ -334,23 +334,23 @@ const segmentosAlternativas = (alternativas: Record<string, CondicionColumna>[])
   return segmentos;
 };
 
-// Junta todas las condiciones que puede traer un FILTRO_CONTEO (todas deben cumplirse).
-const segmentosCondiciones = (detalle: DetalleFuente): Segmento[] => {
-  const bloques: Segmento[][] = [];
-  if (Object.keys(detalle.filtroColumna ?? {}).length) bloques.push(segmentosFiltroColumna(detalle.filtroColumna));
-  (detalle.filtroGrupoColumnas ?? []).forEach(grupo => bloques.push(segmentosGrupoColumnas(grupo)));
-  if (detalle.filtroAlternativas?.length) bloques.push(segmentosAlternativas(detalle.filtroAlternativas));
-  return bloques.flatMap((bloque, i): Segmento[] => (i > 0 ? ['  Y  ', ...bloque] : bloque));
-};
+// Todas las condiciones que puede traer un FILTRO_CONTEO (todas deben cumplirse), una por paso.
+const listaDeCondiciones = (detalle: DetalleFuente): Segmento[][] => [
+  ...Object.entries(detalle.filtroColumna ?? {}).map(([col, cfg]) => descripcionCondicion(col, cfg)),
+  ...(detalle.filtroGrupoColumnas ?? []).map(segmentosGrupoColumnas),
+  ...(detalle.filtroAlternativas?.length ? [segmentosAlternativas(detalle.filtroAlternativas)] : []),
+];
 
-const descripcionFiltroUnidadValor = (detalle: DetalleFuente): Segmento[] => {
+const pasosFiltroUnidadValor = (detalle: DetalleFuente): Omit<DescripcionFiltro, 'hoja'> => {
   const [colUnidad, cfgUnidad] = Object.entries(detalle.columnaUnidad ?? {})[0] ?? [];
   const [colValor, nombreValor] = Object.entries(detalle.tomarValor ?? {})[0] ?? [];
-  return [
-    `Ubica la fila de la unidad (columna ${colUnidad}, "${cfgUnidad?.nombreColumna}") donde `,
-    ...segmentosFiltroColumna(detalle.filtroColumna),
-    `, y toma el valor de la columna ${colValor} ("${nombreValor}").`,
-  ];
+  return {
+    condiciones: [
+      [`la fila de la unidad (columna ${colUnidad}, "${cfgUnidad?.nombreColumna}")`],
+      ...listaDeCondiciones(detalle),
+    ],
+    accion: [`Toma el valor de la columna ${colValor} ("${nombreValor}").`],
+  };
 };
 
 // ── Lo que se hace con las filas además de contarlas (Extractor) ──────────────
@@ -367,17 +367,11 @@ const inicioDeFrase = (detalle: DetalleFuente): Segmento[] => {
   return ['Cuenta las filas'];
 };
 
-const fraseFiltro = (detalle: DetalleFuente): Segmento[] => {
-  const condiciones = segmentosCondiciones(detalle);
+const pasosFiltroConteo = (detalle: DetalleFuente): Omit<DescripcionFiltro, 'hoja'> => {
+  const condiciones = listaDeCondiciones(detalle);
   const horas = detalle.filtroHorasEntre;
-  if (horas) {
-    if (condiciones.length) condiciones.push('  Y  ');
-    condiciones.push(`pasan más de ${horas.mayorQue} horas entre "${horas.inicio}" y "${horas.fin}"`);
-  }
-  const inicio = inicioDeFrase(detalle);
-  if (!condiciones.length) return [...inicio, '.'];
-  const cuenta = inicio.length === 1 && inicio[0] === 'Cuenta las filas';
-  return [...inicio, cuenta ? ' donde ' : ' de las filas donde ', ...condiciones, '.'];
+  if (horas) condiciones.push([`pasan más de ${horas.mayorQue} horas entre "${horas.inicio}" y "${horas.fin}"`]);
+  return { condiciones, accion: inicioDeFrase(detalle) };
 };
 
 const notasDeCalculo = (detalle: DetalleFuente): string[] => {
@@ -413,26 +407,22 @@ const notasDeCalculo = (detalle: DetalleFuente): string[] => {
 // El Censo DM no tiene filtros: se suman sus grupos de edad.
 const descripcionCensoDm = (detalle: DetalleFuente): DescripcionFiltro => ({
   hoja: 'Censo de pacientes con DM',
-  condiciones: ['Suma los pacientes de estos grupos de edad: ', { codigos: detalle.gruposEdad ?? [] }],
+  condiciones: [],
+  accion: ['Suma los pacientes de estos grupos de edad: ', { codigos: detalle.gruposEdad ?? [] }],
   notas: ['De enero a noviembre se usa el censo del año anterior; en diciembre, el del año.'],
 });
 
 // Un descriptor por cada modoExtraccion de tipo "filtro" -- cada uno devuelve
 // { condiciones }; agregar un modo nuevo es agregar una entrada aquí.
 const DESCRIPTORES_FILTRO: Record<string, (detalle: DetalleFuente) => Omit<DescripcionFiltro, 'hoja'>> = {
-  FILTRO_CONTEO: (detalle) => ({
-    condiciones: fraseFiltro(detalle),
-    notas: notasDeCalculo(detalle),
-  }),
-  FILTRO_UNIDAD_VALOR: (detalle) => ({
-    condiciones: descripcionFiltroUnidadValor(detalle),
-  }),
+  FILTRO_CONTEO: (detalle) => ({ ...pasosFiltroConteo(detalle), notas: notasDeCalculo(detalle) }),
+  FILTRO_UNIDAD_VALOR: pasosFiltroUnidadValor,
 };
 
 /**
  * Describe una fuente de tipo "filtro" (sin fórmula algebraica) como una
- * lista de segmentos (string = texto plano, {codigos} = lista para mostrar
- * como chips) -- nunca un string ya armado, para que el front pueda pintar
+ * lista de pasos hechos de segmentos (string = texto plano, {codigos} = lista
+ * para mostrar como chips) -- nunca un string ya armado, para que el front pueda pintar
  * los códigos (de diagnóstico, columna, etc.) distinto del resto del texto.
  * @param {string} modoExtraccion
  * @param {object} detalle - el bloque crudo (reporte.numerador o .denominador)
@@ -441,7 +431,7 @@ const descripcionFiltro = (modoExtraccion: string, detalle: DetalleFuente): Desc
   const descriptor = DESCRIPTORES_FILTRO[modoExtraccion];
   const partes = descriptor
     ? descriptor(detalle)
-    : { condiciones: [`Modo de extracción "${modoExtraccion}" sin descripción todavía.`] };
+    : { condiciones: [], accion: [`Modo de extracción "${modoExtraccion}" sin descripción todavía.`] };
   return { hoja: detalle.hoja ?? detalle.nombreArchivo, ...partes };
 };
 
