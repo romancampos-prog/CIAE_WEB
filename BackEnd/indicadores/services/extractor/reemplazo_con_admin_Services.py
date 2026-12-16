@@ -13,7 +13,7 @@ from services.extractor.estado_archivos_Services import estado_archivos
 def _ya_cargado(archivo: str, anio: int, mes_nombre: str) -> bool:
     # La misma regla con que la pagina marca el mes: cuenta tambien el IFU subido que aun no genera.
     return any(
-        mes["mes"] == mes_nombre and mes["estado"] != "pendiente"
+        mes["mes"] == mes_nombre and mes["estado"] in ("completo", "parcial")
         for bloque in estado_archivos(anio)["archivos"] if bloque["prefijoArchivo"] == archivo
         for mes in bloque["meses"]
     )

@@ -105,6 +105,22 @@ export interface GrupoColumnas {
 }
 
 export interface DetalleFuente {
+  sumarColumna?: {
+    columna?: string;
+    columnas?: string[];
+    multiplicarPorHorasDelMes?: string;
+    multiplicarPorDiasDelMes?: string;
+    multiplicarPorDiasHabiles?: number;
+    multiplicarPorHorasPorDiaHabil?: number;
+  };
+  sumarHorasEntre?: { inicio: string; fin: string };
+  filtroHorasEntre?: { inicio: string; fin: string; mayorQue: number };
+  sumarOcupacion?: { fecha: string; inicio: string; fin: string; desdeHora: number; hastaHora: number; minutosExtra: number };
+  mesesEnElArchivo?: Record<string, string>;
+  columnaMesDeConteo?: string;
+  mesDelReporte?: { diaDeCorte: number; desfaseMeses: number; edadMaximaDias: number };
+  ceroEsSinDato?: boolean;
+  gruposEdad?: string[];
   archivo?: ConfigsFuente;
   sexo?: ConfigsFuente;
   hoja?: string;

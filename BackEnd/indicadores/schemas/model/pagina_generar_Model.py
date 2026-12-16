@@ -50,3 +50,4 @@ class IndicadorGenerarExtractor(IndicadorGenerar):
     agrupacion:  str
     denominador: str
     archivos:    list[ArchivoIndicadorExtractor]
+    usaCensoDm:  bool = False                  # su denominador es el Censo de DM, que se sube aparte (DM 05)

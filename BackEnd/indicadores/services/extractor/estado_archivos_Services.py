@@ -16,6 +16,15 @@ from shared.MESES import MESES_ESTANDAR, mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
 
 
+MARCA_CIFRA_OFICIAL = "Cifras del reporte oficial"
+
+
+def es_cifra_oficial(reporte: dict, mes: str) -> bool:
+    return str(reporte.get("MESES", {}).get(mes, {}).get("Poblacion") or "").startswith(MARCA_CIFRA_OFICIAL)
+
+
+##--------------------------------------
+
 def pide_confirmar_mes(catalogo: dict) -> bool:
     """El archivo no dice de que mes es (consulta por fechas o 'confirmarMes'): quien lo sube lo confirma."""
     return bool(catalogo.get("periodo") or catalogo.get("confirmarMes"))
@@ -78,6 +87,9 @@ def estado_archivos(anio: int) -> dict:
         for mes in MESES_ESTANDAR:
             faltan = [ind for ind in inds if not subido(ind, clave, mes)]
             estado = "pendiente" if len(faltan) == len(inds) else "parcial" if faltan else "completo"
+            # Sin archivo, pero con la cifra del reporte oficial en lo que falta (o en todo, si ya "esta" porque el mes se guardo directo)
+            if all(es_cifra_oficial(reportes[ind], mes) for ind in (faltan or inds)):
+                estado = "oficial"
             meses.append({"mes": mes, "estado": estado, "faltan": faltan,
                           "periodo": periodo_de_consulta(catalogo.get("periodo"), anio, mes)})
 

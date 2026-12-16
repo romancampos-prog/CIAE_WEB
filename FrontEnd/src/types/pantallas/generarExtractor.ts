@@ -10,6 +10,8 @@ export interface IndicadorExtractor extends IndicadorGenerarExtractor {
 
 /** El archivo y mes elegidos en la tabla, para el panel de subida. */
 export interface PanelSubida {
+  /** Casilla que abrió la ventana. */
+  ancla?: HTMLElement;
   archivo: string;
   prefijo: string;
   mes: string;
@@ -25,4 +27,11 @@ export interface ResultadoSubida {
   mensaje: string;
 }
 
-export type ClaseEstado = 'ok' | 'parcial' | 'pendiente' | 'futuro';
+export type ClaseEstado = 'ok' | 'oficial' | 'parcial' | 'pendiente' | 'falta' | 'curso' | 'futuro';
+
+/** Lo último que se subió, para avisarlo fuera de la ventana de subida. */
+export interface UltimaSubida {
+  archivo: string;
+  mes: string;
+  indicadores: string[];
+}

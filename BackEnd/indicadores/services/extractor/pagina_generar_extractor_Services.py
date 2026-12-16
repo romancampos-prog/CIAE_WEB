@@ -6,7 +6,7 @@ Usado en: Controller/extractor_Controller.py
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.pagina_generar_Model import ArchivoIndicadorExtractor, IndicadorGenerarExtractor
 from services.extractor.catalogo_extractor_Services import (
-    archivo_denominador_aparte, es_indicador_de_corte, nombre_archivo, plataforma_archivo,
+    archivo_denominador_aparte, es_indicador_de_corte, nombre_archivo, plataforma_archivo, usa_censo_dm,
 )
 from services.informacion.lista_indicadores_Services import indicadores_del_modulo
 from shared.UNIDADES import NOMBRE_AGRUPACION
@@ -41,6 +41,7 @@ def indicadores_para_generar() -> list[IndicadorGenerarExtractor]:
             agrupacion=NOMBRE_AGRUPACION.get(numerador.catalogoUnidades, NOMBRE_AGRUPACION[None]),
             denominador=nombre_archivo(mapeo.reporte.denominador.archivo) if denominador_del_archivo else mapeo.informacion.descDen,
             archivos=archivos,
+            usaCensoDm=usa_censo_dm(mapeo),
         ))
 
     return lista

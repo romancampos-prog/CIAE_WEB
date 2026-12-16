@@ -22,7 +22,7 @@
 }
 
 .cf-inner {
-  max-width: 1300px;
+  max-width: var(--ancho-pagina);
   margin: 0 auto;
   padding: 9px 32px;
   display: flex;
@@ -112,7 +112,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .cf-inner {
     padding: 8px 18px;
     flex-direction: column;

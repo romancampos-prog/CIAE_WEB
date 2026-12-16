@@ -137,7 +137,7 @@ const Segmentos = ({ segmentos }: { segmentos: Segmento[] }) => (
 );
 
 // ── Bloque "filtro" (FILTRO_CONTEO / FILTRO_UNIDAD_VALOR) ──
-const BloqueFiltro = ({ hoja, condiciones }: DescripcionFiltro) => (
+const BloqueFiltro = ({ hoja, condiciones, notas }: DescripcionFiltro) => (
   <div className="fuentes-wrap">
     <div className="fuente-card fuente-card--open">
       <div className="fuente-card-toggle">
@@ -147,6 +147,11 @@ const BloqueFiltro = ({ hoja, condiciones }: DescripcionFiltro) => (
       </div>
       <div className="fuente-card-body">
         <p className="fc-extraccion"><Segmentos segmentos={condiciones} /></p>
+        {!!notas?.length && (
+          <ul className="fc-notas">
+            {notas.map(n => <li key={n}>{n}</li>)}
+          </ul>
+        )}
       </div>
     </div>
   </div>

@@ -2,30 +2,38 @@
    TEMA — paleta claro / oscuro de toda la app
    El tema vive en <html data-theme="light|dark"> (lo pone el script
    inline de index.html antes del primer render y lo cambia BotonTema).
-   Los valores claros son los hex que ya usaban las pantallas (las
-   variantes casi idénticas se unificaron), así el modo claro no cambia.
+   Los grises y bordes llevan un toque del verde de la marca y todo texto
+   llega a 4.5:1 de contraste sobre las tarjetas.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
   color-scheme: light;
 
+  /* ── Medidas: un ancho de página y cinco espacios para toda la app ── */
+  --ancho-pagina:         96rem;
+  --esp-1:                0.5rem;
+  --esp-2:                0.75rem;
+  --esp-3:                1rem;
+  --esp-4:                1.5rem;
+  --esp-5:                2rem;
+
   /* ── Neutros ── */
-  --fondo:                #fdfdfb;
+  --fondo:                #f3f6f5;
   --superficie:           #ffffff;
   --superficie-rgb:       255, 255, 255;
   --superficie-elevada:   #ffffff;   /* modales, menús, tooltips */
-  --superficie-suave:     #f8fafc;   /* paneles dentro de tarjetas */
-  --superficie-alterna:   #f1f5f9;   /* hover, chips, pistas de switches */
-  --superficie-marcada:   #e2e8f0;
-  --borde:                #e2e8f0;
-  --borde-rgb:            226, 232, 240;
-  --borde-suave:          #f1f5f9;
-  --borde-fuerte:         #cbd5e1;
-  --texto:                #1e293b;
+  --superficie-suave:     #f7f9f8;   /* paneles dentro de tarjetas */
+  --superficie-alterna:   #edf2f0;   /* hover, chips, pistas de switches */
+  --superficie-marcada:   #dfe7e4;
+  --borde:                #d5ddda;
+  --borde-rgb:            213, 221, 218;
+  --borde-suave:          #e8eeec;
+  --borde-fuerte:         #b9c6c2;
+  --texto:                #16211e;
   --texto-medio:          #334155;
   --texto-secundario:     #475569;
-  --texto-suave:          #64748b;
-  --texto-tenue:          #8aa29d;
+  --texto-suave:          #53645f;
+  --texto-tenue:          #5f736d;
   --texto-deshabilitado:  #cbd5e1;
   /* Velos y bordes muy tenues (rgba con alfa < 0.2): negro en claro, blanco en oscuro */
   --contraste-rgb:        0, 0, 0;
@@ -35,8 +43,8 @@
   --marca-texto:          #0b5445;   /* texto, íconos y bordes sobre superficie */
   --marca-rgb:            11, 84, 69;
   --primario-texto:       var(--color-imss-primario);
-  --dorado-texto:         #9a7026;
-  --dorado-rgb:           154, 112, 38;
+  --dorado-texto:         #85601f;
+  --dorado-rgb:           133, 96, 31;
   --oro-texto:            var(--color-oro-institucional);
   --guinda-texto:         #7e0808;
   --guinda-rgb:           126, 8, 8;
@@ -49,7 +57,7 @@
   /* ── Estados ── */
   --peligro-texto:        #dc2626;
   --peligro-texto-fuerte: #991b1b;
-  --aviso-texto:          #d97706;
+  --aviso-texto:          #b45309;
   --aviso-texto-fuerte:   #92400e;
   --exito-texto:          #166534;
   --info-texto:           #1a3a8f;
@@ -66,9 +74,9 @@
 
   /* ── Semáforo de desempeño ── */
   --semaforo-esperado:    #0b5445;
-  --semaforo-medio:       #9a7026;
-  --semaforo-bajo:        #7e0808;
-  --semaforo-gris:        #a4a4a4;
+  --semaforo-medio:       #85601f;
+  --semaforo-bajo:        #a3161a;
+  --semaforo-gris:        #687370;
 
   /* Los colores por categoría (--ic, --fc, --cc, --status…) son oscuros
      pensados para fondo blanco; como texto se mezclan con --texto en
@@ -95,39 +103,39 @@
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Grafito frío (pizarra): fondo gris visible y tarjetas un escalón más claras para que se note la profundidad */
-  --fondo:                #171a1f;
-  --superficie:           #22262d;
-  --superficie-rgb:       34, 38, 45;
-  --superficie-elevada:   #2a2f37;
-  --superficie-suave:     #262a32;
-  --superficie-alterna:   #2d323b;
-  --superficie-marcada:   #373d47;
-  --borde:                #343a45;
-  --borde-rgb:            52, 58, 69;
-  --borde-suave:          #2a2f37;
-  --borde-fuerte:         #414854;
-  --texto:                #eceff4;
-  --texto-medio:          #d5dae2;
-  --texto-secundario:     #b7bec9;
-  --texto-suave:          #9da5b1;
-  --texto-tenue:          #868e9a;
+  /* Grafito con un toque del verde de la marca: fondo profundo y tarjetas un escalón más claras */
+  --fondo:                #0f1413;
+  --superficie:           #19211f;
+  --superficie-rgb:       25, 33, 31;
+  --superficie-elevada:   #202a27;
+  --superficie-suave:     #1d2624;
+  --superficie-alterna:   #25302d;
+  --superficie-marcada:   #2f3c38;
+  --borde:                #33413d;
+  --borde-rgb:            51, 65, 61;
+  --borde-suave:          #222c29;
+  --borde-fuerte:         #40514c;
+  --texto:                #ecf2f0;
+  --texto-medio:          #d3dedb;
+  --texto-secundario:     #bccac6;
+  --texto-suave:          #a7b6b1;
+  --texto-tenue:          #8fa09a;
   --texto-deshabilitado:  #565d68;
   --contraste-rgb:        255, 255, 255;
 
   --marca:                #17735e;
-  --marca-texto:          #5fbf9f;
-  --marca-rgb:            95, 191, 159;
-  --primario-texto:       #6cc4a8;
-  --dorado-texto:         #d6ad5e;
-  --dorado-rgb:           214, 173, 94;
-  --oro-texto:            #d6ad5e;
+  --marca-texto:          #5fd0ae;
+  --marca-rgb:            95, 208, 174;
+  --primario-texto:       #5fd0ae;
+  --dorado-texto:         #e3b95f;
+  --dorado-rgb:           227, 185, 95;
+  --oro-texto:            #e3b95f;
   --guinda-texto:         #f08fa4;
   --guinda-rgb:           240, 143, 143;
   --tinto-texto:          #e8919f;
-  --primario-rgb:         108, 196, 168;
+  --primario-rgb:         95, 208, 174;
   --tinto-rgb:            232, 145, 159;
-  --oro-rgb:              214, 173, 94;
+  --oro-rgb:              227, 185, 95;
 
   --peligro-texto:        #f87171;
   --peligro-texto-fuerte: #fca5a5;
@@ -148,14 +156,14 @@ html[data-theme="dark"] {
   /* Arena institucional (index.css) solo se usa en bordes: en oscuro se apaga */
   --color-arena-detalle:  rgb(74, 67, 54);
 
-  --semaforo-esperado:    #3a9e80;
-  --semaforo-medio:       #c9a04a;
-  --semaforo-bajo:        #e8768c;
-  --semaforo-gris:        #8a94a0;
+  --semaforo-esperado:    #3fae8c;
+  --semaforo-medio:       #e3b95f;
+  --semaforo-bajo:        #ff8589;
+  --semaforo-gris:        #98a5a1;
 
   /* 100%: cada indicador conserva su color exacto también en oscuro (decisión del usuario) */
   --acento-peso:          100%;
-  --texto-sobre-familia:  #14171c;
+  --texto-sobre-familia:  #101413;
 
   /* Epidemiología: tonos apagados, los fuertes no se leen sobre fondo oscuro */
   --epi-guinda:           #bb8b95;
@@ -170,15 +178,20 @@ html[data-theme="dark"] {
   --epi-linea:            var(--borde-suave);
 }
 
-/* ── Fondos de página: en claro cada módulo usa su propio gris claro;
-   en oscuro todos bajan al fondo base para que las tarjetas resalten. ── */
+/* ── Fondos de página: todos los módulos usan el mismo fondo base para que las tarjetas resalten. ── */
+html[data-theme="light"] :is(
+  .home-root, .ftp-screen-container, .ind-root, .ia-root, .ex-root,
+  .cfg-root, .pg-root, .pg-loading, .res-page, .epi-root
+) {
+  background: var(--fondo);
+}
 html[data-theme="dark"] :is(
   .home-root, .ftp-screen-container, .ind-root, .ia-root, .ex-root,
   .cfg-root, .pg-root, .pg-loading, .res-page, .epi-root
 ) {
   /* Brillo gris tenue arriba que se apaga hacia el fondo base */
   background:
-    radial-gradient(120% 70% at 50% -15%, rgba(150, 175, 210, 0.08) 0%, transparent 60%),
+    radial-gradient(120% 70% at 50% -15%, rgba(95, 208, 174, 0.07) 0%, transparent 60%),
     var(--fondo);
   background-attachment: fixed;
 }
@@ -217,7 +230,7 @@ html.tema-transicion *::after {
 
 /* ── Scrollbars nativas en oscuro ── */
 html[data-theme="dark"] * {
-  scrollbar-color: #414854 transparent;
+  scrollbar-color: #40514c transparent;
 }
 
 /* ── Formularios nativos: el navegador ya los pinta con color-scheme,
@@ -294,7 +307,7 @@ html[data-theme="dark"] .js-plotly-plot .plotly .modebar-btn path { fill: var(--
    intermedio y tarjetas/contenido lo más claro (ahí es donde se lee). La
    separación la da el cambio de tono, no los bordes. ── */
 html[data-theme="dark"] .tb-bar {
-  background: rgba(16, 18, 22, 0.94);
+  background: rgba(11, 15, 14, 0.94);
   border-bottom-color: rgba(255, 255, 255, 0.07);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
 }

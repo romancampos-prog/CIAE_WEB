@@ -25,9 +25,12 @@ export interface IndicadorGenerarExtractor {
   agrupacion: string;
   denominador: string;
   archivos: ArchivoDeIndicador[];
+  /** Su denominador es el Censo de pacientes con DM, que se sube aparte. */
+  usaCensoDm?: boolean;
 }
 
-export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente';
+/** 'oficial': sin archivo subido, pero el mes tiene la cifra del reporte oficial. */
+export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente' | 'oficial';
 
 /** GET /Indicadores/extractor/estado-archivos: un archivo y su estado en cada mes. */
 export interface ArchivoExtractor {

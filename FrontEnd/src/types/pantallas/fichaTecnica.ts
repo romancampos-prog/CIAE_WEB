@@ -31,6 +31,8 @@ export type Segmento = string | { codigos: (string | number)[] };
 export interface DescripcionFiltro {
   hoja?: string;
   condiciones: Segmento[];
+  /** Reglas que no son filtros: por cuánto se multiplica, cómo se cuentan horas y fechas. */
+  notas?: string[];
 }
 
 export type FuenteDescrita =

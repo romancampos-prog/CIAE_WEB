@@ -7,14 +7,16 @@ import { numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/
 import ChipIndicador from './ChipIndicador';
 import IconoEstadoMes from './IconoEstadoMes';
 import ZonaArchivo from './ZonaArchivo';
+import { usePosicionFlotante } from '@/features/generar-extractor/hooks/usePosicionFlotante';
 import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/useGenerarExtractor';
 
 /** Panel lateral para subir el archivo del mes elegido y ver qué pasó con cada indicador. */
-const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
+const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const { panel, archivoDelPanel, estadoDelPanel, resultado, anio } = ex;
   // Se confirma el archivo elegido, no el panel: al cambiar de archivo hay que volver a confirmar.
   const [confirmado, setConfirmado] = useState<File | null>(null);
   const [password, setPassword] = useState('');
+  const posicion = usePosicionFlotante(panel?.ancla);
   if (!panel || !archivoDelPanel) return null;
 
   const estado = estadoDelPanel?.estado;
@@ -28,9 +30,11 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const pideAdmin = pideConfirmar && yaSubido;
 
   return (
-    <div className="exa-capa" onClick={ex.cerrarPanel}>
+    <div className={`exa-capa exa-capa--flotante${posicion.lado === 'centro' ? ' exa-capa--centro' : ''}`} onClick={ex.cerrarPanel}>
+      {posicion.flecha && <span className={`exa-flecha exa-flecha--${posicion.lado}`} style={posicion.flecha} aria-hidden />}
       <aside
         className="exa-panel"
+        style={posicion.ventana}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exa-panel-titulo"
@@ -161,5 +165,9 @@ const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
     </div>
   );
 };
+
+// La key reinicia la confirmación, la contraseña y la posición al tocar otra casilla.
+const PanelSubidaExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) =>
+  ex.panel ? <VentanaSubida key={`${ex.panel.archivo}-${ex.panel.mes}`} ex={ex} /> : null;
 
 export default PanelSubidaExtractor;

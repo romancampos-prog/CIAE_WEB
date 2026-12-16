@@ -30,7 +30,7 @@ const SeccionCensoDm = () => {
       </section>
 
       {censo.panelAbierto && (
-        <div className="exa-capa" onClick={censo.cerrarPanel}>
+        <div className="exa-capa exa-capa--flotante exa-capa--centro" onClick={censo.cerrarPanel}>
           <aside className="exa-panel" role="dialog" aria-modal="true" aria-labelledby="exc-panel-titulo" onClick={e => e.stopPropagation()}>
             <header className="exa-panel-header">
               <span className="exv-archivo-icono"><IconoDocumento /></span>
