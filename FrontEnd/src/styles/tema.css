@@ -165,16 +165,16 @@ html[data-theme="dark"] {
   --acento-peso:          100%;
   --texto-sobre-familia:  #101413;
 
-  /* Epidemiología: tonos apagados, los fuertes no se leen sobre fondo oscuro */
-  --epi-guinda:           #bb8b95;
-  --epi-verde:            #68a671;
-  --epi-dorado:           #a9956d;
-  --epi-morado:           #9d92bf;
-  --epi-indigo:           #8599b7;
-  --epi-ambar:            #b09378;
-  --epi-critico:          #b98e88;
-  --epi-rojo:             #b98e88;
-  --epi-exito:            #68a671;
+  /* Epidemiología: los mismos tonos claros y vivos del resto del modo oscuro */
+  --epi-guinda:           #e07f95;
+  --epi-verde:            #6fc276;
+  --epi-dorado:           #e3b95f;
+  --epi-morado:           #ab8cf0;
+  --epi-indigo:           #74a9e0;
+  --epi-ambar:            #eda056;
+  --epi-critico:          #ff8589;
+  --epi-rojo:             #ff8589;
+  --epi-exito:            #6fc276;
   --epi-linea:            var(--borde-suave);
 }
 

@@ -18,6 +18,14 @@ const ListaIndicadoresExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const pendientes = ex.indicadores.filter(i => ex.faltantes[i.indicador]?.length).length;
   const colorDe = (i?: { color: string; colorOscuro: string }) => (esOscuro && i?.colorOscuro ? i.colorOscuro : i?.color);
 
+  // En celular, al elegir se recoge la lista y se baja al indicador.
+  const elegir = (indicador: string) => {
+    ex.elegirIndicador(indicador);
+    if (!window.matchMedia('(max-width: 48rem)').matches) return;
+    setColapsada(true);
+    requestAnimationFrame(() => document.querySelector('.exi-detalle')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  };
+
   return (
     <nav className={`exi-lista${colapsada ? ' exi-lista--colapsada' : ''}`} aria-label="Indicadores"
       style={{ '--familia': colorDe(ex.indicadorElegido) }}>
@@ -73,7 +81,7 @@ const ListaIndicadoresExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 {visibles.map(i => (
                   <button key={i.indicador} type="button" className="exi-item" title={i.titulo}
                     aria-current={ex.indicadorElegido?.indicador === i.indicador}
-                    onClick={() => ex.elegirIndicador(i.indicador)}>
+                    onClick={() => elegir(i.indicador)}>
                     <IconoTendencia tamano={14} />
                     <strong>{i.indicador}</strong>
                     <span className={ex.faltantes[i.indicador]?.length ? 'exi-falta' : 'exi-ok'}>

@@ -660,8 +660,11 @@
   .exi-cabecera-imagen img { animation: exi-icono .4s ease-out .08s backwards; }
   @keyframes exi-icono { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
   .exi-item, .exi-cat, .exi-mes-resultado, .exv-corte { transition: transform .15s ease, background-color .15s ease, filter .15s ease; }
-  .exi-item:hover { transform: translateX(3px); }
-  button.exi-mes-resultado:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+  @media (hover: hover) {
+    .exi-item:hover { transform: translateX(3px); }
+    button.exi-mes-resultado:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+  }
+  .exi-pagina button:active:not(:disabled), .exa-capa button:active:not(:disabled) { transform: scale(.96); }
   .exv-anillo-relleno { transition: stroke-dashoffset .5s ease; }
 }
 
@@ -686,3 +689,23 @@
   .exi-lista--colapsada { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .exi-cabecera-imagen { display: none; }
 }
+
+/* Táctil: sin retraso al tocar y sin el destello gris del navegador */
+.exi-hero button, .exi-pagina button, .exa-capa button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Con dedo, todo lo que se toca mide al menos 44px */
+@media (pointer: coarse) {
+  .exi-filtro button, .exi-colapsar, .exi-item, .exi-anio button, .exi-listo button, .exi-cabecera .ficha-tec-btn, .exi-tambien button, .exa-panel-cerrar { min-height: 2.75rem; }
+  .exi-colapsar, .exi-listo button, .exa-panel-cerrar { min-width: 2.75rem; }
+}
+
+/* Celular: la ventana de subida sale desde abajo, al alcance del pulgar */
+@media (max-width: 48rem) {
+  .exa-capa--flotante.exa-capa--centro { align-items: flex-end; padding: 0; }
+  .exa-capa--flotante.exa-capa--centro .exa-panel { width: 100%; max-height: 90dvh; border-width: 2px 0 0; border-radius: 1.25rem 1.25rem 0 0; padding-bottom: env(safe-area-inset-bottom); animation: exi-subir .22s ease-out; }
+  .exa-panel-pie button { flex: 1; min-height: 3rem; }
+  .exa-panel-cuerpo { overscroll-behavior: contain; }
+}
+@keyframes exi-subir { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (max-width: 30rem) { .exi-meses { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 48rem) and (prefers-reduced-motion: reduce) { .exa-capa--flotante.exa-capa--centro .exa-panel { animation: none; } }

@@ -86,8 +86,8 @@ export default function DengueSidebar({ collapsed, onToggle }: { collapsed: bool
           margin: '8px 10px 0',
           padding: '8px 10px',
           borderRadius: 10,
-          background: 'rgba(167,128,45,0.1)',
-          border: '1px solid rgba(167,128,45,0.25)',
+          background: 'rgba(var(--oro-rgb),0.1)',
+          border: '1px solid rgba(var(--oro-rgb),0.25)',
           fontSize: 10,
           color: 'var(--oro-texto)',
           fontWeight: 600,
@@ -97,7 +97,7 @@ export default function DengueSidebar({ collapsed, onToggle }: { collapsed: bool
         }}>
           <span style={{
             width: 6, height: 6, borderRadius: '50%',
-            background: '#a7802d',
+            background: 'var(--epi-dorado)',
             animation: 'epi-pulse 1.5s ease infinite',
             flexShrink: 0,
           }} />

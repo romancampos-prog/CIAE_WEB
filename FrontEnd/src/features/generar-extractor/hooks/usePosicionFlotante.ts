@@ -12,7 +12,7 @@ const ALTO_COMODO = 380;
  */
 const calcular = (ancla?: HTMLElement | null): { ventana: CSSProperties; flecha?: CSSProperties; lado: 'abajo' | 'arriba' | 'centro' } => {
   const centrada = { ventana: {}, lado: 'centro' as const };
-  if (!ancla?.isConnected || window.innerWidth < 640) return centrada;
+  if (!ancla?.isConnected || window.innerWidth <= 768) return centrada;
 
   const r = ancla.getBoundingClientRect();
   if (r.bottom < 0 || r.top > window.innerHeight) return centrada;
