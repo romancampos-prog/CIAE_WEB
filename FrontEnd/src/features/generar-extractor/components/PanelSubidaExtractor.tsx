@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { IconoCerrar, IconoDocumento, IconoPalomitaAncha } from '@/components/icons';
 import { DESCRIPCION_ESTADO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
 import { numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/textosExtractor';
+import { agruparPorFamilia } from '@/utils/agruparPorFamilia';
 import ChipIndicador from './ChipIndicador';
 import EtiquetaUso from './EtiquetaUso';
 import IconoEstadoMes from './IconoEstadoMes';
@@ -25,6 +26,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const estado = estadoDelPanel?.estado;
   const visual = (estado && ESTADO_MES[estado]) || ESTADO_MES.pendiente;
   const yaSubido = estado === 'completo' || estado === 'parcial';
+  const veces = Math.max(estadoDelPanel?.veces ?? 0, yaSubido ? 1 : 0);
   // Los archivos que no dicen de qué mes son (INDOQC, IFU) los confirma quien los sube.
   const pideConfirmar = !!archivoDelPanel.confirmarMes;
   const periodo = estadoDelPanel?.periodo;
@@ -47,7 +49,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           <span className="exv-archivo-icono"><IconoDocumento /></span>
           <div className="exa-panel-titulos">
             <h2 id="exa-panel-titulo">{panel.archivo}</h2>
-            <p>{archivoDelPanel.todoElAnio ? `Trae todos los meses de ${anio}` : `${panel.mes} ${anio}`}</p>
+            <p>{archivoDelPanel.todoElAnio ? `Trae todos los meses de ${anio}` : `${panel.mes} ${anio}`}{yaSubido && ` · ya subido${veces > 1 ? ` ${veces} veces` : ''}`}</p>
           </div>
           <button type="button" className="exa-panel-cerrar" onClick={ex.cerrarPanel} aria-label="Cerrar panel" autoFocus>
             <IconoCerrar tamano={18} strokeWidth="2.4" />
@@ -80,7 +82,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
             </>
           ) : (
             <>
-              {estado && estado !== 'pendiente' && (
+              {estado && estado !== 'pendiente' && estado !== 'completo' && (
                 <p className={`exa-estado-mes exa-estado-mes--${visual.clase}`}>
                   <IconoEstadoMes clase={visual.clase} />
                   {DESCRIPCION_ESTADO[estado]}
@@ -88,16 +90,15 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 </p>
               )}
 
-              {archivoDelPanel.plataforma && <p className="exv-archivo-uso">Se baja de <strong>{archivoDelPanel.plataforma}</strong>.</p>}
               <div className="exv-alimenta">
+                {archivoDelPanel.plataforma && <span>Se baja de <strong>{archivoDelPanel.plataforma}</strong> ·</span>}
                 <span>Alimenta a</span>
-                {archivoDelPanel.indicadores.map(c => <ChipIndicador key={c} clave={c} icono={ex.iconoDe[c]} />)}
+                {agruparPorFamilia(archivoDelPanel.indicadores).map(g => <ChipIndicador key={g.clave} clave={g.clave} icono={ex.iconoDe[g.primero]} />)}
               </div>
 
               {yaSubido && (
                 <p className="ex-aviso-reemplazo">
-                  Al procesarlo de nuevo se reemplazan los datos en {archivoDelPanel.indicadores.join(', ')}
-                  {' '}y se recalculan los cortes cerrados que lo incluyan.
+                  Ya está subido: al procesarlo se reemplazan sus datos y se recalculan los cortes cerrados.
                 </p>
               )}
 
@@ -161,7 +162,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 onClick={() => { ex.procesar(pideAdmin ? password : ''); setPassword(''); }}
                 disabled={!ex.archivoSeleccionado || faltaConfirmar || (pideAdmin && !password)}
               >
-                Procesar {panel.archivo}
+                Procesar
               </button>
             </>
           )}

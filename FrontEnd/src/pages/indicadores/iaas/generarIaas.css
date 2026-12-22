@@ -254,3 +254,47 @@
 /* ── Pills de indicador ── */
 
 /* ── Leyenda semáforo ── */
+
+/* ── Entrada de la pantalla: marcada pero ligera ──
+   Solo opacidad y transform, una vez al entrar y en menos de un segundo. "backwards" para no
+   dejar un transform puesto. A propósito no se apaga con prefers-reduced-motion: con los efectos
+   de animación de Windows desactivados el navegador lo pide siempre y no se vería nunca. */
+@keyframes ia-entra-arriba { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes ia-entra-fila   { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes ia-icono-rebote { from { opacity: 0; transform: scale(0.55) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes ia-anillo-gira  { from { opacity: 0; transform: rotate(-120deg) scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes ia-sube-barra   { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+.ia-cabeza { animation: ia-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ia-cabeza-icono { animation: ia-icono-rebote 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards; }
+.ia-anillo { animation: ia-anillo-gira 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
+.ia-resumen .ia-estado { animation: ia-entra-arriba 0.4s ease-out backwards; }
+.ia-resumen .ia-estado:nth-of-type(1) { animation-delay: 0.40s; }
+.ia-resumen .ia-estado:nth-of-type(2) { animation-delay: 0.46s; }
+.ia-resumen .ia-estado:nth-of-type(3) { animation-delay: 0.52s; }
+.ia-resumen .ia-estado:nth-of-type(4) { animation-delay: 0.58s; }
+
+.ia-global-card { animation: ia-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+.ia-table-wrap { animation: ia-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards; }
+
+/* Las filas de la tabla van una tras otra */
+.ia-tr { animation: ia-entra-fila 0.4s ease-out backwards; }
+.ia-tr:nth-child(1)  { animation-delay: 0.30s; }
+.ia-tr:nth-child(2)  { animation-delay: 0.35s; }
+.ia-tr:nth-child(3)  { animation-delay: 0.40s; }
+.ia-tr:nth-child(4)  { animation-delay: 0.45s; }
+.ia-tr:nth-child(5)  { animation-delay: 0.50s; }
+.ia-tr:nth-child(6)  { animation-delay: 0.55s; }
+.ia-tr:nth-child(7)  { animation-delay: 0.60s; }
+.ia-tr:nth-child(8)  { animation-delay: 0.65s; }
+.ia-tr:nth-child(9)  { animation-delay: 0.70s; }
+.ia-tr:nth-child(10) { animation-delay: 0.75s; }
+.ia-tr:nth-child(11) { animation-delay: 0.80s; }
+.ia-tr:nth-child(n+12) { animation-delay: 0.85s; }
+
+.ia-mcard { animation: ia-entra-arriba 0.4s ease-out backwards; }
+.ia-mcard:nth-child(2) { animation-delay: 0.06s; }
+.ia-mcard:nth-child(3) { animation-delay: 0.12s; }
+.ia-mcard:nth-child(n+4) { animation-delay: 0.18s; }
+
+.ia-barra { animation: ia-sube-barra 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards; }

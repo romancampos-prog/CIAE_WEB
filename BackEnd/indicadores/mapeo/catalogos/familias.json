@@ -38,8 +38,8 @@
     "HOSP": {
         "nombre": "Servicios hospitalarios",
         "imagen": "icono_hosp.png",
-        "color": "#b45309",
-        "colorOscuro": "#eda056"
+        "color": "#0d6e8f",
+        "colorOscuro": "#62bcd9"
     },
     "IAAS": {
         "nombre": "Infecciones asociadas a la atención de la salud",

@@ -49,6 +49,7 @@
     },
     "OPORTUNIDAD_IQ": {
         "nombre": "Oportunidad IQ (INDOQC)",
+        "reportes": ["Oportunidad Intervenciones Quirúrgicas Realizadas"],
         "nombreSugerido": "OPORTUNIDAD_IQ_{MM}_{AAAA}.xlsx",
         "instrucciones": "INDOQ Central → Indicadores → Oportunidad Intervenciones Quirúrgicas Realizadas (sin concertadas), Unidades 0-Todas. Copia la tabla a Excel con sus encabezados.",
         "periodo": {
@@ -59,8 +60,20 @@
     },
     "SUSPENSION_IQ": {
         "nombre": "Suspensión de cirugías (INDOQC)",
+        "reportes": ["Suspensión de Cirugías por Tipo de Motivo (Incluye Concertadas y No Concertadas)"],
         "nombreSugerido": "SUSPENSION_IQ_{MM}_{AAAA}.xlsx",
-        "instrucciones": "INDOQ Central, con las versiones (Incluye Concertadas y No Concertadas) y Unidades 0-Todas. En un mismo Excel, una hoja con 'Suspensión de Cirugías por Tipo de Motivo' y otra con 'Oportunidad Intervenciones Quirúrgicas Programadas'.",
+        "instrucciones": "INDOQ Central, Unidades 0-Todas, del 26 del mes anterior al 25. Copia la tabla a Excel con sus encabezados.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        },
+        "plataforma": "INDOQ"
+    },
+    "PROGRAMADAS_IQ": {
+        "nombre": "Cirugías programadas (INDOQC)",
+        "reportes": ["Oportunidad Intervenciones Quirúrgicas Programadas (Incluye Concertadas y No Concertadas)"],
+        "nombreSugerido": "PROGRAMADAS_IQ_{MM}_{AAAA}.xlsx",
+        "instrucciones": "INDOQ Central, Unidades 0-Todas, del 26 del mes anterior al 25. Copia la tabla a Excel con sus encabezados.",
         "periodo": {
             "diaInicial": 26,
             "diaFinal": 25

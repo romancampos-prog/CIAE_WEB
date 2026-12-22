@@ -381,6 +381,7 @@ const notasDeCalculo = (detalle: DetalleFuente): string[] => {
 
   if (suma?.multiplicarPorHorasDelMes) notas.push(`El total se multiplica por los días ${delMes(suma.multiplicarPorHorasDelMes)} × 24 horas.`);
   if (suma?.multiplicarPorDiasDelMes) notas.push(`El total se multiplica por los días ${delMes(suma.multiplicarPorDiasDelMes)}.`);
+  if (suma?.multiplicarPorDiasHabilesDelPeriodo) notas.push('El total se multiplica por los días hábiles del periodo (del 26 del mes anterior al 25, sin sábados, domingos ni festivos); se calculan solos cada mes.');
   if (suma?.multiplicarPorDiasHabiles) notas.push(`El total se multiplica por ${suma.multiplicarPorDiasHabiles} días hábiles (fijos para todos los meses).`);
   if (suma?.multiplicarPorHorasPorDiaHabil) notas.push(`El total se multiplica por ${suma.multiplicarPorHorasPorDiaHabil} horas y por los días hábiles del periodo.`);
   if (detalle.sumarHorasEntre) notas.push('Las estancias negativas o sin fecha de egreso no suman.');

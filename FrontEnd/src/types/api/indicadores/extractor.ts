@@ -55,7 +55,9 @@ export interface ArchivoExtractor {
   plataforma?: string | null;
   /** Pasos para bajar el archivo, si hace falta decirlos (INDOQC). */
   instrucciones?: string | null;
-  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null }[];
+  /** Nombre exacto del reporte en la plataforma de origen, para no elegir otro parecido. */
+  reportes?: string[] | null;
+  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null; veces?: number }[];
 }
 
 /** GET /Indicadores/extractor/estado-cortes: cada ventana de corte ("Junio 2026", ...). */

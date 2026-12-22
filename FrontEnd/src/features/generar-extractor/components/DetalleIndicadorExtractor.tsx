@@ -1,4 +1,5 @@
 // propios
+import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import { IconoCapas, IconoCerrar, IconoTendencia } from '@/components/icons';
 import useTema from '@/hooks/useTema';
 import { FichaTecnicaBoton } from '@/features/indicadores';
@@ -47,8 +48,12 @@ const DetalleIndicadorExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
       )}
       {ex.error && !ex.panel && <p className="ex-error">{ex.error}</p>}
       {ex.ultimaSubida && (
-        <div className="exi-listo" role="status">
-          <span>✓ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()} subido con éxito.</span>
+        <div className={`exi-listo${ex.ultimaSubida.veces > 1 ? ' exi-listo--regenerado' : ''}`} role="status">
+          <span>
+            {ex.ultimaSubida.veces > 1
+              ? <>↻ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()} <strong>regenerado</strong> · {ex.ultimaSubida.veces}.ª vez. Se recalcularon {textoPorFamilia(ex.ultimaSubida.indicadores)}.</>
+              : <>✓ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()} <strong>procesado correctamente</strong> · {textoPorFamilia(ex.ultimaSubida.indicadores)}.</>}
+          </span>
           <button type="button" onClick={ex.cerrarAviso} aria-label="Cerrar aviso"><IconoCerrar tamano={14} strokeWidth="2.4" /></button>
         </div>
       )}

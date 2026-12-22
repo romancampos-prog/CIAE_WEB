@@ -109,7 +109,11 @@ export function useGenerarExtractor() {
       }
       setArchivoSeleccionado(null);
       const actualizados = Object.entries(res.data).filter(([, r]) => !r.error).map(([clave]) => clave);
-      setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados } : null);
+      // Las subidas anteriores salen de la auditoría; un mes que ya estaba cargado cuenta como mínimo una.
+      const antes = archivoDelPanel?.meses.find(m => m.mes === p.mes);
+      const yaEstaba = antes?.estado === 'completo' || antes?.estado === 'parcial';
+      const veces = Math.max(antes?.veces ?? 0, yaEstaba ? 1 : 0) + 1;
+      setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados, veces } : null);
       return clienteConsultas.invalidateQueries({ queryKey: ['extractor', 'estado'] });
     },
     onError: (e, { panel: p }) => setError(mensajeDeError(e, `Error al procesar el ${p.archivo}.`)),

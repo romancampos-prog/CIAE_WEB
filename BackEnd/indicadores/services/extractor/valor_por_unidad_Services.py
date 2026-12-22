@@ -92,7 +92,9 @@ def multiplicador_del_mes(regla: dict, anio: int, mes_nombre: str) -> int:
     # HOSP 05: cada cama esta disponible todos los dias del periodo (26 al 25).
     if regla.get("multiplicarPorDiasDelMes"):
         return _dias_del_mes(anio, mes_nombre, regla["multiplicarPorDiasDelMes"])
-    # HOSP 04: dias habiles fijos del mapeo (el usuario los fijo en 20 para todos los meses).
+    # HOSP 04: dias habiles del periodo (26 al 25), calculados cada mes con los festivos del año.
+    if regla.get("multiplicarPorDiasHabilesDelPeriodo"):
+        return dias_habiles_del_periodo(anio, mes_nombre)
     if regla.get("multiplicarPorDiasHabiles"):
         return regla["multiplicarPorDiasHabiles"]
     # HOSP 09: cada sala esta disponible estas horas en cada dia habil del periodo.

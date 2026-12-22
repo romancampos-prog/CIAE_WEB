@@ -6,10 +6,12 @@ Usado en: services/extractor/subir_archivo_extractor_Services.py
 """
 from datos.bd_ciae.extractor_Datos import guardar_parte_mes, leer_partes
 from datos.excel_subido.lector_excel_Datos import LectorExcel
+from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extractor
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.extractor.catalogo_extractor_Services import ANUALIZADO, nombre_archivo
 from services.extractor.generar_con_denominador_anterior_Services import generar_con_denominador_anterior
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes, resultado_pendiente
+from services.extractor.mes_repetido_Services import validar_que_no_repita_otra_parte
 from services.extractor.rellenar_meses_siguientes_Services import rellenar_meses_siguientes
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import mes_desplazado
@@ -70,7 +72,13 @@ def procesar_mes_por_partes(indicador: str, mapeo: IndicadorExtractorMapeo, anio
 
     for lado, fuente in (("numerador", mapeo.reporte.numerador), ("denominador", mapeo.reporte.denominador)):
         if fuente.archivo == archivo:
-            partes = guardar_parte_mes(indicador, anio, mes_nombre, lado, valor_por_unidad(lector, fuente.model_dump(), anio, mes_nombre))
+            valores = valor_por_unidad(lector, fuente.model_dump(), anio, mes_nombre)
+
+            # El archivo que sale de una consulta por fechas no dice de que mes es.
+            if catalogo_archivos_extractor().get(archivo, {}).get("periodo"):
+                validar_que_no_repita_otra_parte(leer_partes(indicador, anio), mes_nombre, lado, valores)
+
+            partes = guardar_parte_mes(indicador, anio, mes_nombre, lado, valores)
 
     if clave_periodicidad(mapeo.periodicidad) != ANUALIZADO:
         # Si este archivo es el denominador, los meses siguientes que no tienen el suyo lo aprovechan.

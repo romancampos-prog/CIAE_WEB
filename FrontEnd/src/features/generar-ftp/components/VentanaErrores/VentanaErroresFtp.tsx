@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 // propios
+import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import type { ErrorExtraccion, Restricciones } from '@/types/api/indicadores/ftp';
 import type { CasoError, GrupoCasos } from '@/types/pantallas/generarFtp';
 import { IconoAlerta, IconoArchivo, IconoBuscar, IconoCapas, IconoCarpeta, IconoCerrar, IconoCopiar, IconoDocumento, IconoError, IconoInfo, IconoListaBarras, IconoPalomita } from '@/components/icons';
@@ -99,7 +100,7 @@ const RutaCompleta = ({ ruta, segmento }: { ruta: string; segmento: string }) =>
 const Chips = ({ reportes, indicadores }: Pick<CasoError, 'reportes' | 'indicadores'>) => (
   <div className="vef-chips">
     {reportes.length > 0 && <span className="vef-reporte">Reporte {reportes.map(r => <strong key={r}>{r}</strong>)}</span>}
-    {indicadores.length > 0 && <span className="vef-chip">Afecta a {indicadores.join(', ')}</span>}
+    {indicadores.length > 0 && <span className="vef-chip">Afecta a {textoPorFamilia(indicadores)}</span>}
   </div>
 );
 

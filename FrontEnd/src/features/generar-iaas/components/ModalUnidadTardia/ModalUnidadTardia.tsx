@@ -5,6 +5,7 @@ import type { IndicadorGenerarIaas, SesionIaas } from '@/types/api/indicadores/i
 import { IconoAlerta, IconoArchivo, IconoCandado, IconoCerrar, IconoChevronAbajo, IconoFlechaDerecha, IconoPalomita, IconoSubirNube } from '@/components/icons';
 import ModalConfirmarPassword from '@/components/ui/modal/ModalConfirmarPassword';
 import { MESES_LARGOS } from '@/features/indicadores';
+import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import { useUnidadTardia } from '@/features/generar-iaas/hooks/useUnidadTardia';
 import './modalUnidadTardia.css';
 
@@ -303,7 +304,7 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
         confirmLabel={tardia.enviando ? 'Actualizando…' : 'Confirmar'}
         infoRows={[
           { label: 'Unidad', value: unidad },
-          { label: 'Indicadores', value: [...seleccionados].join(', ') },
+          { label: 'Indicadores', value: textoPorFamilia([...seleccionados]) },
         ]}
       />
     </div>

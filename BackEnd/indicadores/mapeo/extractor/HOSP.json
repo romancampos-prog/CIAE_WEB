@@ -283,13 +283,12 @@
                         "75300 Total de Consultorios de Oncología Quirúrgica",
                         "75500 Consultorio de Genética",
                         "75601 Consultorio de Medicina Física y Rehabilitación"
-                    ],
-                    "multiplicarPorDiasHabiles": 20
+                    ]
                 }
             },
             "operacion": {
                 "numerador": "numerador",
-                "denominador": "denominador",
+                "denominador": "diasHabilesDelPeriodo",
                 "resultado": "round(numerador / denominador, 2)"
             }
         },
@@ -711,7 +710,7 @@
             },
             "denominador": {
                 "fuente": "extractor",
-                "archivo": "SUSPENSION_IQ",
+                "archivo": "PROGRAMADAS_IQ",
                 "modoExtraccion": "FILTRO_CONTEO",
                 "encabezado": 1,
                 "agrupacion": "Cve",

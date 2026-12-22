@@ -26,3 +26,18 @@ def validar_que_no_repita_otro_mes(indicador: str, anio: int, mes_nombre: str, n
                     f"No se guardó: este archivo trae las mismas cifras que {mes} {anio_guardado}. "
                     f"Revisa que sea el reporte de {mes_nombre} {anio}."
                 )
+
+
+##--------------------------------------
+
+def validar_que_no_repita_otra_parte(partes_por_mes: dict, mes_nombre: str, lado: str, valores: dict) -> None:
+    """Lo mismo cuando numerador y denominador se suben aparte: compara solo el lado que trae el archivo."""
+    if not any(valores.values()):
+        return
+
+    for mes, partes in partes_por_mes.items():
+        if mes != mes_nombre and partes.get(lado) == valores:
+            raise ValueError(
+                f"No se guardó: este archivo trae las mismas cifras que {mes}. "
+                f"Revisa que sea el reporte de {mes_nombre}."
+            )

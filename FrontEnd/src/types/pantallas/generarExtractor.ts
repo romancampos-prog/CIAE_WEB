@@ -34,4 +34,6 @@ export interface UltimaSubida {
   archivo: string;
   mes: string;
   indicadores: string[];
+  /** 1 = primera vez; 2 o más = el mes se regeneró. */
+  veces: number;
 }

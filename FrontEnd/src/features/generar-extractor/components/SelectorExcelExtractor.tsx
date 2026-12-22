@@ -6,6 +6,7 @@ import { MESES_LARGOS_ARR } from '@/features/indicadores';
 import { numeroMes } from '@/features/generar-extractor/utils/textosExtractor';
 import type { IndicadorExtractor } from '@/types/pantallas/generarExtractor';
 import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/useGenerarExtractor';
+import SelectorPeriodoExcel from './SelectorPeriodoExcel';
 
 interface Props {
   ex: EstadoGenerarExtractor;
@@ -28,12 +29,15 @@ const SelectorExcelExtractor = ({ ex, ind }: Props) => {
   if (!opcion) return null;
   const clave = `${ind.indicador}-${opcion.clave}`;
   const bajando = ex.descargando === clave;
+  // La rejilla mensual enseña el año completo; la de cortes, solo los ya generados.
+  const casillas = ind.tipo === 'mensual'
+    ? MESES_LARGOS_ARR.map(m => ({ clave: m, corto: m.slice(0, 3), largo: m, disponible: opciones.some(o => o.clave === m) }))
+    : [...opciones].reverse().map(o => ({ clave: o.clave, corto: o.texto, largo: o.texto, disponible: true }));
 
   return (
     <div className="exi-descarga">
-      <select aria-label="Hasta qué periodo descargar" value={opcion.clave} onChange={e => setElegida(e.target.value)}>
-        {opciones.map(o => <option key={o.clave} value={o.clave}>{o.texto}</option>)}
-      </select>
+      <SelectorPeriodoExcel casillas={casillas} elegida={opcion.clave} texto={opcion.texto}
+        anio={ex.anio} acumulado={ind.tipo === 'mensual'} alElegir={setElegida} />
       <button type="button" className="exi-excel" disabled={bajando}
         onClick={() => ex.descargar(clave, [ind.indicador], opcion.anio, opcion.mes)}>
         <IconoDescargar strokeWidth="2" /> {bajando ? 'Descargando…' : 'Descargar Excel'}

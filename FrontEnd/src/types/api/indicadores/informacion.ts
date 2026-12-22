@@ -111,6 +111,7 @@ export interface DetalleFuente {
     multiplicarPorHorasDelMes?: string;
     multiplicarPorDiasDelMes?: string;
     multiplicarPorDiasHabiles?: number;
+    multiplicarPorDiasHabilesDelPeriodo?: boolean;
     multiplicarPorHorasPorDiaHabil?: number;
   };
   sumarHorasEntre?: { inicio: string; fin: string };

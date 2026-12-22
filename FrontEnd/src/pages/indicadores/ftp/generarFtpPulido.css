@@ -140,3 +140,53 @@ html[data-theme='dark'] .ftp-generar .ind-hub-main { --sombra-tarjeta: 0 1px 2px
 .ftp-generar .gf-cat--activa { background: color-mix(in srgb, var(--cc) 14%, var(--superficie)); }
 .ftp-generar .gf-cat--activa .gf-cat-cuenta { background: var(--cc); color: var(--texto-sobre-familia); }
 .ftp-generar .gf-ind--activo { box-shadow: 0 6px 14px -8px var(--cc); }
+
+/* ── Entrada de la pantalla: marcada pero ligera ──
+   Solo opacidad y transform (los baratos para el navegador), una vez al entrar y en menos de un
+   segundo. "backwards" evita dejar un transform puesto cuando termina (rompería lo que va fijo).
+   A propósito no se apaga con prefers-reduced-motion: con "efectos de animación" desactivados en
+   Windows el navegador lo pide siempre y la entrada nunca se vería. */
+@keyframes ftp-entra-arriba { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes ftp-entra-izq    { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+@keyframes ftp-entra-der    { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes ftp-icono-rebote { from { opacity: 0; transform: scale(0.55) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes ftp-barra-crece  { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes ftp-mes-entra    { from { opacity: 0; transform: scale(0.88) translateY(8px); } to { opacity: 1; transform: none; } }
+
+.ftp-generar .gf-sidebar { animation: ftp-entra-izq 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ftp-generar .gf-cat-grupo { animation: ftp-entra-izq 0.4s ease-out backwards; }
+.ftp-generar .gf-cat-grupo:nth-child(1) { animation-delay: 0.10s; }
+.ftp-generar .gf-cat-grupo:nth-child(2) { animation-delay: 0.14s; }
+.ftp-generar .gf-cat-grupo:nth-child(3) { animation-delay: 0.18s; }
+.ftp-generar .gf-cat-grupo:nth-child(4) { animation-delay: 0.22s; }
+.ftp-generar .gf-cat-grupo:nth-child(5) { animation-delay: 0.26s; }
+.ftp-generar .gf-cat-grupo:nth-child(6) { animation-delay: 0.30s; }
+.ftp-generar .gf-cat-grupo:nth-child(n+7) { animation-delay: 0.34s; }
+
+.ftp-generar .ind-hub-main .ind-sel-card { animation: ftp-entra-der 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards; }
+.ftp-generar .ind-hub-main .ind-sel-card::before { transform-origin: top; animation: ftp-barra-crece 0.5s ease-out 0.3s backwards; }
+.ftp-generar .ind-sel-card-imagen { animation: ftp-icono-rebote 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards; }
+
+.ftp-generar .ind-gen-columnas > .ind-period-block { animation: ftp-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards; }
+.ftp-generar .ind-gen-lateral { animation: ftp-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards; }
+.ftp-generar .ind-barra-generar { animation: ftp-entra-arriba 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards; }
+
+.ftp-generar .ind-mes { animation: ftp-mes-entra 0.35s ease-out backwards; }
+.ftp-generar .ind-mes:nth-child(1)  { animation-delay: 0.30s; }
+.ftp-generar .ind-mes:nth-child(2)  { animation-delay: 0.34s; }
+.ftp-generar .ind-mes:nth-child(3)  { animation-delay: 0.38s; }
+.ftp-generar .ind-mes:nth-child(4)  { animation-delay: 0.42s; }
+.ftp-generar .ind-mes:nth-child(5)  { animation-delay: 0.46s; }
+.ftp-generar .ind-mes:nth-child(6)  { animation-delay: 0.50s; }
+.ftp-generar .ind-mes:nth-child(7)  { animation-delay: 0.54s; }
+.ftp-generar .ind-mes:nth-child(8)  { animation-delay: 0.58s; }
+.ftp-generar .ind-mes:nth-child(9)  { animation-delay: 0.62s; }
+.ftp-generar .ind-mes:nth-child(10) { animation-delay: 0.66s; }
+.ftp-generar .ind-mes:nth-child(11) { animation-delay: 0.70s; }
+.ftp-generar .ind-mes:nth-child(12) { animation-delay: 0.74s; }
+
+.ftp-generar .ind-batch-ind-row { animation: ftp-entra-der 0.4s ease-out backwards; }
+.ftp-generar .ind-batch-ind-row:nth-child(1) { animation-delay: 0.40s; }
+.ftp-generar .ind-batch-ind-row:nth-child(2) { animation-delay: 0.48s; }
+.ftp-generar .ind-batch-ind-row:nth-child(3) { animation-delay: 0.56s; }
+.ftp-generar .ind-batch-ind-row:nth-child(n+4) { animation-delay: 0.62s; }

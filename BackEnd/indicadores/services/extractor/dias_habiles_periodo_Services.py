@@ -8,15 +8,13 @@ from datetime import date
 import pandas as pd
 
 from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_festivos
+from services.extractor.festivos_por_regla_Services import festivos_del_anio
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 
 
 def _festivos(anio: int) -> pd.DatetimeIndex:
-    """Sin la lista del año no se calcula: saldrian dias habiles de mas sin avisar."""
-    dias = catalogo_festivos().get(str(anio))
-
-    if not dias:
-        raise ValueError(f"Faltan los festivos de {anio} en mapeo/catalogos/festivos.json: agrégalos y vuelve a subir el archivo.")
+    """La lista de festivos.json manda (por si el IMSS cambia un dia); si el año no esta, se calcula por regla."""
+    dias = catalogo_festivos().get(str(anio)) or festivos_del_anio(anio)
 
     return pd.to_datetime(dias)
 

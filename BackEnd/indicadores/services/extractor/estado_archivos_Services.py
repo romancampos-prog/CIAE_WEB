@@ -12,6 +12,7 @@ from services.extractor.catalogo_extractor_Services import (
 )
 from services.extractor.generar_con_desfase_Services import clave_defunciones
 from services.extractor.periodo_de_consulta_Services import periodo_de_consulta
+from services.extractor.veces_subido_Services import veces_subido_por_mes
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 from shared.reglas_periodicidad import clave_periodicidad
 
@@ -79,6 +80,7 @@ def estado_archivos(anio: int) -> dict:
             por_base.setdefault(clave, []).append(ind)
 
     archivos = []
+    veces = veces_subido_por_mes()
 
     for clave, inds in por_base.items():
         meses = []
@@ -90,7 +92,7 @@ def estado_archivos(anio: int) -> dict:
             # Sin archivo, pero con la cifra del reporte oficial en lo que falta (o en todo, si ya "esta" porque el mes se guardo directo)
             if all(es_cifra_oficial(reportes[ind], mes) for ind in (faltan or inds)):
                 estado = "oficial"
-            meses.append({"mes": mes, "estado": estado, "faltan": faltan,
+            meses.append({"mes": mes, "estado": estado, "faltan": faltan, "veces": veces[(clave, mes, anio)],
                           "periodo": periodo_de_consulta(catalogo.get("periodo"), anio, mes)})
 
         archivos.append({
@@ -98,6 +100,7 @@ def estado_archivos(anio: int) -> dict:
             "requerido": True, "todoElAnio": trae_todo_el_anio(clave),
             "confirmarMes": pide_confirmar_mes(catalogo),
             "instrucciones": catalogo.get("instrucciones"),
+            "reportes": catalogo.get("reportes"),
             "plataforma": plataforma_archivo(clave),
             "uso": f"Base de {', '.join(inds)}", "indicadores": inds, "meses": meses,
         })

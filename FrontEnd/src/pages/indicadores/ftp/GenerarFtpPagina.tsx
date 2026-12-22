@@ -1,6 +1,7 @@
 // react
 import { useEffect } from 'react';
 // propios
+import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import { IconoCapas, IconoDescargar, IconoGenerarTodos, IconoInfo, IconoTendencia } from '@/components/icons';
 import TopBar from '@/components/TopBar';
 import ModalLoading from '@/components/ui/modal/ModalCargando';
@@ -35,7 +36,7 @@ const GenerarFtpPagina = () => {
 
   // Hasta 3 indicadores se nombran; con más, la categoría y cuántos son
   const queSeGeneraEnCategoria = ftp.indicadores.length <= 3
-    ? ftp.indicadores.join(', ')
+    ? textoPorFamilia(ftp.indicadores)
     : `${ftp.categoria} (${ftp.indicadores.length} indicadores)`;
 
   return (
