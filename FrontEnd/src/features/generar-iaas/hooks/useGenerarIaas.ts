@@ -8,12 +8,14 @@ import { excelApi } from '@/api/indicadores/excelApi';
 import { iaasApi } from '@/api/indicadores/iaasApi';
 import { useRol } from '@/features/auth';
 import { descargarB64 } from '@/features/indicadores';
-import { calcularFaltantes } from '@/features/generar-iaas/utils/calculos';
 import { usePeriodoIaas } from './usePeriodoIaas';
 
 const INDICADOR_CON_EXCEL_GLOBAL = 'IAAS 01';
 
-const esExcel = (archivo: File | undefined): archivo is File => !!archivo?.name.endsWith('.xlsx');
+const esExcel = (archivo: File | undefined): archivo is File => !!archivo?.name.toLowerCase().endsWith('.xlsx');
+
+export type AvanceUnidad = 'completa' | 'capturando' | 'parcial' | 'vacia';
+type Punto = 'guardado' | 'nuevo' | 'falta';
 
 /**
  * Generar IAAS: periodo, unidades e indicadores (del backend), lo capturado (Excel por unidad,
@@ -25,12 +27,11 @@ export function useGenerarIaas() {
   const { puedeGenIAAS } = useRol();
   const periodo = usePeriodoIaas();
   const { anio, mes } = periodo;
+  const [descargando, setDescargando]       = useState(false);
 
   const [excelGlobal, setExcelGlobal]       = useState<File | null>(null);
   const [archivosUnidad, setArchivosUnidad] = useState<Record<string, File>>({});
   const [denominadores, setDenominadores]   = useState<DenominadoresCapturados>({});
-  // null = todavía no se avisó; lista = se avisó y el siguiente clic genera de todas formas.
-  const [advertencias, setAdvertencias]     = useState<string[] | null>(null);
   const [errorMensaje, setErrorMensaje]     = useState('');
   const [errorTrigger, setErrorTrigger]     = useState(0);
   const [errorLista, setErrorLista]         = useState<string[]>([]);
@@ -56,17 +57,32 @@ export function useGenerarIaas() {
   const sesion            = sesionQ.data ?? null;
   const unidadesPendientes = sesion?.unidades_pendientes ?? [];
 
+  // ── Lo ya guardado del mes ─────────────────────────────────────────────────
+
+  const denominadorGuardado = (unidad: string, indicador: string) => sesion?.denominadores_guardados[unidad]?.[indicador] ?? null;
+  // El Excel de la unidad alimenta los seis: está guardado cuando ninguno quedó sin numerador.
+  const excelGuardado = (unidad: string) => todosIndicadores.length > 0
+    && todosIndicadores.every(i => sesion?.numeradores_guardados[unidad]?.[i.indicador] != null);
+  const excelGlobalGuardado = unidades.length > 0 && unidades.every(u => denominadorGuardado(u, INDICADOR_CON_EXCEL_GLOBAL) != null);
+
   // ── Captura ────────────────────────────────────────────────────────────────
 
-  // Cualquier cambio en lo capturado invalida el aviso de datos incompletos.
+  const mostrarError = (mensaje: string) => {
+    setErrorMensaje(mensaje);
+    setErrorTrigger(t => t + 1);
+  };
+  const revisarExcel = (archivo: File | undefined): archivo is File => {
+    const nombre = archivo?.name;
+    if (nombre && !esExcel(archivo)) mostrarError(`"${nombre}" no es un Excel .xlsx`);
+    return esExcel(archivo);
+  };
+
   const elegirExcelGlobal = (archivo: File | null | undefined) => {
     if (archivo === null) setExcelGlobal(null);
-    else if (esExcel(archivo)) setExcelGlobal(archivo);
-    setAdvertencias(null);
+    else if (revisarExcel(archivo)) setExcelGlobal(archivo);
   };
   const elegirArchivoUnidad = (unidad: string, archivo: File | undefined) => {
-    if (esExcel(archivo)) setArchivosUnidad(p => ({ ...p, [unidad]: archivo }));
-    setAdvertencias(null);
+    if (revisarExcel(archivo)) setArchivosUnidad(p => ({ ...p, [unidad]: archivo }));
   };
   const quitarArchivoUnidad = (unidad: string) => {
     setArchivosUnidad(p => {
@@ -74,33 +90,54 @@ export function useGenerarIaas() {
       delete siguientes[unidad];
       return siguientes;
     });
-    setAdvertencias(null);
   };
   const capturarDenominador = (unidad: string, indicador: string, valor: string) => {
     setDenominadores(p => ({ ...p, [unidad]: { ...p[unidad], [indicador]: valor } }));
-    setAdvertencias(null);
   };
   const denominadorDe = (unidad: string, indicador: string) => denominadores[unidad]?.[indicador] ?? '';
 
-  const denominadoresCompletos = (unidad: string) => indicadores.every(d => denominadorDe(unidad, d.indicador) !== '');
-  const unidadCompleta = (unidad: string) => !!archivosUnidad[unidad] && denominadoresCompletos(unidad);
-  const completos      = unidades.filter(unidadCompleta).length;
+  /** Cuánto lleva una unidad: su Excel y los denominadores de IAAS 02–06. */
+  const avanceUnidad = (unidad: string) => {
+    const puntos: Punto[] = [
+      excelGuardado(unidad) ? 'guardado' : archivosUnidad[unidad] ? 'nuevo' : 'falta',
+      ...indicadores.map((d): Punto => denominadorGuardado(unidad, d.indicador) != null ? 'guardado' : denominadorDe(unidad, d.indicador) ? 'nuevo' : 'falta'),
+    ];
+    const faltan = puntos.filter(p => p === 'falta').length;
+    const estado: AvanceUnidad = puntos.every(p => p === 'guardado') ? 'completa'
+      : puntos.includes('nuevo') ? 'capturando'
+      : puntos.includes('guardado') ? 'parcial' : 'vacia';
+    return { estado, faltan, puntos };
+  };
+  const completos  = unidades.filter(u => avanceUnidad(u).estado === 'completa').length;
+  const capturadas = unidades.filter(u => avanceUnidad(u).estado === 'capturando').length;
+  const hayCaptura = !!excelGlobal || capturadas > 0;
 
   const limpiarCampos = () => {
     setExcelGlobal(null);
     setArchivosUnidad({});
     setDenominadores({});
-    setAdvertencias(null);
+  };
+
+  // Lo capturado es de un mes: al cambiar de periodo se borra para no guardarlo en otro.
+  const periodoConLimpieza = {
+    ...periodo,
+    cambiarAnio: (nuevo: string) => { limpiarCampos(); periodo.cambiarAnio(nuevo); },
+    cambiarMes: (nuevo: string) => { limpiarCampos(); periodo.cambiarMes(nuevo); },
   };
 
   // ── Generar ────────────────────────────────────────────────────────────────
 
-  /** Excel del año con lo que ya quedó guardado (sale de la BD, no de la respuesta de generar). */
-  const descargarExcelGuardado = async () => {
+  /** Excel del año con lo que ya quedó guardado (sale de la BD). */
+  const descargarExcel = async () => {
+    setDescargando(true);
     try {
-      const excel = await excelApi.descargar(indicadores.map(d => d.indicador), anio);
+      const excel = await excelApi.descargar(todosIndicadores.map(d => d.indicador), anio);
       descargarB64(excel.archivo_b64, excel.nombre_archivo);
-    } catch { /* la generación ya quedó guardada; solo falló la descarga */ }
+    } catch {
+      mostrarError('No se pudo descargar el Excel.');
+    } finally {
+      setDescargando(false);
+    }
   };
 
   const refrescarMes = () => clienteConsultas.invalidateQueries({ queryKey: ['iaas'] });
@@ -112,53 +149,42 @@ export function useGenerarIaas() {
 
   const generacion = useMutation({
     mutationFn: () => iaasApi.generar(anio, mes, archivosUnidad, denominadoresCompletosParaEnviar(), excelGlobal),
-    onSuccess: async (respuesta) => {
-      if (respuesta.success) await descargarExcelGuardado();
-      limpiarCampos();
+    onSuccess: (respuesta) => {
+      if (respuesta.success) limpiarCampos();
+      else mostrarError(respuesta.message || 'Error al guardar.');
       refrescarMes();
     },
     onError: (error) => {
       const respuesta = axios.isAxiosError(error) ? error.response : undefined;
-      const detalle   = (respuesta?.data as { detail?: unknown } | undefined)?.detail ?? 'Error al generar el reporte';
-      if (respuesta?.status === 400) {
-        if (Array.isArray(detalle)) {
-          setErrorLista(detalle.map(String));
-          setErrorListaTrigger(t => t + 1);
-        } else {
-          setErrorMensaje(String(detalle));
-          setErrorTrigger(t => t + 1);
-        }
+      const detalle   = (respuesta?.data as { detail?: unknown } | undefined)?.detail ?? 'Error al guardar el reporte';
+      if (Array.isArray(detalle)) {
+        setErrorLista(detalle.map(String));
+        setErrorListaTrigger(t => t + 1);
       } else {
-        setAdvertencias([typeof detalle === 'string' ? detalle : 'Error al generar el reporte']);
+        mostrarError(String(detalle));
       }
     },
   });
 
-  /** Si falta algo y todavía no se avisó, avisa; el siguiente clic genera de todas formas. */
-  const generar = () => {
-    const faltantes = calcularFaltantes(excelGlobal, unidades, archivosUnidad, denominadores, indicadores);
-    if (faltantes.length > 0 && advertencias === null) { setAdvertencias(faltantes); return; }
-    setAdvertencias(null);
-    generacion.mutate();
-  };
+  const generar = () => { if (hayCaptura) generacion.mutate(); };
 
   return {
-    periodo,
+    periodo: periodoConLimpieza,
     puedeGenIAAS,
-    cargando: unidadesQ.isLoading || indicadoresQ.isLoading,
+    cargando: unidadesQ.isLoading || indicadoresQ.isLoading || sesionQ.isLoading,
     unidades, indicadores, todosIndicadores, infoIaas01,
     sesion, unidadesPendientes,
-    excelGlobal, elegirExcelGlobal,
-    archivosUnidad, elegirArchivoUnidad, quitarArchivoUnidad,
-    denominadorDe, capturarDenominador, denominadoresCompletos,
-    completos,
-    advertencias,
+    excelGlobal, elegirExcelGlobal, excelGlobalGuardado,
+    archivosUnidad, elegirArchivoUnidad, quitarArchivoUnidad, excelGuardado,
+    denominadorDe, capturarDenominador, denominadorGuardado,
+    avanceUnidad, completos, capturadas, hayCaptura,
     generar, generando: generacion.isPending,
+    descargarExcel, descargando,
     errorMensaje, errorTrigger, errorLista, errorListaTrigger,
     modalTardia,
     abrirModalTardia: () => setModalTardia(true),
     cerrarModalTardia: () => setModalTardia(false),
-    alCompletarTardia: () => { descargarExcelGuardado(); refrescarMes(); },
+    alCompletarTardia: () => { descargarExcel(); refrescarMes(); },
   };
 }
 

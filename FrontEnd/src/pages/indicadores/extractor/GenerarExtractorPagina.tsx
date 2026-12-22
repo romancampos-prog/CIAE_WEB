@@ -2,12 +2,11 @@
 import TopBar from '@/components/TopBar';
 import ModalLoading from '@/components/ui/modal/ModalCargando';
 import {
-  PanelSubidaExtractor, SeccionArchivosExtractor, SelectorCategoriasExtractor, TarjetaIndicadorExtractor, useGenerarExtractor,
+  CabeceraExtractor, DetalleIndicadorExtractor, ListaIndicadoresExtractor, PanelSubidaExtractor, useGenerarExtractor,
 } from '@/features/generar-extractor';
-import { FichaTecnicaBoton } from '@/features/indicadores';
 import './generarExtractor.css';
 
-/** Extractor: la tabla de archivos del año (clic en un mes = subirlo) y una tarjeta por indicador. */
+/** Carga de archivos (módulo Extractor): a la izquierda se elige el indicador y a la derecha se suben sus reportes; se ve lo que falta. */
 const GenerarExtractorPagina = () => {
   const ex = useGenerarExtractor();
 
@@ -22,43 +21,28 @@ const GenerarExtractorPagina = () => {
       <TopBar backTo="/CIAE/IndicadoresMedicos/Generar" />
 
       <main className="ex-page-main exv-main">
-        <div className="ex-hero">
-          <div className="ex-hero-top">
-            <div>
-              <h1 className="ex-page-title">Extractor</h1>
-              <p className="ex-page-sub">
-                Sube cada archivo del mes en su apartado. Cada indicador toma lo que necesita y, según su
-                periodicidad, guarda el mes o lo genera.
-              </p>
-            </div>
-            <div className="exv-hero-acciones">
-              <label className="exv-anio-select">
-                <span>Año</span>
-                <select value={ex.anio} onChange={e => ex.cambiarAnio(Number(e.target.value))}>
-                  {ex.aniosDisponibles.map(a => <option key={a} value={a}>{a}</option>)}
-                </select>
-              </label>
-              {ex.indicadores.length > 0 && (
-                <FichaTecnicaBoton
-                  indicador={ex.indicadores.map(i => i.indicador)}
-                  color="#0b5445"
-                  iconos={ex.iconoDe}
-                />
-              )}
+        <CabeceraExtractor ex={ex} />
+
+        {ex.errorCarga || ex.errorEstado ? (
+          <div className="exi-falla" role="alert">
+            <strong>No se pudo consultar el avance</strong>
+            <p>{ex.errorCarga || 'No sabemos qué meses faltan.'} Revisa tu conexión.</p>
+            <button type="button" onClick={ex.reintentar}>Reintentar</button>
+          </div>
+        ) : ex.consultando ? (
+          <div className="exi-pagina" role="status" aria-label="Consultando los meses cargados">
+            <div className="exi-silueta exi-silueta--lista" />
+            <div className="exi-detalle">
+              <div className="exi-silueta" />
+              <div className="exi-silueta" />
             </div>
           </div>
-        </div>
-
-        {ex.errorCarga && <p className="ex-error">{ex.errorCarga}</p>}
-
-        <SeccionArchivosExtractor ex={ex} />
-
-
-        <h2 className="exv-seccion-titulo">Indicadores</h2>
-        <SelectorCategoriasExtractor ex={ex} />
-        <div className="exv-ind-grid">
-          {ex.indicadoresVisibles.map(ind => <TarjetaIndicadorExtractor key={ind.indicador} ind={ind} ex={ex} />)}
-        </div>
+        ) : (
+          <div className="exi-pagina">
+            <ListaIndicadoresExtractor ex={ex} />
+            <DetalleIndicadorExtractor key={ex.indicadorElegido?.indicador} ex={ex} />
+          </div>
+        )}
       </main>
 
       <PanelSubidaExtractor ex={ex} />

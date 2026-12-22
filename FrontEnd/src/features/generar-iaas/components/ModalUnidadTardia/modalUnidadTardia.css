@@ -9,6 +9,7 @@
 .mut-modal {
   --mut-acento: #8a2a45; --mut-acento-texto: #8a2a45; --mut-sobre: #ffffff;
   --mut-acento-suave: color-mix(in srgb, var(--mut-acento) 9%, transparent);
+  --ia: var(--mut-acento-texto);
   width: min(960px, 100%); max-height: 92vh;
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--superficie); color: var(--texto);
@@ -77,9 +78,9 @@ html[data-theme="dark"] .mut-modal { --mut-acento: #bb8b95; --mut-acento-texto: 
 .mut-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 22px 28px; }
 .mut-field { display: flex; flex-direction: column; min-width: 0; }
 
-.mut-ind-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.mut-ind-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .mut-ind-chip {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 10px;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 0 10px;
   background: var(--superficie-suave); border: 1.5px solid var(--borde); border-radius: 12px;
   cursor: pointer; transition: border-color 0.15s, background-color 0.15s;
 }
@@ -91,9 +92,6 @@ html[data-theme="dark"] .mut-modal { --mut-acento: #bb8b95; --mut-acento-texto: 
 }
 .mut-ind-chip--on { background: var(--mut-acento-suave); border-color: var(--mut-acento); }
 .mut-ind-chip--on .mut-ind-marca { background: var(--mut-acento); box-shadow: none; color: var(--mut-sobre); }
-/* Le falta a esta unidad */
-.mut-ind-pendiente { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--aviso-texto); }
-
 /* Datos actuales y Excel lado a lado; en angosto se apilan */
 .mut-fila-datos { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .mut-fila-datos > .mut-field--datos { flex: 1.7 1 440px; }
@@ -182,6 +180,23 @@ html[data-theme="dark"] .mut-modal { --mut-acento: #bb8b95; --mut-acento-texto: 
 }
 .mut-btn-confirm:hover { filter: brightness(1.1); }
 
+/* Pasos, unidad elegida y lo ya guardado de cada indicador */
+.mut-label { display: flex; align-items: center; gap: 8px; }
+.mut-label-opt { margin-left: -8px; }
+.mut-paso { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--mut-acento); color: var(--mut-sobre); font-size: 0.68rem; letter-spacing: 0; }
+.mut-label-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.mut-label-fila .mut-label { margin: 0; }
+.mut-todos { min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--mut-acento) 35%, var(--borde)); border-radius: 99px; background: transparent; color: var(--mut-acento-texto); font: inherit; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+.mut-todos:hover { background: var(--mut-acento-suave); }
+.mut-todos:focus-visible { outline: 2px solid var(--marca-texto); outline-offset: 2px; }
+.mut-avatar { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 13px; background: var(--mut-acento); color: var(--mut-sobre); font-size: 0.9rem; font-weight: 900; line-height: 1; }
+.mut-avatar small { margin-bottom: 2px; font-size: 0.45rem; font-weight: 800; }
+.mut-ind-texto { display: flex; flex-direction: column; align-items: flex-start; }
+.mut-ind-texto small { font-size: 0.7rem; font-weight: 700; color: var(--exito-texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mut-ind-texto small.mut-ind-falta { color: var(--aviso-texto); }
+.mut-vacio { margin: 0; padding: 22px 16px; border: 1.5px dashed var(--borde-fuerte); border-radius: 14px; text-align: center; color: var(--texto-suave); }
+.mut-btn-confirm:disabled { background: var(--superficie-marcada); color: var(--texto-suave); cursor: not-allowed; filter: none; }
+
 /* ── Teléfono: pantalla completa, selector cerrado y datos en tarjetas ── */
 @media (max-width: 640px) {
   .mut-overlay { padding: 0; }
@@ -199,6 +214,7 @@ html[data-theme="dark"] .mut-modal { --mut-acento: #bb8b95; --mut-acento-texto: 
   .mut-ind-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .mut-ind-chip { flex-direction: column; gap: 6px; min-height: 66px; padding: 10px 4px; }
   .mut-ind-chip strong { font-size: 0.74rem; }
+  .mut-ind-texto { align-items: center; }
 
   .mut-det-table { border: 0; border-radius: 0; display: flex; flex-direction: column; gap: 8px; overflow: visible; }
   .mut-det-row--head { display: none; }

@@ -98,6 +98,21 @@
   max-width: 1060px;
 }
 .ftp-hub-cards .home-card { flex: 1 1 460px; max-width: 514px; }
+/* La de archivos junta varias fuentes: ocupa las dos columnas. */
+.ftp-hub-cards .home-card--ancha { flex-basis: 100%; max-width: 100%; }
+
+.ftp-screen-container .hc-fuentes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+  list-style: none; margin: 0; padding: 0 26px 18px;
+}
+.ftp-screen-container .hc-fuente {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--superficie-suave); border: 1px solid var(--borde);
+}
+.ftp-screen-container .hc-fuente-nombre { font-size: .9rem; font-weight: 800; color: var(--texto); }
+.ftp-screen-container .hc-fuente--tinto .hc-fuente-nombre { color: var(--guinda-texto); }
+.ftp-screen-container .hc-fuente-detalle { font-size: .8rem; line-height: 1.45; color: var(--texto-secundario); }
 
 /* ── Clases compartidas con Inicio (hc-*) ── */
 .ftp-screen-container .home-card {

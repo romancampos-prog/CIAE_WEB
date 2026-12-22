@@ -1,9 +1,9 @@
 // react
 import { useNavigate } from 'react-router-dom'
 // propios
-import { IconoModuloAcciones, IconoModuloDengue } from '@/components/icons';
 import { useRol } from '@/features/auth';
-import NavCard from '@/components/ui/NavCard';
+import TarjetaModulo from '@/components/ui/TarjetaModulo';
+import { IlustracionAcciones, IlustracionDengue } from '@/components/ilustraciones';
 import TopBar from '@/components/TopBar';
 import '@/styles/inicio.css';
 import '@/styles/epidemiologia.css';
@@ -50,32 +50,16 @@ export default function PortadaEpidemiologiaPagina() {
           </p>
         </div>
 
-        <div className="home-cards">
-
+        <div className="tm-fila">
           {puedeVerDengue && (
-            <NavCard
-              titulo="Dengue"
-              eyebrow="Módulo activo"
-              desc="Canal endémico, mapa de casos por municipio, alertas SisCep y detección de registros duplicados."
-              chips={['Canal', 'Mapa', 'Alertas SisCep', 'Duplicados']}
-              color="tinto"
-              onClick={() => navigate('/CIAE/Epidemiologia/dengue')}
-            >
-              <IconoModuloDengue />
-            </NavCard>
+            <TarjetaModulo titulo="Dengue" frase="Canal, mapas y alertas" tono="tinto" orden={0} onClick={() => navigate('/CIAE/Epidemiologia/dengue')}>
+              <IlustracionDengue />
+            </TarjetaModulo>
           )}
 
-          <NavCard
-            titulo="Acciones"
-            eyebrow="Reporte OC30 · FTP"
-            desc="Registros del reporte OC30 por unidad y clave, con su estatus de seguimiento y su estudio."
-            chips={['OC30', 'Estatus', 'Estudios']}
-            color="green"
-            onClick={() => navigate('/CIAE/Epidemiologia/acciones')}
-          >
-            <IconoModuloAcciones />
-          </NavCard>
-
+          <TarjetaModulo titulo="Acciones" frase="Seguimiento del reporte OC30" tono="verde" orden={1} onClick={() => navigate('/CIAE/Epidemiologia/acciones')}>
+            <IlustracionAcciones />
+          </TarjetaModulo>
         </div>
       </main>
     </div>

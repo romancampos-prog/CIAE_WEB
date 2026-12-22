@@ -144,7 +144,6 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `excel/estilos_excel_Services.py`, `excel/leyendas_semaforo_excel_Services.py` | Estilos y leyendas del semáforo del Excel estándar |
 | `excel/excel_iaas_Services.py` | Excel propio de IAAS (orquesta), con `excel_iaas_calculo_Services.py` (datos) y `excel_iaas_dibujo_Services.py` (formato) |
 
-### services/ftp/, iaas/, extractor/
 
 | Archivo | Qué hace |
 |---|---|
@@ -164,8 +163,13 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `iaas/completar_unidad_iaas_Services.py` | Completar una unidad tardía |
 | `extractor/catalogo_extractor_Services.py` | Qué indicadores y archivos tiene el Extractor, cuáles van por corte y cuáles tienen desfase |
 | `extractor/pagina_generar_extractor_Services.py` | Indicadores de la página Generar Extractor |
-| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan y fechas |
+| `extractor/leer_archivo_extractor_Services.py` | Hoja del Excel, mes/año del archivo, filas que cuentan (con `filtroHorasEntre`, HOSP 02), fechas y horas de estancia |
 | `extractor/conteo_por_unidad_Services.py` | Conteo por unidad (y por mes de nacimiento, Neonatal 04, o de una fecha de la fila, DM 05) |
+| `extractor/generar_todo_el_anio_Services.py` | Archivo con todos los meses (Parte II: HOSP 05, 06 y 07, `mesesEnElArchivo` en el mapeo): una subida genera cada mes cerrado |
+| `extractor/periodo_de_consulta_Services.py` | Fechas a consultar de cada mes para archivos que salen de una consulta por fechas (INDOQC, 26 al 25) |
+| `extractor/mes_repetido_Services.py` | Rechaza un archivo sin fecha (INDOQC) con las mismas cifras que otro mes guardado |
+| `extractor/reemplazo_con_admin_Services.py` | Volver a subir un mes ya cargado de un archivo sin fecha (INDOQC) pide la contraseña de un admin |
+| `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04. `sumarOcupacion` suma las horas de cirugía en horario diurno de días hábiles (HOSP 09, días del periodo en `dias_habiles_periodo_Services.py`) |
 | `extractor/subir_archivo_extractor_Services.py` | Subir un archivo del mes: decide el flujo de cada indicador |
 | `extractor/generar_corte_Services.py` | Mes de un indicador de corte (+ cortes que lo incluyen) |
 | `extractor/corte_semestral_Services.py` | Corte Semestral Anualizado y su recálculo con población |

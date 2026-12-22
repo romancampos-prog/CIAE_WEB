@@ -56,12 +56,13 @@ async def generar_mes_extractor(
     archivo:          UploadFile        = File(...),
     pesoArchivo:      int               = Form(...),
     archivoBase:      str               = Form("SUI_13"),   # que archivo es (SUI_13, EGRESOS_TOCO...): decide que indicadores se procesan
+    password:         str               = Form(""),         # de un admin, para reemplazar un mes de un archivo sin fecha
     payload:          dict              = Depends(solo_roles(*GENERAN_INDICADORES)),
 ):
     contenido = await archivo.read()
 
     try:
-        mensaje, datos = generar_archivo_mensual(payload.get("sub"), anio, mes, archivo.filename, contenido, pesoArchivo, archivoBase)
+        mensaje, datos = generar_archivo_mensual(payload.get("sub"), anio, mes, archivo.filename, contenido, pesoArchivo, archivoBase, password)
     except ERRORES_DE_DATOS as error:
         raise HTTPException(status_code=422, detail=str(error))
 

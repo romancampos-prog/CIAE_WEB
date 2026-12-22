@@ -7,6 +7,7 @@ Usado en: auth_Controller.py
 
 import bcrypt
 import jwt
+from auth.services.roles_Services import ADMIN
 from datetime import datetime, timezone, timedelta
 from auth.datos.usuarios_internos_Datos import cargar_usuarios_internos
 from auth.datos.usuarios_unidades_Datos import cargar_usuarios_unidades
@@ -35,6 +36,16 @@ def verificar_credenciales(usuario: str , contrasena: str):
 
 
 
+
+def es_contrasena_de_admin(contrasena: str) -> bool:
+    """True si la contraseña es la de alguno de los usuarios con rol admin."""
+    return any(
+        datos.get("rol") == ADMIN and datos.get("hash") and bcrypt.checkpw(contrasena.encode("utf-8"), datos["hash"].encode("utf-8"))
+        for datos in cargar_usuarios_internos().values()
+    )
+
+
+##--------------------------------------
 
 def generar_token(usuario: str, rol: str, unidades: list[str] | None = None) -> str :
     payload = {

@@ -7,7 +7,7 @@ import { mensajeDeError } from '@/api/cliente/mensajeDeError';
 
 const INDICADOR_CON_EXCEL_GLOBAL = 'IAAS 01';
 
-const esExcel = (archivo: File | undefined): archivo is File => !!archivo?.name.endsWith('.xlsx');
+const esExcel = (archivo: File | undefined): archivo is File => !!archivo?.name.toLowerCase().endsWith('.xlsx');
 
 interface Opciones {
   anio: string;
@@ -88,6 +88,15 @@ export function useUnidadTardia({ anio, mes, todosIndicadores, sesion, alTermina
   const iaas01Elegido  = seleccionados.has(INDICADOR_CON_EXCEL_GLOBAL);
   const excelDenRequerido = !!unidad && iaas01Elegido && denominadoresGuardados[unidad]?.[INDICADOR_CON_EXCEL_GLOBAL] == null;
 
+  const marcarTodos = (lista: string[]) =>
+    setSeleccionados(previos => new Set(lista.every(i => previos.has(i)) ? [] : lista));
+
+  const elegirSiEsExcel = (archivo: File | undefined, guardar: (f: File) => void) => {
+    const nombre = archivo?.name;
+    if (esExcel(archivo)) { setError(''); guardar(archivo); }
+    else if (nombre) setError(`"${nombre}" no es un Excel .xlsx`);
+  };
+
   const formularioValido = (): boolean => {
     if (!unidad)                { setError('Selecciona una unidad.'); return false; }
     if (seleccionados.size === 0) { setError('Selecciona al menos un indicador.'); return false; }
@@ -141,13 +150,13 @@ export function useUnidadTardia({ anio, mes, todosIndicadores, sesion, alTermina
     // Las que no están pendientes también se pueden corregir.
     otrasUnidades: (todas: string[]) => todas.filter(u => !unidadesPendientes.includes(u)),
     indicadoresDeUnidad: (u: string) => indicadoresPendientes[u] || todosIndicadores,
-    seleccionados, alternarIndicador,
+    seleccionados, alternarIndicador, marcarTodos,
     denoms, capturarDenominador: (ind: string, valor: string) => setDenoms(p => ({ ...p, [ind]: valor })),
     sinDato, alternarSinDato,
     numeradorGuardado: (ind: string) => (unidad ? numeradoresGuardados[unidad]?.[ind] : undefined),
     denominadorGuardado: (ind: string) => (unidad ? denominadoresGuardados[unidad]?.[ind] : undefined),
-    excelUnidad, elegirExcelUnidad: (f: File | undefined) => { if (esExcel(f)) setExcelUnidad(f); }, quitarExcelUnidad: () => setExcelUnidad(null),
-    excelDenIaas01, elegirExcelDenIaas01: (f: File | undefined) => { if (esExcel(f)) setExcelDenIaas01(f); }, quitarExcelDenIaas01: () => setExcelDenIaas01(null),
+    excelUnidad, elegirExcelUnidad: (f: File | undefined) => elegirSiEsExcel(f, setExcelUnidad), quitarExcelUnidad: () => setExcelUnidad(null),
+    excelDenIaas01, elegirExcelDenIaas01: (f: File | undefined) => elegirSiEsExcel(f, setExcelDenIaas01), quitarExcelDenIaas01: () => setExcelDenIaas01(null),
     excelRequerido, excelDenRequerido, iaas01Elegido,
     error, confirmar,
     mostrarConfirmar, cerrarConfirmar: () => !enviando && setMostrarConfirmar(false),

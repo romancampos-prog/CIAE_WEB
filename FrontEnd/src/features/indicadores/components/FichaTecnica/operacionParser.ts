@@ -334,40 +334,96 @@ const segmentosAlternativas = (alternativas: Record<string, CondicionColumna>[])
   return segmentos;
 };
 
-// Junta todas las condiciones que puede traer un FILTRO_CONTEO (todas deben cumplirse).
-const segmentosCondiciones = (detalle: DetalleFuente): Segmento[] => {
-  const bloques: Segmento[][] = [];
-  if (Object.keys(detalle.filtroColumna ?? {}).length) bloques.push(segmentosFiltroColumna(detalle.filtroColumna));
-  (detalle.filtroGrupoColumnas ?? []).forEach(grupo => bloques.push(segmentosGrupoColumnas(grupo)));
-  if (detalle.filtroAlternativas?.length) bloques.push(segmentosAlternativas(detalle.filtroAlternativas));
-  return bloques.flatMap((bloque, i): Segmento[] => (i > 0 ? ['  Y  ', ...bloque] : bloque));
-};
+// Todas las condiciones que puede traer un FILTRO_CONTEO (todas deben cumplirse), una por paso.
+const listaDeCondiciones = (detalle: DetalleFuente): Segmento[][] => [
+  ...Object.entries(detalle.filtroColumna ?? {}).map(([col, cfg]) => descripcionCondicion(col, cfg)),
+  ...(detalle.filtroGrupoColumnas ?? []).map(segmentosGrupoColumnas),
+  ...(detalle.filtroAlternativas?.length ? [segmentosAlternativas(detalle.filtroAlternativas)] : []),
+];
 
-const descripcionFiltroUnidadValor = (detalle: DetalleFuente): Segmento[] => {
+const pasosFiltroUnidadValor = (detalle: DetalleFuente): Omit<DescripcionFiltro, 'hoja'> => {
   const [colUnidad, cfgUnidad] = Object.entries(detalle.columnaUnidad ?? {})[0] ?? [];
   const [colValor, nombreValor] = Object.entries(detalle.tomarValor ?? {})[0] ?? [];
-  return [
-    `Ubica la fila de la unidad (columna ${colUnidad}, "${cfgUnidad?.nombreColumna}") donde `,
-    ...segmentosFiltroColumna(detalle.filtroColumna),
-    `, y toma el valor de la columna ${colValor} ("${nombreValor}").`,
-  ];
+  return {
+    condiciones: [
+      [`la fila de la unidad (columna ${colUnidad}, "${cfgUnidad?.nombreColumna}")`],
+      ...listaDeCondiciones(detalle),
+    ],
+    accion: [`Toma el valor de la columna ${colValor} ("${nombreValor}").`],
+  };
 };
+
+// ── Lo que se hace con las filas además de contarlas (Extractor) ──────────────
+
+const columnasSumadas = (detalle: DetalleFuente): string[] =>
+  detalle.sumarColumna ? comoLista(detalle.sumarColumna.columnas ?? detalle.sumarColumna.columna) : [];
+
+const inicioDeFrase = (detalle: DetalleFuente): Segmento[] => {
+  const cols = columnasSumadas(detalle);
+  if (cols.length === 1) return [`Suma la columna "${cols[0]}"`];
+  if (cols.length) return [`Suma estas ${cols.length} columnas: `, { codigos: cols }];
+  if (detalle.sumarHorasEntre) return [`Suma las horas que pasan entre "${detalle.sumarHorasEntre.inicio}" y "${detalle.sumarHorasEntre.fin}"`];
+  if (detalle.sumarOcupacion) return [`Suma las horas de quirófano (de "${detalle.sumarOcupacion.inicio}" a "${detalle.sumarOcupacion.fin}")`];
+  return ['Cuenta las filas'];
+};
+
+const pasosFiltroConteo = (detalle: DetalleFuente): Omit<DescripcionFiltro, 'hoja'> => {
+  const condiciones = listaDeCondiciones(detalle);
+  const horas = detalle.filtroHorasEntre;
+  if (horas) condiciones.push([`pasan más de ${horas.mayorQue} horas entre "${horas.inicio}" y "${horas.fin}"`]);
+  return { condiciones, accion: inicioDeFrase(detalle) };
+};
+
+const notasDeCalculo = (detalle: DetalleFuente): string[] => {
+  const notas: string[] = [];
+  const suma = detalle.sumarColumna;
+  const delMes = (cual: string) => (cual === 'ANTERIOR' ? 'del mes anterior' : 'del mes');
+
+  if (suma?.multiplicarPorHorasDelMes) notas.push(`El total se multiplica por los días ${delMes(suma.multiplicarPorHorasDelMes)} × 24 horas.`);
+  if (suma?.multiplicarPorDiasDelMes) notas.push(`El total se multiplica por los días ${delMes(suma.multiplicarPorDiasDelMes)}.`);
+  if (suma?.multiplicarPorDiasHabilesDelPeriodo) notas.push('El total se multiplica por los días hábiles del periodo (del 26 del mes anterior al 25, sin sábados, domingos ni festivos); se calculan solos cada mes.');
+  if (suma?.multiplicarPorDiasHabiles) notas.push(`El total se multiplica por ${suma.multiplicarPorDiasHabiles} días hábiles (fijos para todos los meses).`);
+  if (suma?.multiplicarPorHorasPorDiaHabil) notas.push(`El total se multiplica por ${suma.multiplicarPorHorasPorDiaHabil} horas y por los días hábiles del periodo.`);
+  if (detalle.sumarHorasEntre) notas.push('Las estancias negativas o sin fecha de egreso no suman.');
+
+  const qx = detalle.sumarOcupacion;
+  if (qx) {
+    notas.push(`Solo cirugías en día hábil, y solo el tiempo entre las ${qx.desdeHora}:00 y las ${qx.hastaHora}:00.`);
+    notas.push(`A cada una se le agregan ${qx.minutosExtra} minutos de preparación y limpieza.`);
+  }
+
+  if (detalle.mesesEnElArchivo) notas.push('El archivo trae todo el año: se calcula cada mes que ya esté cerrado.');
+  if (detalle.columnaMesDeConteo) notas.push(`Cada caso se cuenta en el mes de su "${detalle.columnaMesDeConteo}", no en el del archivo.`);
+
+  const def = detalle.mesDelReporte;
+  if (def) {
+    notas.push(`El mes sale de la fecha de nacimiento (del día ${def.diaDeCorte} en adelante es del mes siguiente) y se reporta ${def.desfaseMeses} mes después.`);
+    notas.push(`Solo cuenta si murió antes de los ${def.edadMaximaDias} días de vida.`);
+  }
+
+  if (detalle.ceroEsSinDato) notas.push('Una unidad con 0 aquí sale sin dato (gris), no como resultado 0.');
+  return notas;
+};
+
+// El Censo DM no tiene filtros: se suman sus grupos de edad.
+const descripcionCensoDm = (detalle: DetalleFuente): DescripcionFiltro => ({
+  hoja: 'Censo de pacientes con DM',
+  condiciones: [],
+  accion: ['Suma los pacientes de estos grupos de edad: ', { codigos: detalle.gruposEdad ?? [] }],
+  notas: ['De enero a noviembre se usa el censo del año anterior; en diciembre, el del año.'],
+});
 
 // Un descriptor por cada modoExtraccion de tipo "filtro" -- cada uno devuelve
 // { condiciones }; agregar un modo nuevo es agregar una entrada aquí.
 const DESCRIPTORES_FILTRO: Record<string, (detalle: DetalleFuente) => Omit<DescripcionFiltro, 'hoja'>> = {
-  FILTRO_CONTEO: (detalle) => ({
-    condiciones: ['Cuenta las filas donde ', ...segmentosCondiciones(detalle), '.'],
-  }),
-  FILTRO_UNIDAD_VALOR: (detalle) => ({
-    condiciones: descripcionFiltroUnidadValor(detalle),
-  }),
+  FILTRO_CONTEO: (detalle) => ({ ...pasosFiltroConteo(detalle), notas: notasDeCalculo(detalle) }),
+  FILTRO_UNIDAD_VALOR: pasosFiltroUnidadValor,
 };
 
 /**
  * Describe una fuente de tipo "filtro" (sin fórmula algebraica) como una
- * lista de segmentos (string = texto plano, {codigos} = lista para mostrar
- * como chips) -- nunca un string ya armado, para que el front pueda pintar
+ * lista de pasos hechos de segmentos (string = texto plano, {codigos} = lista
+ * para mostrar como chips) -- nunca un string ya armado, para que el front pueda pintar
  * los códigos (de diagnóstico, columna, etc.) distinto del resto del texto.
  * @param {string} modoExtraccion
  * @param {object} detalle - el bloque crudo (reporte.numerador o .denominador)
@@ -376,7 +432,7 @@ const descripcionFiltro = (modoExtraccion: string, detalle: DetalleFuente): Desc
   const descriptor = DESCRIPTORES_FILTRO[modoExtraccion];
   const partes = descriptor
     ? descriptor(detalle)
-    : { condiciones: [`Modo de extracción "${modoExtraccion}" sin descripción todavía.`] };
+    : { condiciones: [], accion: [`Modo de extracción "${modoExtraccion}" sin descripción todavía.`] };
   return { hoja: detalle.hoja ?? detalle.nombreArchivo, ...partes };
 };
 
@@ -390,6 +446,7 @@ export const describirFuenteCalculo = ({ fuente, modoExtraccion, detalle }: Fuen
   if (modoExtraccion && MODOS_FILTRO.includes(modoExtraccion)) {
     return { tipo: 'filtro', ...descripcionFiltro(modoExtraccion, detalle) };
   }
+  if (fuente === 'censoDM') return { tipo: 'filtro', ...descripcionCensoDm(detalle) };
   // archivo.{CODE}.modoExtraccion (INTERSECCION_COLUMNA/FILTRO/ULTIMA_FILA por código)
   // o sexo.{Grupo} (población) -- ambos siguen el camino algebraico de siempre.
   if (detalle?.archivo || detalle?.sexo) {

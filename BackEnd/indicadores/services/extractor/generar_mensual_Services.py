@@ -7,6 +7,9 @@ from datos.bd_ciae.guardar_mes_Datos import guardar_mes_definitivo
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.calculo.formulas_Services import evaluar_formula
 from services.calculo.resultado_unidades_Services import CLAVE_TOTAL, calcular_unidades
+from services.extractor.promedio_diario_por_consultorio_Services import (
+    DENOMINADOR_DIAS_HABILES, por_consultorio_y_dias, total_ooad_por_consultorio,
+)
 from services.semaforo.color_semaforo_Services import semaforizar_unidades
 from shared.MESES import MESES_ESTANDAR
 from shared.UNIDADES import FUERA_DEL_TOTAL_OOAD
@@ -33,12 +36,24 @@ def calcular_y_guardar_mes(indicador: str, mapeo: IndicadorExtractorMapeo, anio:
 
     # El denominador puede no ser de un archivo (Censo DM): sin catalogo ni campos extra.
     fuente_denominador = mapeo.reporte.denominador
+    fuera_del_total = FUERA_DEL_TOTAL_OOAD.get(getattr(fuente_denominador, "catalogoUnidades", None), [])
+
+    # HOSP 04: consultas / consultorios por unidad y dias habiles de denominador (como el oficial);
+    # su TOTAL se calcula aparte, no sumando los cocientes.
+    por_dias_habiles = mapeo.reporte.operacion.denominador.strip() == DENOMINADOR_DIAS_HABILES
+    if por_dias_habiles:
+        consultas, consultorios = numerador, denominador
+        numerador, denominador, dias = por_consultorio_y_dias(consultas, consultorios, anio, mes_nombre)
+
     resultados = calcular_unidades(
         numerador, denominador, mapeo.reporte.operacion.resultado,
-        excluidas_del_total=FUERA_DEL_TOTAL_OOAD.get(getattr(fuente_denominador, "catalogoUnidades", None), []),
+        excluidas_del_total=fuera_del_total,
         cero_es_sin_dato=bool((fuente_denominador.model_extra or {}).get("ceroEsSinDato")),
         numerador_solo_total=numerador_solo_total,
     )
+    if por_dias_habiles:
+        resultados[CLAVE_TOTAL] = total_ooad_por_consultorio(consultas, consultorios, dias, fuera_del_total)
+
     mes_num = MESES_ESTANDAR.index(mes_nombre) + 1
     semaforizadas = semaforizar_unidades(resultados, mapeo.semaforo, mes=mes_num)
     guardar_mes_definitivo(indicador, str(anio), f"{mes_num:02d}", semaforizadas, poblacion_usada)

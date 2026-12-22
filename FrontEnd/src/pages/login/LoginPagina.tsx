@@ -1,5 +1,5 @@
 // propios
-import { FormularioLogin, useLogin } from '@/features/auth';
+import { FormularioLogin, GraficaDecorativa, useLogin } from '@/features/auth';
 import BotonTema from '@/components/ui/BotonTema';
 import logo_imss from '@/assets/logo_imms.png';
 import "./login.css";
@@ -64,6 +64,8 @@ const LoginPagina = () => {
           </p>
 
         </div>
+
+        <GraficaDecorativa />
 
         <div className="cl-left-footer">
           <span className="cl-status-dot" />

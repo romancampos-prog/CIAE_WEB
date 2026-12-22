@@ -68,20 +68,20 @@ export default function MapaPagina() {
           <button className="epi-canal-alerta epi-canal-alerta--desktop" onClick={() => setPanelBrotes(true)} style={{
             display: 'flex', alignItems: 'center', gap: 12,
             padding: '10px 18px', borderRadius: 10, flexShrink: 0,
-            background: 'rgba(105,28,50,0.07)',
-            border: '1px solid rgba(105,28,50,0.18)',
+            background: 'rgba(var(--tinto-rgb),0.07)',
+            border: '1px solid rgba(var(--tinto-rgb),0.18)',
             cursor: 'pointer', fontFamily: 'inherit',
             transition: 'background 0.18s',
           }}
-            onMouseOver={e => e.currentTarget.style.background = 'rgba(105,28,50,0.13)'}
-            onMouseOut={e  => e.currentTarget.style.background = 'rgba(105,28,50,0.07)'}
+            onMouseOver={e => e.currentTarget.style.background = 'rgba(var(--tinto-rgb),0.13)'}
+            onMouseOut={e  => e.currentTarget.style.background = 'rgba(var(--tinto-rgb),0.07)'}
           >
             <span style={{ fontSize: 22 }}>⚠️</span>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--tinto-texto)', lineHeight: 1 }}>
                 {(datos.brotes_espacial?.length || 0) + (datos.brotes_temporal?.length || 0)}
               </div>
-              <div style={{ fontSize: 10, color: '#a4a4a4', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <div style={{ fontSize: 10, color: 'var(--semaforo-gris)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 posibles brotes
               </div>
             </div>
@@ -96,7 +96,7 @@ export default function MapaPagina() {
         <div style={{
           display: 'flex', gap: 4,
           background: 'var(--superficie)', borderRadius: 14, padding: 4,
-          border: '1px solid rgba(0,0,0,0.06)',
+          border: '1px solid rgba(var(--contraste-rgb),0.06)',
           boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
           flexShrink: 0,
         }}>
@@ -119,8 +119,8 @@ export default function MapaPagina() {
         <div className="epi-canal-kpis" style={{ display: 'flex', gap: 8, flex: 1, flexWrap: 'wrap' }}>
           {[
             { valor: datos.total,         label: 'Total casos',          color: colorTema, borde: bordeTema                },
-            { valor: datos.mun_con_casos, label: 'Municipios con casos', color: 'var(--oro-texto)', borde: 'rgba(167,128,45,0.18)' },
-            { valor: datos.max_casos,     label: 'Máx. por municipio',  color: 'var(--epi-critico)', borde: 'rgba(192,57,43,0.18)'  },
+            { valor: datos.mun_con_casos, label: 'Municipios con casos', color: 'var(--oro-texto)', borde: 'rgba(var(--oro-rgb),0.18)' },
+            { valor: datos.max_casos,     label: 'Máx. por municipio',  color: 'var(--epi-critico)', borde: 'color-mix(in srgb, var(--epi-critico) 18%, transparent)'  },
           ].map(({ valor, label, color, borde }) => (
             <div key={label} style={{
               flex: '1 1 8rem', background: 'var(--superficie)', borderRadius: 12,
@@ -141,7 +141,7 @@ export default function MapaPagina() {
       {tabActiva === 'mapa' && (
         <div style={{
           background: 'var(--superficie)', borderRadius: 20,
-          border: '1px solid rgba(0,0,0,0.06)',
+          border: '1px solid rgba(var(--contraste-rgb),0.06)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
           overflow: 'visible',
         }}>
@@ -149,7 +149,7 @@ export default function MapaPagina() {
           <div style={{
             padding: '14px 20px',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            borderBottom: '1px solid rgba(0,0,0,0.05)',
+            borderBottom: '1px solid rgba(var(--contraste-rgb),0.05)',
             flexWrap: 'wrap', gap: 10,
           }}>
             <div>
@@ -166,7 +166,7 @@ export default function MapaPagina() {
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 1,
                 background: 'var(--superficie-suave)', borderRadius: 8, padding: '4px 8px',
-                border: '1px solid rgba(0,0,0,0.06)',
+                border: '1px solid rgba(var(--contraste-rgb),0.06)',
               }}>
                 <div style={{
                   width: 80, height: 8, borderRadius: 4,
@@ -196,14 +196,14 @@ export default function MapaPagina() {
       {tabActiva === 'tabla' && (
         <div style={{
           background: 'var(--superficie)', borderRadius: 20,
-          border: '1px solid rgba(0,0,0,0.06)',
+          border: '1px solid rgba(var(--contraste-rgb),0.06)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
           overflow: 'hidden',
         }}>
           <div style={{
             padding: '14px 20px',
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            borderBottom: '1px solid rgba(0,0,0,0.05)',
+            borderBottom: '1px solid rgba(var(--contraste-rgb),0.05)',
             flexWrap: 'wrap', gap: 10,
           }}>
             <div>
@@ -237,19 +237,19 @@ export default function MapaPagina() {
         <button className="epi-canal-alerta epi-canal-alerta--mobile" onClick={() => setPanelBrotes(true)} style={{
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.625rem',
           padding: '0.625rem 1.125rem', borderRadius: '0.875rem',
-          background: 'rgba(105,28,50,0.07)',
-          border: '1px solid rgba(105,28,50,0.18)',
+          background: 'rgba(var(--tinto-rgb),0.07)',
+          border: '1px solid rgba(var(--tinto-rgb),0.18)',
           cursor: 'pointer', fontFamily: 'inherit',
           transition: 'all 0.18s',
         }}
-          onMouseOver={e => e.currentTarget.style.background = 'rgba(105,28,50,0.13)'}
-          onMouseOut={e  => e.currentTarget.style.background = 'rgba(105,28,50,0.07)'}
+          onMouseOver={e => e.currentTarget.style.background = 'rgba(var(--tinto-rgb),0.13)'}
+          onMouseOut={e  => e.currentTarget.style.background = 'rgba(var(--tinto-rgb),0.07)'}
         >
           <span style={{ fontSize: '1.1rem' }}>⚠️</span>
           <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--tinto-texto)', lineHeight: 1 }}>
             {(datos.brotes_espacial?.length || 0) + (datos.brotes_temporal?.length || 0)}
           </span>
-          <span style={{ fontSize: '0.72rem', color: '#a4a4a4', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <span style={{ fontSize: '0.72rem', color: 'var(--semaforo-gris)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             posibles brotes
           </span>
         </button>

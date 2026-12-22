@@ -71,6 +71,9 @@ def agregar_total_ooad(unidades: dict[str, ResultadoUnidad], formula_resultado: 
         total_den += den
         hay_alguna = True
 
+    # Con horas (HOSP 01) la suma de decimales deja residuos (119369.25000000001); a enteros no les cambia nada.
+    total_num, total_den = round(total_num, 2), round(total_den, 2)
+
     if not hay_alguna:
         return ResultadoUnidad(numerador=total_num, denominador=None, resultado=None)
 

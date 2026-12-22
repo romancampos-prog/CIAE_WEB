@@ -9,9 +9,10 @@ from fastapi import HTTPException
 
 from auth.services.auth_Services import verificar_credenciales
 
-PESO_MAXIMO = 10 * 1024 * 1024  # 10 MB, para que un archivo no llene la RAM del servidor
+PESO_MAXIMO = 30 * 1024 * 1024  # 30 MB (la consulta externa y la Parte II pasan de 20), para que un archivo no llene la RAM del servidor
 
-_EXTENSIONES_EXCEL = (".xlsx", ".xls")
+# .xlsb: el IFU (Inventario Fisico de Unidades) se publica asi y se sube sin convertir (lo lee pyxlsb).
+_EXTENSIONES_EXCEL = (".xlsx", ".xls", ".xlsb")
 
 
 def validar_peso_archivo(contenido: bytes, pesoArchivo: int | None) -> bool:
@@ -28,8 +29,8 @@ def validar_archivo_subido(contenido: bytes, peso_declarado: int | None, nombre_
     """
 
     if nombre_archivo is not None and not nombre_archivo.lower().endswith(_EXTENSIONES_EXCEL):
-        raise HTTPException(400, f"{etiqueta}: solo se aceptan archivos Excel (.xlsx, .xls)" if etiqueta
-                            else "Solo se aceptan archivos Excel (.xlsx, .xls)")
+        raise HTTPException(400, f"{etiqueta}: solo se aceptan archivos Excel (.xlsx, .xls, .xlsb)" if etiqueta
+                            else "Solo se aceptan archivos Excel (.xlsx, .xls, .xlsb)")
 
     if not validar_peso_archivo(contenido, peso_declarado):
         raise HTTPException(413, f"{etiqueta}: archivo demasiado grande o tamaño inconsistente" if etiqueta

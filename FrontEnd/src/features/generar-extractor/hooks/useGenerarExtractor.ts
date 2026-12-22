@@ -3,15 +3,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 // propios
 import type { ArchivoExtractor } from '@/types/api/indicadores/extractor';
-import type { IndicadorExtractor, PanelSubida, ResultadoSubida } from '@/types/pantallas/generarExtractor';
+import type { IndicadorExtractor, PanelSubida, ResultadoSubida, UltimaSubida } from '@/types/pantallas/generarExtractor';
 import { excelApi } from '@/api/indicadores/excelApi';
 import { extractorApi } from '@/api/indicadores/extractorApi';
 import { ftpApi } from '@/api/indicadores/ftpApi';
 import { mensajeDeError } from '@/api/cliente/mensajeDeError';
 import { descargarB64, MESES_LARGOS_ARR, urlIcono } from '@/features/indicadores';
+import { mesesFaltantes } from '@/features/generar-extractor/utils/estadoIndicador';
 
-// Años del selector: el actual y los anteriores, calculados con la fecha (en 2027 aparece solo).
-const ANIOS_HACIA_ATRAS = 1;
+// Primer año con datos; del selector en adelante los años salen de la fecha (en 2027 aparece solo).
+const PRIMER_ANIO = 2025;
 
 /**
  * Generar Extractor: el año, los indicadores y el estado de sus archivos y cortes (del backend),
@@ -21,19 +22,20 @@ export function useGenerarExtractor() {
   const clienteConsultas = useQueryClient();
   const hoy = new Date();
   const anioActual = hoy.getFullYear();
-  const aniosDisponibles = Array.from({ length: ANIOS_HACIA_ATRAS + 1 }, (_, i) => anioActual - i);
+  const aniosDisponibles = Array.from({ length: anioActual - PRIMER_ANIO + 1 }, (_, i) => anioActual - i);
 
-  const [anio, setAnio]       = useState(anioActual);
+  // En enero todavía no hay ningún mes cerrado del año: se abre el anterior.
+  const [anio, setAnio]       = useState(hoy.getMonth() === 0 ? anioActual - 1 : anioActual);
   const [panel, setPanel]     = useState<PanelSubida | null>(null);
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [error, setError]     = useState('');
   const [resultado, setResultado] = useState<ResultadoSubida | null>(null);
   // Clave del botón que muestra "Descargando…".
   const [descargando, setDescargando] = useState<string | null>(null);
-  // La categoría de la sección Indicadores; null = todas. Los archivos no se filtran.
-  const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
+  const [ultimaSubida, setUltimaSubida] = useState<UltimaSubida | null>(null);
+  const [claveElegida, elegirIndicador] = useState<string | null>(null);
 
-  useEffect(() => { document.title = 'Extractor | CIAE'; }, []);
+  useEffect(() => { document.title = 'Carga de archivos | CIAE'; }, []);
 
   // ── Lo que se lee del backend ──────────────────────────────────────────────
 
@@ -46,17 +48,9 @@ export function useGenerarExtractor() {
   const indicadores = useMemo(() => indicadoresQ.data ?? [], [indicadoresQ.data]);
   const iconoDe = useMemo(() => Object.fromEntries(indicadores.map(i => [i.indicador, i.icono])), [indicadores]);
   // Las categorías salen de los indicadores que manda el backend, en su orden
-  const categorias = useMemo(() => {
-    const porCategoria = new Map<string, { categoria: string; nombreCategoria: string; icono: string | null; total: number }>();
-    for (const { categoria, nombreCategoria, icono } of indicadores) {
-      const actual = porCategoria.get(categoria);
-      porCategoria.set(categoria, { categoria, nombreCategoria, icono, total: (actual?.total ?? 0) + 1 });
-    }
-    return [...porCategoria.values()];
-  }, [indicadores]);
-  const indicadoresVisibles = useMemo(
-    () => (categoriaElegida ? indicadores.filter(i => i.categoria === categoriaElegida) : indicadores),
-    [indicadores, categoriaElegida],
+  const categorias = useMemo(
+    () => [...new Map(indicadores.map(i => [i.categoria, { categoria: i.categoria, nombreCategoria: i.nombreCategoria }])).values()],
+    [indicadores],
   );
 
   const estadoQ = useQuery({
@@ -89,24 +83,46 @@ export function useGenerarExtractor() {
 
   const esFuturo = (mes: string) => anio > anioActual || (anio === anioActual && MESES_LARGOS_ARR.indexOf(mes) > hoy.getMonth());
 
+  // Un mes cerrado ya terminó: es del que se puede pedir su reporte.
+  const mesesCerrados = MESES_LARGOS_ARR.filter((_, i) => anio < anioActual || (anio === anioActual && i < hoy.getMonth()));
+  const faltantes = Object.fromEntries(indicadores.map(i => [i.indicador, estadoQ.data
+    ? mesesFaltantes(i, archivos.filter(a => a.indicadores.includes(i.indicador)), mesesGenerados[i.indicador] ?? [], mesesCerrados)
+    : []]));
+  // Al entrar se abre el primero que tenga algo pendiente.
+  const indicadorElegido = indicadores.find(i => i.indicador === claveElegida)
+    ?? indicadores.find(i => faltantes[i.indicador]?.length)
+    ?? indicadores[0];
+
   // ── Panel de subida ────────────────────────────────────────────────────────
 
   const subida = useMutation({
-    mutationFn: ({ panel: p, archivo }: { panel: PanelSubida; archivo: File }) =>
-      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo),
+    mutationFn: ({ panel: p, archivo, password }: { panel: PanelSubida; archivo: File; password: string }) =>
+      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password),
     onMutate: () => setError(''),
     onSuccess: (res, { panel: p }) => {
-      // El resultado se queda en el mismo panel donde se subió, para que no se pierda.
-      setResultado({ archivo: p.archivo, mes: p.mes, anio, porIndicador: res.data, mensaje: res.message });
+      // Si todo salió bien la ventana se cierra sola (la casilla queda con su palomita);
+      // solo se queda abierta cuando algo falló, para que se vea qué fue.
+      if (Object.values(res.data).some(r => r.error)) {
+        setResultado({ archivo: p.archivo, mes: p.mes, anio, porIndicador: res.data, mensaje: res.message });
+      } else {
+        setPanel(null);
+      }
       setArchivoSeleccionado(null);
+      const actualizados = Object.entries(res.data).filter(([, r]) => !r.error).map(([clave]) => clave);
+      // Las subidas anteriores salen de la auditoría; un mes que ya estaba cargado cuenta como mínimo una.
+      const antes = archivoDelPanel?.meses.find(m => m.mes === p.mes);
+      const yaEstaba = antes?.estado === 'completo' || antes?.estado === 'parcial';
+      const veces = Math.max(antes?.veces ?? 0, yaEstaba ? 1 : 0) + 1;
+      setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados, veces } : null);
       return clienteConsultas.invalidateQueries({ queryKey: ['extractor', 'estado'] });
     },
     onError: (e, { panel: p }) => setError(mensajeDeError(e, `Error al procesar el ${p.archivo}.`)),
   });
   const subiendo = subida.isPending;
 
-  const abrir = (archivo: ArchivoExtractor, mes: string) => {
-    setPanel({ archivo: archivo.archivo, prefijo: archivo.prefijoArchivo, mes });
+  // `ancla` es la casilla que se tocó: la ventana de subida aparece junto a ella.
+  const abrir = (archivo: ArchivoExtractor, mes: string, ancla?: HTMLElement) => {
+    setPanel({ archivo: archivo.archivo, prefijo: archivo.prefijoArchivo, mes, ancla });
     setArchivoSeleccionado(null);
     setResultado(null);
     setError('');
@@ -127,13 +143,14 @@ export function useGenerarExtractor() {
     return () => window.removeEventListener('keydown', alPresionar);
   }, [panel, cerrarPanel]);
 
-  const procesar = () => {
+  const procesar = (password = '') => {
     if (!archivoSeleccionado || !panel) return;
-    subida.mutate({ panel, archivo: archivoSeleccionado });
+    subida.mutate({ panel, archivo: archivoSeleccionado, password });
   };
 
   const cambiarAnio = (a: number) => {
     setAnio(a);
+    setUltimaSubida(null);
     setPanel(null);
     setResultado(null);
   };
@@ -157,7 +174,13 @@ export function useGenerarExtractor() {
   return {
     anio, aniosDisponibles, cambiarAnio,
     indicadores, iconoDe,
-    categorias, categoriaElegida, setCategoriaElegida, indicadoresVisibles,
+    categorias, indicadorElegido, elegirIndicador, faltantes, mesesCerrados,
+    // Sin la respuesta del backend no se sabe qué falta: no se puede decir "al día".
+    consultando: indicadoresQ.isLoading || estadoQ.isLoading,
+    hayEstado: !!estadoQ.data,
+    errorEstado: estadoQ.isError,
+    reintentar: () => { indicadoresQ.refetch(); estadoQ.refetch(); },
+    ultimaSubida, cerrarAviso: () => setUltimaSubida(null),
     errorCarga: indicadoresQ.isError ? 'No se pudieron cargar los indicadores del Extractor.' : '',
     cargando: indicadoresQ.isLoading || estadoQ.isFetching,
     archivos, mesesGenerados, cortesDelAnio,

@@ -5,6 +5,7 @@ import type { IndicadorGenerarIaas, SesionIaas } from '@/types/api/indicadores/i
 import { IconoAlerta, IconoArchivo, IconoCandado, IconoCerrar, IconoChevronAbajo, IconoFlechaDerecha, IconoPalomita, IconoSubirNube } from '@/components/icons';
 import ModalConfirmarPassword from '@/components/ui/modal/ModalConfirmarPassword';
 import { MESES_LARGOS } from '@/features/indicadores';
+import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import { useUnidadTardia } from '@/features/generar-iaas/hooks/useUnidadTardia';
 import './modalUnidadTardia.css';
 
@@ -87,6 +88,15 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
   // Sin unidad elegida, la lista arranca abierta; con unidad, cerrada (se abre al tocarla)
   const [listaAbierta, setListaAbierta] = useState(!unidad);
   const esPendiente = tardia.unidadesPendientes.includes(unidad);
+  const todosMarcados = indsAMostrar.every(ind => seleccionados.has(ind));
+  const [tipo, numero] = unidad.split(' ');
+  /** Lo que la unidad tiene guardado en un indicador, para verlo antes de marcarlo. */
+  const loGuardado = (ind: string) => {
+    const num = tardia.numeradorGuardado(ind);
+    const den = tardia.denominadorGuardado(ind);
+    return num != null && den != null ? { falta: false, texto: `${num} / ${den}` }
+      : { falta: true, texto: num != null ? 'falta denom.' : den != null ? 'falta numer.' : 'sin datos' };
+  };
   const numerosDe = (u: string) => tardia.indicadoresDeUnidad(u).map(ind => ind.replace('IAAS ', ''));
 
   const filaUnidad = (u: string, conChips: boolean) => (
@@ -109,18 +119,19 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
 
   return (
     <div className="mut-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="mut-modal" role="dialog" aria-modal="true" aria-label="Completar unidad tardía">
+      <div className="mut-modal" role="dialog" aria-modal="true" aria-label="Corregir o completar una unidad">
 
         {/* Encabezado: la unidad elegida al frente */}
         <div className="mut-header">
           <button type="button" className="mut-close" onClick={onClose} aria-label="Cerrar"><IconoCerrar strokeLinejoin="round" /></button>
           <p className="mut-sub">IAAS — {mesLabel} {anio}</p>
-          <p className="mut-title">Completar unidad tardía</p>
+          <p className="mut-title">Corregir o completar una unidad</p>
 
-          <p className="mut-label">Unidad</p>
+          <p className="mut-label"><span className="mut-paso">1</span> Unidad</p>
           <div className={`mut-selector${listaAbierta ? ' mut-selector--abierto' : ''}`}>
             <button type="button" className="mut-selector-boton" aria-expanded={listaAbierta} onClick={() => setListaAbierta(a => !a)}>
-              <strong>{unidad || '—'}</strong>
+              {unidad && <span className="mut-avatar" aria-hidden="true"><small>{tipo}</small>{numero}</span>}
+              <strong>{unidad || 'Elige una unidad'}</strong>
               {unidad && esPendiente && (
                 <span className="mut-unidad-chips">
                   {numerosDe(unidad).map(n => (
@@ -153,24 +164,35 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
 
           {/* Indicadores */}
           <div className="mut-field">
-            <p className="mut-label">¿Qué indicadores vas a editar?</p>
+            <div className="mut-label-fila">
+              <p className="mut-label"><span className="mut-paso">2</span> ¿Qué vas a cambiar?</p>
+              <button type="button" className="mut-todos" onClick={() => tardia.marcarTodos(indsAMostrar)}>
+                {todosMarcados ? 'Quitar todos' : 'Marcar todos'}
+              </button>
+            </div>
             <div className="mut-ind-chips">
               {indsAMostrar.map(ind => (
                 <label key={ind} className={`mut-ind-chip${seleccionados.has(ind) ? ' mut-ind-chip--on' : ''}`}>
                   <input type="checkbox" className="mut-oculto" checked={seleccionados.has(ind)} onChange={() => tardia.alternarIndicador(ind)} />
-                  {esPendiente && <span className="mut-ind-pendiente" aria-hidden="true" />}
                   <span className="mut-ind-marca" aria-hidden="true"><IconoPalomita tamano={12} strokeWidth="3.4" /></span>
-                  <strong>{ind}</strong>
+                  <span className="mut-ind-texto">
+                    <strong>{ind}</strong>
+                    {unidad && <small className={loGuardado(ind).falta ? 'mut-ind-falta' : ''}>{loGuardado(ind).texto}</small>}
+                  </span>
                 </label>
               ))}
             </div>
           </div>
 
           {/* Datos actuales y Excel, lado a lado en computadora */}
+          {seleccionados.size === 0 ? (
+            <p className="mut-vacio">Marca arriba los indicadores que vas a cambiar y aquí aparecen sus datos.</p>
+          ) : (
+          <div className="mut-field">
+          <p className="mut-label"><span className="mut-paso">3</span> Datos nuevos</p>
           <div className="mut-fila-datos">
             {seleccionados.size > 0 && (
               <div className="mut-field mut-field--datos">
-                <p className="mut-label">Datos actuales</p>
                 <div className="mut-det-table">
                   <div className="mut-det-row mut-det-row--head">
                     <span className="mut-det-ind">Indicador</span>
@@ -193,12 +215,12 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
                         {!esIAAS01 ? (
                           <span className="mut-den-wrap">
                             <input
-                              type="number" min="0" className="mut-den-input"
+                              type="text" inputMode="numeric" className="mut-den-input"
                               aria-label={`Denominador de ${ind}`}
                               placeholder={info?.columnaDenominador ? info.columnaDenominador.slice(0, 16) : 'Denominador'}
                               value={tardia.denoms[ind] ?? ''}
                               disabled={tardia.sinDato.has(ind)}
-                              onChange={e => tardia.capturarDenominador(ind, e.target.value)}
+                              onChange={e => { if (/^\d*$/.test(e.target.value)) tardia.capturarDenominador(ind, e.target.value); }}
                               onKeyDown={moverEntreDenominadores}
                             />
                             <label className="mut-sindato" title="Marca si esta unidad no tiene dato para este indicador (queda en Gris)">
@@ -246,6 +268,8 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
               )}
             </div>
           </div>
+          </div>
+          )}
 
           {tardia.error && <p className="mut-error">{tardia.error}</p>}
         </div>
@@ -255,13 +279,15 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
           {unidad && (
             <p className="mut-warning">
               <IconoAlerta tamano={14} />
-              <span>Sobreescribirá los datos de <strong>{unidad}</strong> para {mesLabel} {anio}</span>
+              <span>
+                {seleccionados.size === 0 ? 'Elige qué vas a cambiar' : <>Reemplazará {seleccionados.size} indicador{seleccionados.size > 1 ? 'es' : ''} de <strong>{unidad}</strong> en {mesLabel} {anio}</>}
+              </span>
             </p>
           )}
           <div className="mut-footer-botones">
             <button type="button" className="mut-btn-cancel" onClick={onClose}>Cancelar</button>
-            <button type="button" className="mut-btn-confirm" onClick={tardia.confirmar}>
-              Confirmar
+            <button type="button" className="mut-btn-confirm" onClick={tardia.confirmar} disabled={seleccionados.size === 0}>
+              Guardar cambios
               <IconoFlechaDerecha tamano={13} />
             </button>
           </div>
@@ -278,7 +304,7 @@ export default function ModalUnidadTardia({ onClose, anio, mes, unidades, todosI
         confirmLabel={tardia.enviando ? 'Actualizando…' : 'Confirmar'}
         infoRows={[
           { label: 'Unidad', value: unidad },
-          { label: 'Indicadores', value: [...seleccionados].join(', ') },
+          { label: 'Indicadores', value: textoPorFamilia([...seleccionados]) },
         ]}
       />
     </div>

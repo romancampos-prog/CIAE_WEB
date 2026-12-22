@@ -14,6 +14,7 @@ from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_iaas
 from schemas.model.iaas_Model import DenominadoresCapturados
 from services.calculo.resultado_unidades_Services import calcular_unidades
 from services.iaas.catalogo_iaas_Services import INDICADORES_IAAS, unidades_del_indicador
+from services.iaas.conservar_guardado_iaas_Services import conservar_guardado
 from services.iaas.estado_mes_iaas_Services import leer_mes_guardado_iaas, pendientes_del_mes
 from services.iaas.numerador_denominador_iaas_Services import obtener_denominador_iaas01, obtener_numerador
 from services.semaforo.color_semaforo_Services import semaforizar_unidades
@@ -25,7 +26,10 @@ def generar_iaas(
     usuario: str | None, anio: str, mes: str, archivos_numerador: list[tuple[str, bytes]], pesos_numerador: list[int],
     denominador: str | None, excel_denominador_iaas01: bytes | None, peso_denominador_iaas01: int | None,
 ) -> tuple[str, dict]:
-    """Endpoint de generar el mes: un Excel por unidad (el nombre del archivo es la unidad) + denominadores; regresa (mensaje, datos)."""
+    """
+    Endpoint de generar el mes: un Excel por unidad (el nombre del archivo es la unidad) + denominadores; regresa (mensaje, datos).
+    Lo ya guardado del mes no se toca (corregirlo pide contraseña: completar-unidad).
+    """
 
     # 1. Validar lo recibido
     if len(archivos_numerador) != len(pesos_numerador):
@@ -38,6 +42,8 @@ def generar_iaas(
     numerador_por_unidad = dict(archivos_numerador)
     # {indicador: {unidad: valor}}; un denominador vacio/0 cuenta como "sin capturar", no como cero real
     denominador_capturado: DenominadoresCapturados = json.loads(denominador) if denominador else {}
+
+    guardado = leer_mes_guardado_iaas(anio, nombre_del_mes(mes))
 
     for indicador in INDICADORES_IAAS:
         # 2. Leer el mapeo
@@ -55,6 +61,7 @@ def generar_iaas(
                     denominador_ind[unidad] = int(valor)
 
         numerador = obtener_numerador(numerador_por_unidad, indicador)
+        numerador, denominador_ind = conservar_guardado(guardado.get(indicador, {}), numerador, denominador_ind)
 
         # 4. Cálculo del resultado: las de menos de 20 camas se calculan pero no suman al TOTAL_OOAD
         unidades = unidades_del_indicador(indicador, numerador, denominador_ind)

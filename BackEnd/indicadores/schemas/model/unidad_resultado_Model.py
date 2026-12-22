@@ -23,8 +23,9 @@ class DatosExtraidosUnidad(BaseModel):
 ##--------------------------------------
 
 class ResultadoUnidad(BaseModel):
-    numerador:   int | None = None
-    denominador: int | None = None
+    # float: hay indicadores que suman horas en vez de contar casos (HOSP 01).
+    numerador:   int | float | None = None
+    denominador: int | float | None = None
     resultado:   int | float | None = None
 
 

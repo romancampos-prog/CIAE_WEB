@@ -2,7 +2,7 @@
 Conteo de filas por unidad del Excel del Extractor: por el mes del archivo (lo normal), por el
 mes del reporte de SU NACIMIENTO (sobrevida, Neonatal 04) o por el mes de una fecha de la fila
 (DM 05: fecha de ingreso).
-Usado en: services/extractor/generar_*_Services.py, services/extractor/subir_archivo_extractor_Services.py
+Usado en: services/extractor/generar_*_Services.py, services/extractor/valor_por_unidad_Services.py
 """
 import pandas as pd
 

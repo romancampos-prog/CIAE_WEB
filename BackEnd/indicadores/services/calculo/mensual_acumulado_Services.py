@@ -85,8 +85,9 @@ def calcular_mensual_acumulado(meses: dict[str, MesReporte], indicador: str) -> 
                 fila_mes[unidad] = UnidadDatos(desempeno="Gris")
                 continue
 
-            numerador   = numerador_acumulado   if hay_numerador   else None
-            denominador = denominador_acumulado if hay_denominador else None
+            # round: con horas (HOSP 01) la suma de decimales deja residuos; a enteros no les cambia nada.
+            numerador   = round(numerador_acumulado, 2)   if hay_numerador   else None
+            denominador = round(denominador_acumulado, 2) if hay_denominador else None
 
             if not completo or es_inconsistente(numerador, denominador):
                 fila_mes[unidad] = UnidadDatos(numerador=numerador, denominador=denominador, desempeno="Gris")

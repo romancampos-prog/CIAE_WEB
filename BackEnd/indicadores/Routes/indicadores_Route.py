@@ -24,6 +24,7 @@ routesIndicadores.include_router(iaas_Controller.iaasApi, prefix="/iaas")
 #EndPoints EXTRACTOR (GENERACION DE EH 03 / DM 04 MEDIANTE EXCEL CRUDO MENSUAL)
 routesIndicadores.include_router(extractor_Controller.extractorApi, prefix="/extractor")
 
+
 #EndPoints CENSO DM (CENSO DE PACIENTES CON DIABETES: DENOMINADOR DE DM 05)
 routesIndicadores.include_router(censo_dm_Controller.censoDmApi, prefix="/censo-dm")
 

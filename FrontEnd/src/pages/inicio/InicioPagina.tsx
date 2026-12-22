@@ -2,9 +2,10 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 // propios
-import { IconoModuloIndicadores, IconoModuloVigilancia, IconoPeriodoDelDia } from '@/components/icons';
-import { useAuth, useRol } from '@/features/auth';
-import NavCard from '@/components/ui/NavCard';
+import { IconoPeriodoDelDia } from '@/components/icons';
+import { useAuth } from '@/features/auth';
+import TarjetaModulo from '@/components/ui/TarjetaModulo';
+import { IlustracionEpidemiologia, IlustracionIndicadores } from '@/components/ilustraciones';
 import TopBar from '@/components/TopBar';
 import { getGreeting } from '@/utils/horario';
 import '@/styles/inicio.css';
@@ -13,7 +14,6 @@ const InicioPagina = () => {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
   const { saludo, icono } = getGreeting();
-  const { esUnidad } = useRol();
 
   const handleLogout = () => {
     logout();
@@ -53,30 +53,13 @@ const InicioPagina = () => {
           </p>
         </div>
 
-        <div className="home-cards">
-
-          <NavCard
-            titulo="Indicadores Médicos"
-            eyebrow="Módulo activo"
-            desc="Desempeño y calidad de la atención en las unidades del OOAD Guanajuato, conforme al MMIM."
-            chips={['Generación', 'Consulta']}
-            color="green"
-            onClick={() => navigate('/CIAE/IndicadoresMedicos')}
-          >
-            <IconoModuloIndicadores />
-          </NavCard>
-
-          <NavCard
-            titulo="Epidemiología"
-            eyebrow="Módulo activo"
-            desc="Vigilancia de enfermedades prioritarias y seguimiento de acciones en el OOAD Guanajuato."
-            chips={esUnidad ? ['Acciones'] : ['Dengue', 'Acciones']}
-            color="tinto"
-            onClick={() => navigate('/CIAE/Epidemiologia')}
-          >
-            <IconoModuloVigilancia />
-          </NavCard>
-
+        <div className="tm-fila">
+          <TarjetaModulo titulo="Indicadores Médicos" frase="Consulta y genera" tono="verde" orden={0} onClick={() => navigate('/CIAE/IndicadoresMedicos')}>
+            <IlustracionIndicadores />
+          </TarjetaModulo>
+          <TarjetaModulo titulo="Epidemiología" frase="Vigila y da seguimiento" tono="tinto" orden={1} onClick={() => navigate('/CIAE/Epidemiologia')}>
+            <IlustracionEpidemiologia />
+          </TarjetaModulo>
         </div>
       </main>
 

@@ -1,10 +1,16 @@
 // Lo que responde src/api/indicadores/extractorApi.ts (copia de los modelos del backend).
 
+/** Lo que aporta un archivo a un indicador. */
+export type PapelArchivo = 'numerador' | 'denominador' | 'ambos';
+
 export interface ArchivoDeIndicador {
   /** Nombre legible ("SUI-13"). */
   archivo: string;
+  /** De qué plataforma se baja ("InfoSalud / IFU", "Extractor", "INDOQ"). */
+  plataforma?: string | null;
   requerido: boolean;
   uso: string;
+  papel: PapelArchivo;
 }
 
 /** GET /Indicadores/extractor/indicadores. */
@@ -22,10 +28,16 @@ export interface IndicadorGenerarExtractor {
   tipo: 'corte' | 'mensual';
   agrupacion: string;
   denominador: string;
+  /** Ya en orden: primero el del numerador. */
   archivos: ArchivoDeIndicador[];
+  /** De dónde sale el denominador cuando no es de un archivo (población, censo). */
+  denominadorSinArchivo: string | null;
+  /** Su denominador es el Censo de pacientes con DM, que se sube aparte. */
+  usaCensoDm?: boolean;
 }
 
-export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente';
+/** 'oficial': sin archivo subido, pero el mes tiene la cifra del reporte oficial. */
+export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente' | 'oficial';
 
 /** GET /Indicadores/extractor/estado-archivos: un archivo y su estado en cada mes. */
 export interface ArchivoExtractor {
@@ -34,9 +46,18 @@ export interface ArchivoExtractor {
   /** Cómo conviene llamar el archivo, con {MM} y {AAAA} por llenar (catalogos/archivos_extractor.json). */
   nombreSugerido: string;
   requerido: boolean;
+  /** Un solo archivo trae todos los meses (Parte II): al subirlo se generan los meses cerrados. */
+  todoElAnio?: boolean;
+  /** El archivo no dice de qué mes es: se confirma al subirlo y reemplazarlo pide contraseña de administrador. */
+  confirmarMes?: boolean;
   uso: string;
   indicadores: string[];
-  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[] }[];
+  plataforma?: string | null;
+  /** Pasos para bajar el archivo, si hace falta decirlos (INDOQC). */
+  instrucciones?: string | null;
+  /** Nombre exacto del reporte en la plataforma de origen, para no elegir otro parecido. */
+  reportes?: string[] | null;
+  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null; veces?: number }[];
 }
 
 /** GET /Indicadores/extractor/estado-cortes: cada ventana de corte ("Junio 2026", ...). */

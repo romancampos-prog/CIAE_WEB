@@ -1,18 +1,83 @@
 {
     "SUI_13": {
         "nombre": "SUI-13",
-        "nombreSugerido": "SUI_13_{MM}_{AAAA}.xlsx"
+        "nombreSugerido": "SUI_13_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
     },
     "EGRESOS_TOCO": {
         "nombre": "Egresos TOCO",
-        "nombreSugerido": "EGRESOS_TOCO_{MM}_{AAAA}.xlsx"
+        "nombreSugerido": "EGRESOS_TOCO_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
     },
     "EGRESOS_NACIMIENTO_TOCO": {
         "nombre": "Egresos Nacimientos TOCO",
-        "nombreSugerido": "EGRESOS_NACIMIENTO_TOCO_{MM}_{AAAA}.xlsx"
+        "nombreSugerido": "EGRESOS_NACIMIENTO_TOCO_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
     },
     "DEFUNCIONES": {
         "nombre": "Defunciones (unidad de atención)",
-        "nombreSugerido": "DEFUNCIONES_{MM}_{AAAA}.xlsx"
+        "nombreSugerido": "DEFUNCIONES_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
+    },
+    "EGRESOS_URGENCIAS": {
+        "nombre": "Egresos de urgencias",
+        "nombreSugerido": "EGRESOS_URGENCIAS_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
+    },
+    "IFU": {
+        "nombre": "Inventario Físico de Unidades (IFU)",
+        "nombreSugerido": "IFU_{MM}_{AAAA}.xlsb",
+        "plataforma": "InfoSalud / IFU",
+        "confirmarMes": true,
+        "fechaDeCorte": {"texto": "Fecha de corte", "mesesMaximos": 3},
+        "usarElUltimo": true
+    },
+    "CONSULTA_EXTERNA": {
+        "nombre": "Consulta externa - Detalle (SUI 27)",
+        "nombreSugerido": "CONSULTA_EXTERNA_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
+    },
+    "INTERVENCIONES_QX": {
+        "nombre": "Intervenciones quirúrgicas",
+        "nombreSugerido": "INTERVENCIONES_QX_{MM}_{AAAA}.xlsx",
+        "plataforma": "Extractor"
+    },
+    "PARTE_II": {
+        "nombre": "Parte II",
+        "nombreSugerido": "PARTE_II_{AAAA}.xlsx",
+        "plataforma": "InfoSalud / SIMOC - Parte II"
+    },
+    "OPORTUNIDAD_IQ": {
+        "nombre": "Oportunidad IQ (INDOQC)",
+        "reportes": ["Oportunidad Intervenciones Quirúrgicas Realizadas"],
+        "nombreSugerido": "OPORTUNIDAD_IQ_{MM}_{AAAA}.xlsx",
+        "instrucciones": "INDOQ Central → Indicadores → Oportunidad Intervenciones Quirúrgicas Realizadas (sin concertadas), Unidades 0-Todas. Copia la tabla a Excel con sus encabezados.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        },
+        "plataforma": "INDOQ"
+    },
+    "SUSPENSION_IQ": {
+        "nombre": "Suspensión de cirugías (INDOQC)",
+        "reportes": ["Suspensión de Cirugías por Tipo de Motivo (Incluye Concertadas y No Concertadas)"],
+        "nombreSugerido": "SUSPENSION_IQ_{MM}_{AAAA}.xlsx",
+        "instrucciones": "INDOQ Central, Unidades 0-Todas, del 26 del mes anterior al 25. Copia la tabla a Excel con sus encabezados.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        },
+        "plataforma": "INDOQ"
+    },
+    "PROGRAMADAS_IQ": {
+        "nombre": "Cirugías programadas (INDOQC)",
+        "reportes": ["Oportunidad Intervenciones Quirúrgicas Programadas (Incluye Concertadas y No Concertadas)"],
+        "nombreSugerido": "PROGRAMADAS_IQ_{MM}_{AAAA}.xlsx",
+        "instrucciones": "INDOQ Central, Unidades 0-Todas, del 26 del mes anterior al 25. Copia la tabla a Excel con sus encabezados.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        },
+        "plataforma": "INDOQ"
     }
 }

@@ -52,9 +52,26 @@ def indicadores_extractor_de_corte() -> list[str]:
 
 ##--------------------------------------
 
+def trae_todo_el_anio(clave: str) -> bool:
+    """True si el archivo trae todos los meses del año (Parte II): el mapeo lo dice con 'mesesEnElArchivo'."""
+    return any(
+        bool((cargar_indicador_extractor(ind).reporte.numerador.model_extra or {}).get("mesesEnElArchivo"))
+        for ind in indicadores_extractor() if cargar_indicador_extractor(ind).reporte.numerador.archivo == clave
+    )
+
+
+##--------------------------------------
+
 def nombre_archivo(clave: str | None) -> str | None:
     """Nombre legible de un archivo del Extractor (mapeo/catalogos/archivos_extractor.json); si no esta, su clave."""
     return catalogo_archivos_extractor().get(clave, {}).get("nombre", clave)
+
+
+##--------------------------------------
+
+def plataforma_archivo(clave: str) -> str | None:
+    """De que plataforma se baja el archivo ("InfoSalud / IFU", "Extractor", "INDOQ")."""
+    return catalogo_archivos_extractor().get(clave, {}).get("plataforma")
 
 
 ##--------------------------------------

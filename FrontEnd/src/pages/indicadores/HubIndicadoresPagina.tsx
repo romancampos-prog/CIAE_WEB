@@ -2,9 +2,10 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 // propios
-import { IconoModuloGenerar, IconoModuloSeguimiento, IconoPeriodoDelDia } from '@/components/icons';
+import { IconoPeriodoDelDia } from '@/components/icons';
 import { useRol } from '@/features/auth';
-import NavCard from '@/components/ui/NavCard';
+import TarjetaModulo from '@/components/ui/TarjetaModulo';
+import { IlustracionGenerar, IlustracionSeguimiento } from '@/components/ilustraciones';
 import TopBar from '@/components/TopBar';
 import { getGreeting } from '@/utils/horario';
 import './indicadores.css';
@@ -50,32 +51,16 @@ const HubIndicadoresPagina = () => {
           <p className="ftp-hub-sub">¿Qué deseas hacer?</p>
         </div>
 
-        <div className="home-cards ftp-hub-cards">
-
-          <NavCard
-            titulo="Seguimiento de Indicadores"
-            eyebrow="Consulta"
-            desc="Consulta la tendencia, el semáforo y el resultado de cada unidad, conforme al MMIM."
-            chips={['Tendencias', 'Cumplimiento']}
-            color="green"
-            onClick={() => navigate('/CIAE/IndicadoresMedicos/Graficas')}
-          >
-            <IconoModuloSeguimiento />
-          </NavCard>
+        <div className="tm-fila">
+          <TarjetaModulo titulo="Seguimiento" frase="Tendencias y semáforo de cada unidad" tono="verde" orden={0} onClick={() => navigate('/CIAE/IndicadoresMedicos/Graficas')}>
+            <IlustracionSeguimiento />
+          </TarjetaModulo>
 
           {puedeGenerar && (
-            <NavCard
-              titulo="Generar indicadores"
-              eyebrow="Generación"
-              desc="Genera y descarga en Excel los indicadores de cada periodo, por módulo: FTP, IAAS o Extractor."
-              chips={['Reportes', 'Excel']}
-              color="gold"
-              onClick={() => navigate(navDestGenerar)}
-            >
-              <IconoModuloGenerar />
-            </NavCard>
+            <TarjetaModulo titulo="Generar indicadores" frase="Crea los reportes del periodo" tono="dorado" orden={1} onClick={() => navigate(navDestGenerar)}>
+              <IlustracionGenerar />
+            </TarjetaModulo>
           )}
-
         </div>
       </main>
     </div>
