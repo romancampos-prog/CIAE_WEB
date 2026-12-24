@@ -88,8 +88,9 @@ Las capas:
 | `bd_ciae/archivos_bd_ciae_Datos.py` | **Único** que arma rutas de `BD_CIAE/INDICADORES` y lee/escribe sus JSON |
 | `bd_ciae/historico_indicador_Datos.py` | Meses guardados de un indicador, su histórico crudo y sus numeradores |
 | `bd_ciae/guardar_mes_Datos.py` | Guardar el mes definitivo (formato de disco: `%` y `desempeno`) |
-| `bd_ciae/semanal_Datos.py` | Semanal de FTP: guardar, leer y borrar el mes al llegar el definitivo |
+| `bd_ciae/semanal_Datos.py` | Semanal (previo) de FTP y del Extractor: guardar, leer y borrar el mes al llegar el definitivo |
 | `bd_ciae/extractor_Datos.py` | JSON del Extractor: el reporte (numerador crudo del mes) y `EXTRACTOR_PARTES` (conteo de cada archivo, Neonatal 04 y 06, o por mes de ingreso, EH 03, DM 04 y DM 05) |
+| `bd_ciae/previo_extractor_Datos.py` | `EXTRACTOR_PREVIOS`: los archivos del Extractor que se subieron antes de que cerrara su mes (de qué semana son y sus conteos) |
 | `bd_ciae/poblacion_Datos.py` | `POBLACION_{año}.json`: leer, su periodo y guardar |
 | `bd_ciae/censo_dm_Datos.py` | `BD_CIAE/CENSO_DM/CENSO_DM_{año}.json`: leer, guardar y qué años hay |
 | `lectura_mapeo/mapeo_indicadores_Datos.py` | **Único** lector del mapeo: `bloque_mapeo`, catálogos de familias y de archivos del Extractor |
@@ -171,6 +172,9 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `extractor/reemplazo_con_admin_Services.py` | Volver a subir un mes ya cargado de un archivo sin fecha (INDOQC) pide la contraseña de un admin |
 | `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04. `sumarOcupacion` suma las horas de cirugía en horario diurno de días hábiles (HOSP 09, días del periodo en `dias_habiles_periodo_Services.py`) |
 | `extractor/subir_archivo_extractor_Services.py` | Subir un archivo del mes: decide el flujo de cada indicador |
+| `extractor/previo_permitido_Services.py` | Subir un archivo por semana: qué semana es válida y que nunca vaya encima de un definitivo |
+| `extractor/guardar_partes_Services.py` | Guardar los conteos de un archivo: definitivo (`EXTRACTOR_PARTES`) o previo (`EXTRACTOR_PREVIOS`) |
+| `extractor/partes_para_generar_Services.py` | Con qué partes se calcula un mes: solo lo definitivo o, en un previo, completado con los demás previos |
 | `extractor/generar_corte_Services.py` | Mes de un indicador de corte (+ cortes que lo incluyen) |
 | `extractor/corte_semestral_Services.py` | Corte Semestral Anualizado y su recálculo con población |
 | `extractor/generar_mensual_Services.py` | Resultado mensual (calcular, semaforizar, guardar) |
@@ -211,6 +215,7 @@ internos (`VEN_PAGINAS_GENERAR`, `DESCARGAN_EXCEL`); generar FTP/Extractor/pobla
 |---|---|---|
 | `GET /ftp/indicadores` | Indicadores de la página Generar FTP | `ftp/pagina_generar_ftp_Services.indicadores_para_generar` |
 | `GET /ftp/meses-generados?indicador=&ano=` | Meses ya guardados (`"01".."12"`) | `ftp/pagina_generar_ftp_Services.meses_generados_ftp` |
+| `GET /ftp/semanas-previas?indicador=&ano=` | Semana del previo de cada mes sin definitivo (`{"12": 3}`), de FTP o del Extractor | `ftp/pagina_generar_ftp_Services.semanas_previas_ftp` |
 | `GET /ftp/generar?indicador=&ano=&mes=&semana=` | Generar un indicador (semanal si trae `semana`) | `ftp/generar_indicador_ftp_Services.generar_indicador` |
 | `POST /ftp/regenerar` | Igual, pidiendo contraseña | `regenerar_indicador` |
 | `POST /ftp/generar-categoria` | Todos los indicadores FTP de una familia | `ftp/generar_categoria_ftp_Services.generar_categoria` |
@@ -228,8 +233,8 @@ internos (`VEN_PAGINAS_GENERAR`, `DESCARGAN_EXCEL`); generar FTP/Extractor/pobla
 | `POST /iaas/completar-unidad` | Completar una unidad que entregó tarde | `iaas/completar_unidad_iaas_Services.completar_unidad_tardia` |
 | `GET /extractor/indicadores` | Indicadores de la página Generar Extractor | `extractor/pagina_generar_extractor_Services.indicadores_para_generar` |
 | `GET /extractor/estado-cortes?anio=` | Cuántos de los 12 meses de cada corte van | `extractor/estado_cortes_Services.estado_ventanas` |
-| `GET /extractor/estado-archivos?anio=` | Por archivo y mes: completo / parcial / pendiente | `extractor/estado_archivos_Services.estado_archivos` |
-| `POST /extractor/generar` | Subir el Excel de un mes de un archivo | `extractor/subir_archivo_extractor_Services.generar_archivo_mensual` |
+| `GET /extractor/estado-archivos?anio=` | Por archivo y mes: completo / parcial / previo (con su `semana`) / pendiente | `extractor/estado_archivos_Services.estado_archivos` |
+| `POST /extractor/generar` | Subir el Excel de un mes de un archivo (previo si trae `semana`) | `extractor/subir_archivo_extractor_Services.generar_archivo_mensual` |
 | `GET /reportes/{indicador}/grafica?ano=` | Ficha + reporte + estadísticas | `grafica/grafica_indicador_Services.consultar_grafica_indicador` |
 | `GET /informacion/indicadores?campo=&modulo=` | Familias con sus indicadores | `informacion/lista_indicadores_Services.todos_los_indicadores` |
 | `GET /informacion/ficha/{indicador}` | Título, objetivo, semáforo, periodicidad | `informacion/ficha_indicador_Services.obtener_ficha_indicador` |
@@ -274,8 +279,9 @@ escribe a mano: todo pasa por `datos/bd_ciae/`.
 BD_CIAE/
 ├── INDICADORES/{año}/
 │   ├── {FAMILIA}/{FAMILIA}_{NN}.json     definitivo (ej. CAMA/CAMA_40-49.json, S_Ob/S_Ob_01.json)
-│   ├── SEMANAL/{IND}_{año}_semana.json   semanal de FTP (solo meses sin definitivo)
-│   └── EXTRACTOR_PARTES/{IND}.json       conteo de cada archivo por mes (Neonatal 04 y 06)
+│   ├── SEMANAL/{IND}_{año}_semana.json   previo de FTP y del Extractor (solo meses sin definitivo)
+│   ├── EXTRACTOR_PARTES/{IND}.json       conteo de cada archivo por mes (Neonatal 04 y 06)
+│   └── EXTRACTOR_PREVIOS/{IND}.json      archivos subidos por semana (solo meses sin definitivo)
 ├── POBLACION_INFOSALUD/POBLACION_{año}.json
 └── auditoria.log
 ```
@@ -305,10 +311,12 @@ BD_CIAE/
 - Meses viejos de FTP traen `color` en vez de `desempeno`; al leer se normaliza
   (`normalizar_meses`).
 
-### Semanal (FTP)
+### Semanal (FTP y Extractor)
 
-`{"INDICADOR", "ANIO", "SEMANA": 3, "MES": {"Julio": {"Poblacion", "Reporte"}}}`. Al generar
-el definitivo de un mes, ese mes se borra del semanal (y el archivo, si se queda vacío).
+`{"INDICADOR", "ANIO", "SEMANA": 3, "MES": {"Julio": {"Semana": 3, "Poblacion", "Reporte"}}}`. La
+semana que vale es la de cada mes; `SEMANA` es la última que se guardó (los archivos viejos solo
+traen esa). Al generar el definitivo de un mes, ese mes se borra del semanal (y el archivo, si se
+queda vacío).
 
 ### Extractor de corte (EH 03, DM 04)
 
@@ -339,6 +347,13 @@ el definitivo de un mes, ese mes se borra del semanal (y el archivo, si se queda
 - `EXTRACTOR_PARTES/{IND}.json`: `{Mes: {"numerador": {unidad: n}, "denominador": {unidad: n}}}`;
   en EH 03, DM 04 y DM 05 el numerador va por mes de ingreso: `{Mes: {"numerador": {"AAAA-MM": {unidad: n}}}}`.
   Se conserva aunque el mes ya se haya generado, para poder corregir un solo archivo.
+
+### EXTRACTOR_PREVIOS
+
+- `{Mes: {archivo: {"Semana": 3, "Partes": [{"anio", "mes", "lado", "conteo"}]}}}`: lo que dejó cada
+  archivo que se subió antes de que cerrara su mes. Va aparte de `EXTRACTOR_PARTES` para que un
+  avance nunca cuente como definitivo; al subir el definitivo de ese archivo se borra.
+- `Partes` va vacío en los mensuales de un solo archivo: su resultado ya está en `SEMANAL`.
 
 ### Población
 
@@ -467,7 +482,8 @@ Excel y sube **un archivo a la vez**. **Servicio:** `services/extractor/subir_ar
 
 **Endpoint:** `POST /Indicadores/extractor/generar` (multipart): `anio`, `mes` (`"Enero"`..),
 `archivo` + `pesoArchivo`, `archivoBase` (clave del archivo: `SUI_13`, `EGRESOS_TOCO`,
-`EGRESOS_NACIMIENTO_TOCO`, `DEFUNCIONES`).
+`EGRESOS_NACIMIENTO_TOCO`, `DEFUNCIONES`) y, si el mes no ha cerrado, `semana` (1 a 5, ver
+[Previo](#previo-un-mes-que-todavía-no-cierra)).
 
 1. **Validar** el mes, que sea `.xlsx`/`.xls` y el peso.
 2. **Qué indicadores alimenta** ese archivo: los que tienen ese `archivo` en el numerador o en
@@ -487,6 +503,21 @@ Lo que pasa en el paso 3 depende de la **periodicidad** del mapeo:
 | Mensual con el denominador en otro archivo | Neonatal 06 | Guarda el lado que trae este archivo; genera cuando están los dos |
 | `Mensual Anualizado` | Neonatal 06 | Además, cada mes se reporta con la suma de sus últimos 12 meses |
 | `Mensual Anualizado` con el Censo DM | DM 05 | Cuenta por fecha de ingreso; el denominador es el censo, no se suma por mes |
+
+### Previo: un mes que todavía no cierra
+
+Los reportes se pueden bajar antes de que termine el mes. Al subir uno de un mes sin cerrar, la
+página pregunta de qué **semana** es (1 a 5) o si ya es el **definitivo**.
+
+- Se calcula igual que el definitivo, pero el resultado va a `SEMANAL` y sus conteos a
+  `EXTRACTOR_PREVIOS`: no toca `MESES`, `EXTRACTOR_PARTES` ni los meses siguientes.
+- Con dos archivos, solo se juntan previos de la **misma** semana (o el previo con el definitivo del
+  otro archivo). Un anualizado suma los 11 meses anteriores más el avance.
+- En los de corte (EH 03, DM 04) solo queda guardado: el corte espera al definitivo.
+- Una semana nueva reemplaza a la anterior y el definitivo borra el previo. Al revés no: si el mes ya
+  tiene su definitivo, el avance se rechaza.
+- El IFU y la Parte II no llevan semana (`admite_previo`): solo se usan los del mes cerrado.
+- No pide contraseña de administrador (no reemplaza nada definitivo) y no cuenta en "subido N veces".
 
 ### Mensual (mismo archivo)
 
@@ -563,7 +594,7 @@ indicadores tienen `mensual` y `mensualAcumulado` en `peridocidadGenerada`.
    - `ficha`: lo de `obtener_ficha_indicador` (en IAAS 01 incluye `grupoDeUnidad`).
    - `reporte`: `MESES` y, según el caso:
      - IAAS: si el dato guardado trae `HGSZ...`/`HGSZMF...`, se cambia al nombre del catálogo.
-     - FTP: `SEMANA` = el semanal, solo si es del mes **siguiente** al último definitivo.
+     - FTP y Extractor mensual: `SEMANA` = el semanal, solo si es del mes **siguiente** al último definitivo.
      - `mensual` + `mensualAcumulado`: `MENSUAL_ACUMULADO` sumando meses seguidos desde enero
        (se detiene en el primer mes que falte).
      - Extractor de corte: `MESES` se reemplaza por **el último corte cerrado** (no los
@@ -588,8 +619,8 @@ indicador usa su último mes con datos.
 
 1. **Leer** cada indicador de BD_CIAE (`excel/leer_hoja_excel_Services.leer_hoja`), con la regla de su módulo:
    - Extractor de corte: sus meses son los cortes (`CORTES.MESES`).
-   - FTP: si el mes más reciente solo existe como semanal, se usa ese (y su semana).
-   - IAAS y Extractor mensual: los meses guardados.
+   - FTP y Extractor mensual: si el mes pedido solo existe como semanal, se usa ese (y su semana).
+   - IAAS: los meses guardados.
    Un indicador sin datos no detiene a los demás: va en `errores`.
 2. **Dibujar:**
    - FTP y Extractor → hoja estándar (`excel/escribir_hoja_indicador_Services.escribir_hoja_indicador`): una

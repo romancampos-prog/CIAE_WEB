@@ -62,6 +62,16 @@ def trae_todo_el_anio(clave: str) -> bool:
 
 ##--------------------------------------
 
+def admite_previo(clave: str) -> bool:
+    """
+    True si el archivo se puede subir por semana mientras su mes no cierra. El IFU sale cuando el
+    mes ya cerro y la Parte II solo genera los meses cerrados: esos no llevan semana.
+    """
+    return not (catalogo_archivos_extractor().get(clave, {}).get("fechaDeCorte") or trae_todo_el_anio(clave))
+
+
+##--------------------------------------
+
 def nombre_archivo(clave: str | None) -> str | None:
     """Nombre legible de un archivo del Extractor (mapeo/catalogos/archivos_extractor.json); si no esta, su clave."""
     return catalogo_archivos_extractor().get(clave, {}).get("nombre", clave)

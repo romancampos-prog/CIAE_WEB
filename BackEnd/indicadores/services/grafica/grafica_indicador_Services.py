@@ -12,7 +12,7 @@ from services.grafica.perfil_indicador_Services import perfil_de_indicador
 from services.grafica.serie_cortes_Services import serie_de_cortes
 from services.grafica.unidades_del_usuario_Services import reporte_solo_de_unidades, serie_cortes_solo_de_unidades
 from services.informacion.ficha_indicador_Services import obtener_ficha_indicador
-from services.reporte_guardado.reporte_guardado_Services import cargar_reporte_indicador, cargar_semanal
+from services.reporte_guardado.reporte_guardado_Services import cargar_reporte_indicador, previo_por_mostrar
 from shared.MESES import MESES_ESTANDAR
 from shared.UNIDADES import UNIDADES_MENOS_20_CAMAS_IAAS, nombre_canonico_iaas
 
@@ -45,14 +45,9 @@ def consultar_grafica_indicador(indicador: str, ano: str, unidades_usuario: list
                 for mes, contenido in reporte.MESES.items()
             }
 
-        # 3. FTP: el semanal se muestra si es del mes siguiente al ultimo definitivo
-        semanal = cargar_semanal(indicador, ano) if modulo == "ftp" else None
-
-        if semanal:
-            ultimo_mes = MESES_ESTANDAR.index(list(reporte.MESES)[-1]) + 1
-            mes_semanal = MESES_ESTANDAR.index(list(semanal.MES)[-1]) + 1
-            if ultimo_mes + 2 > mes_semanal > ultimo_mes:
-                reporte.SEMANA = semanal
+        # 3. FTP y Extractor: el previo se muestra si es del mes siguiente al ultimo definitivo
+        if modulo in ("ftp", "extractor"):
+            reporte.SEMANA = previo_por_mostrar(indicador, ano, reporte.MESES)
 
         # 4. Mensual + mensual acumulado en el mapeo: el acumulado se arma sumando meses
         if acumula_sumando_meses(indicador):

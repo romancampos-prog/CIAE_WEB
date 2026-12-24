@@ -24,6 +24,18 @@ export const ftpApi = {
     }
   },
 
+  /** Semana del previo de cada mes que tiene uno ({ "09": 3 }); si falla, ninguno. */
+  async semanasPrevias(indicador: string, ano: string): Promise<Record<string, number>> {
+    try {
+      const { data } = await api.get<RespuestaApi<{ semanas?: Record<string, number> } | null>>('/Indicadores/ftp/semanas-previas', {
+        params: { indicador, ano },
+      });
+      return data.data?.semanas ?? {};
+    } catch {
+      return {};
+    }
+  },
+
   async generarIndicador(indicador: string, periodo: PeriodoFtp): Promise<RespuestaApi<ResultadoIndicadorFtp>> {
     const { data } = await api.get<RespuestaApi<ResultadoIndicadorFtp>>('/Indicadores/ftp/generar', {
       params: { indicador, ano: periodo.ano, mes: periodo.mes, semana: periodo.semana },

@@ -1,9 +1,11 @@
 """
 Indicador mensual del Extractor: con los conteos ya hechos calcula el resultado del mes, lo
-semaforiza y lo guarda como FTP/IAAS; o arma la respuesta de "falta un archivo".
+semaforiza y lo guarda como FTP (definitivo, o semanal si es un previo); o arma la respuesta de
+"falta un archivo".
 Usado en: services/extractor/generar_*_Services.py, services/extractor/subir_archivo_extractor_Services.py
 """
 from datos.bd_ciae.guardar_mes_Datos import guardar_mes_definitivo
+from datos.bd_ciae.semanal_Datos import borrar_mes_semanal, guardar_mes_semanal
 from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.calculo.formulas_Services import evaluar_formula
 from services.calculo.resultado_unidades_Services import CLAVE_TOTAL, calcular_unidades
@@ -17,11 +19,11 @@ from shared.UNIDADES import FUERA_DEL_TOTAL_OOAD
 
 def calcular_y_guardar_mes(indicador: str, mapeo: IndicadorExtractorMapeo, anio: int, mes_nombre: str,
                             numerador: dict, denominador: dict, numerador_solo_total: int = 0,
-                            poblacion_usada: str | None = None) -> dict:
+                            poblacion_usada: str | None = None, semana: int | None = None) -> dict:
     """
     Indicador mensual: resultado y semaforo del mes con los conteos ya hechos, guardado como FTP/IAAS.
     numerador_solo_total: casos sin unidad que suman al TOTAL_OOAD (DM 05); poblacion_usada: con
-    que censo/poblacion se calculo, para la leyenda del Excel.
+    que censo/poblacion se calculo, para la leyenda del Excel; semana: el mes es el previo de esa semana.
     """
 
     # Si el mapeo arma el numerador con una formula (Neonatal 04: nacidos vivos - defunciones),
@@ -56,7 +58,13 @@ def calcular_y_guardar_mes(indicador: str, mapeo: IndicadorExtractorMapeo, anio:
 
     mes_num = MESES_ESTANDAR.index(mes_nombre) + 1
     semaforizadas = semaforizar_unidades(resultados, mapeo.semaforo, mes=mes_num)
-    guardar_mes_definitivo(indicador, str(anio), f"{mes_num:02d}", semaforizadas, poblacion_usada)
+
+    # El definitivo borra el semanal de ese mes
+    if semana is None:
+        guardar_mes_definitivo(indicador, str(anio), f"{mes_num:02d}", semaforizadas, poblacion_usada)
+        borrar_mes_semanal(indicador, str(anio), f"{mes_num:02d}")
+    else:
+        guardar_mes_semanal(indicador, str(anio), f"{mes_num:02d}", semana, semaforizadas, poblacion_usada)
 
     total = semaforizadas[CLAVE_TOTAL]
 

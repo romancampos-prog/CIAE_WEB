@@ -8,6 +8,7 @@ from schemas.model.mapeo_extractor_Model import IndicadorExtractorMapeo
 from services.censo_dm.denominador_censo_dm_Services import anio_del_censo, denominador_de_censo_dm, texto_censo_usado
 from services.extractor.conteo_por_unidad_Services import FUERA_DE_UNIDADES
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
+from services.extractor.partes_para_generar_Services import partes_para_generar
 from shared.MESES import MESES_ESTANDAR, mes_desplazado
 
 
@@ -19,17 +20,18 @@ def _clave_mes(mes_nombre: str, anio: int) -> str:
 ##--------------------------------------
 
 def generar_mes_anualizado_censo(indicador: str, mapeo: IndicadorExtractorMapeo, anio: int, mes_nombre: str,
-                                  partes_por_anio: dict[int, dict]) -> tuple[dict | None, str | None]:
+                                  semana: int | None = None) -> tuple[dict | None, str | None]:
     """
-    Genera y guarda el mes si ya estan los SUI-13 de sus 12 meses y el censo que le toca.
-    partes_por_anio: {año: EXTRACTOR_PARTES de ese año}, al menos el año del mes y el anterior.
+    Genera y guarda el mes (o su previo de una semana) si ya estan los SUI-13 de sus 12 meses y
+    el censo que le toca.
     Regresa (resultado, None) o (None, lo que falta, ej. "falta subir el Censo DM 2025.").
     """
 
     # 1. Los 12 SUI-13 de la ventana
+    partes_por_anio = partes_para_generar(indicador, anio, mes_nombre, semana)
     ventana = [mes_desplazado(mes_nombre, anio, -k) for k in range(11, -1, -1)]
     faltan = [f"{mes} {anio_mes}" for mes, anio_mes in ventana
-              if "numerador" not in partes_por_anio.get(anio_mes, {}).get(mes, {})]
+              if "numerador" not in partes_por_anio[anio_mes].get(mes, {})]
 
     if faltan:
         return None, f"{'falta 1' if len(faltan) == 1 else f'faltan {len(faltan)}'} de sus 12 meses del SUI-13: {', '.join(faltan)}."
@@ -56,5 +58,5 @@ def generar_mes_anualizado_censo(indicador: str, mapeo: IndicadorExtractorMapeo,
 
     # 4. Calculo, semaforo y guardado
     resultado = calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador,
-                                       fuera_de_unidades, texto_censo_usado(anio_censo))
+                                       fuera_de_unidades, texto_censo_usado(anio_censo), semana)
     return resultado, None

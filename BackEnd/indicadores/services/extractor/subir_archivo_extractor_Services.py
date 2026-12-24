@@ -8,6 +8,8 @@ segun su periodicidad:
   - mensual con desfase (Neonatal 04)             -> generar_con_desfase_Services
   - anualizado con el Censo DM (DM 05)            -> generar_anualizado_censo_Services
   - archivo con todo el año (Parte II: HOSP 06/07) -> generar_todo_el_anio_Services
+Con 'semana' el mes todavia no cierra: todo se guarda aparte, como previo, hasta que llegue el
+definitivo (sin semana).
 Usado en: Controller/extractor_Controller.py
 """
 from fastapi import HTTPException
@@ -28,12 +30,14 @@ from services.extractor.generar_con_desfase_Services import procesar_con_desfase
 from services.extractor.generar_corte_Services import procesar_corte
 from services.extractor.generar_mensual_Services import calcular_y_guardar_mes
 from services.extractor.generar_por_partes_Services import procesar_mes_por_partes
+from services.extractor.guardar_partes_Services import guardar_partes
 from services.extractor.mes_repetido_Services import validar_que_no_repita_otro_mes
+from services.extractor.previo_permitido_Services import validar_semana, validar_sin_definitivo
 from services.extractor.reemplazo_con_admin_Services import exigir_admin_para_reemplazar
 from services.extractor.validar_fecha_de_corte_Services import validar_fecha_de_corte
 from services.extractor.generar_todo_el_anio_Services import generar_todo_el_anio
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
-from shared.MESES import MESES_ESTANDAR
+from shared.MESES import MESES_ESTANDAR, texto_del_mes
 from shared.reglas_periodicidad import clave_periodicidad, es_periodicidad_de_corte
 
 # Lo que el Extractor sabe procesar hoy; otra periodicidad en un indicador
@@ -43,24 +47,24 @@ PERIODICIDADES_CORTE_SOPORTADAS  = {"semestral anualizado"}   # ventana_corte so
 PERIODICIDADES_MENSUAL_SOPORTADAS = {"mensual", "mensual mensual acumulado", "mensual anualizado"}
 
 
-def _procesar_indicador(indicador: str, anio: int, mes_nombre: str, lector: LectorExcel, archivo: str) -> dict:
+def _procesar_indicador(indicador: str, anio: int, mes_nombre: str, lector: LectorExcel, archivo: str, semana: int | None) -> dict:
     mapeo = cargar_indicador_extractor(indicador)
     periodicidad = clave_periodicidad(mapeo.periodicidad)
 
     if es_periodicidad_de_corte(mapeo.periodicidad):
         if periodicidad not in PERIODICIDADES_CORTE_SOPORTADAS:
             raise ValueError(f"{indicador}: la periodicidad '{mapeo.periodicidad}' no está soportada por el Extractor.")
-        return procesar_corte(indicador, mapeo, anio, mes_nombre, lector)
+        return procesar_corte(indicador, mapeo, anio, mes_nombre, lector, archivo, semana)
 
     if periodicidad not in PERIODICIDADES_MENSUAL_SOPORTADAS:
         raise ValueError(f"{indicador}: la periodicidad '{mapeo.periodicidad}' no está soportada por el Extractor.")
     if usa_censo_dm(mapeo):
-        return procesar_anualizado_con_censo(indicador, mapeo, anio, mes_nombre, lector)
+        return procesar_anualizado_con_censo(indicador, mapeo, anio, mes_nombre, lector, archivo, semana)
     if tiene_desfase(mapeo):
-        return procesar_con_desfase(indicador, mapeo, anio, mes_nombre, lector, archivo)
+        return procesar_con_desfase(indicador, mapeo, anio, mes_nombre, lector, archivo, semana)
     # Anualizado necesita guardar los conteos de cada mes para sumar la ventana, aunque salgan del mismo archivo.
     if archivo_denominador_aparte(indicador) or periodicidad == ANUALIZADO:
-        return procesar_mes_por_partes(indicador, mapeo, anio, mes_nombre, lector, archivo)
+        return procesar_mes_por_partes(indicador, mapeo, anio, mes_nombre, lector, archivo, semana)
 
     if not isinstance(mapeo.reporte.denominador, FuenteExtractor):
         raise ValueError(f"{indicador}: un indicador mensual del Extractor necesita el denominador del mismo archivo (fuente 'extractor').")
@@ -72,12 +76,15 @@ def _procesar_indicador(indicador: str, anio: int, mes_nombre: str, lector: Lect
     if catalogo_archivos_extractor().get(archivo, {}).get("periodo"):
         validar_que_no_repita_otro_mes(indicador, anio, mes_nombre, numerador, denominador)
 
-    return calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador)
+    resultado = calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador, semana=semana)
+    # Con un solo archivo no hay partes que juntar: aqui solo queda dicho de que semana es
+    guardar_partes(indicador, anio, mes_nombre, archivo, [], semana)
+    return resultado
 
 
 ##--------------------------------------
 
-def respuesta_de_subida(resultados: dict, mes: str, anio: int, usuario: str | None, detalle_auditoria: str) -> tuple[str, dict]:
+def respuesta_de_subida(resultados: dict, periodo: str, usuario: str | None, detalle_auditoria: str) -> tuple[str, dict]:
     """
     Cada indicador se procesa por separado: si todos fallaron (ej. el archivo es de otro mes)
     es un error de la subida; si solo algunos, los demas ya quedaron guardados.
@@ -98,7 +105,7 @@ def respuesta_de_subida(resultados: dict, mes: str, anio: int, usuario: str | No
                 + (f" cortes_recalculados={cortes_recalc}" if cortes_recalc else ""),
     )
 
-    mensaje = f"{mes} {anio} procesado para {', '.join(procesados)}"
+    mensaje = f"{periodo} procesado para {', '.join(procesados)}"
 
     if any(r.get("corte_generado") for r in resultados.values()):
         mensaje += " (corte generado)"
@@ -120,16 +127,19 @@ def validar_mes(mes: str) -> None:
 ##--------------------------------------
 
 def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_archivo: str, contenido: bytes, peso: int,
-                            archivo: str, password: str = "") -> tuple[str, dict]:
+                            archivo: str, password: str = "", semana: int | None = None) -> tuple[str, dict]:
     """
     Endpoint de subir el Excel de un mes de un archivo base: se procesa para los
     indicadores que el mapeo le asigna a ESE archivo, leyendo cada hoja una sola vez. Si uno
     falla, los demas se guardan igual (su resultado trae "error" en vez de los conteos).
+    semana: el mes no ha cerrado y el archivo es el avance de esa semana; None = es el definitivo.
     """
 
     # 1. Validar el mes y el archivo subido
     validar_mes(mes)
     validar_archivo_subido(contenido, peso, nombre_archivo, archivo)
+    if semana is not None:
+        validar_semana(archivo, semana)
 
     # 2. Que indicadores alimenta el archivo (sale del mapeo)
     archivos_base = []
@@ -144,9 +154,12 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
     if archivo not in archivos_base:
         raise ValueError(f"'{archivo}' no es un archivo del Extractor -- opciones: {archivos_base}")
 
-    # 3. Sin fecha en el archivo, reemplazar un mes ya cargado lo autoriza un administrador
+    # 3. Un avance nunca reemplaza al definitivo; y si el archivo no trae fecha, reemplazar un mes
+    #    ya cargado lo autoriza un administrador
     ficha_archivo = catalogo_archivos_extractor().get(archivo, {})
-    if pide_confirmar_mes(ficha_archivo):
+    if semana is not None:
+        validar_sin_definitivo(archivo, anio, mes)
+    elif pide_confirmar_mes(ficha_archivo):
         exigir_admin_para_reemplazar(archivo, anio, mes, password)
 
     # 4. Con fecha de corte en la portada (IFU), que no sea de otro periodo
@@ -164,12 +177,13 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
 
     for indicador in indicadores:
         try:
-            resultados[indicador] = _procesar_indicador(indicador, anio, mes, lector, archivo)
+            resultados[indicador] = _procesar_indicador(indicador, anio, mes, lector, archivo, semana)
         except (FileNotFoundError, KeyError, ValueError) as exc:
             resultados[indicador] = {"indicador": indicador, "anio": anio, "mes": mes, "error": str(exc)}
 
     # 6. Auditar y armar el mensaje
+    periodo = texto_del_mes(mes, anio, semana)
     return respuesta_de_subida(
-        resultados, mes, anio, usuario,
-        f"archivo=extractor-{archivo}({mes} {anio}, {nombre_archivo}) bytes={len(contenido)}",
+        resultados, periodo, usuario,
+        f"archivo=extractor-{archivo}({periodo}, {nombre_archivo}) bytes={len(contenido)}",
     )

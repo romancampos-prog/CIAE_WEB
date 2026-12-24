@@ -1,7 +1,8 @@
 """
-El reporte semanal (previo) de FTP en BD_CIAE: guardar, leer y borrar el mes cuando ya llego
-el definitivo.
-Usado en: services/ftp/generar_indicador_ftp_Services.py, services/reporte_guardado/reporte_guardado_Services.py
+El reporte semanal (previo) de FTP y del Extractor en BD_CIAE: guardar, leer y borrar el mes
+cuando ya llego el definitivo.
+Usado en: services/ftp/*, services/extractor/generar_mensual_Services.py,
+          services/reporte_guardado/reporte_guardado_Services.py
 """
 from collections.abc import Mapping
 
@@ -27,7 +28,8 @@ def guardar_mes_semanal(
     mes_nombre = nombre_del_mes(mes)
 
     if mes_nombre:
-        contenido["MES"][mes_nombre] = {"Poblacion": poblacion_usada, "Reporte": a_formato_de_disco(unidades)}
+        # "SEMANA" del archivo es la del ultimo guardado: cada mes recuerda la suya
+        contenido["MES"][mes_nombre] = {"Semana": int(semana), "Poblacion": poblacion_usada, "Reporte": a_formato_de_disco(unidades)}
 
     escribir_json(ruta, contenido)
 

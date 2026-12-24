@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 // propios
 import type { IndicadorGenerarFtp, PeriodoFtp, Restricciones, ResultadoCategoriaFtp } from '@/types/api/indicadores/ftp';
-import type { FamiliaFtp, TipoReporte } from '@/types/pantallas/generarFtp';
+import type { EstadoMes, FamiliaFtp, TipoReporte } from '@/types/pantallas/generarFtp';
 import { excelApi } from '@/api/indicadores/excelApi';
 import { ftpApi } from '@/api/indicadores/ftpApi';
 import { informacionApi } from '@/api/indicadores/informacionApi';
@@ -121,6 +121,22 @@ export function useGenerarFtp() {
     [indicadorSel, cerradosCategoria.data],
   );
 
+  // Semana(s) del previo de cada mes; en "Todos", las de cualquier indicador de la categoría.
+  // La llave empieza como la de meses generados para que se refresquen juntas.
+  const indicadoresElegidos = useMemo(() => (indicadorSel ? [indicadorSel] : indicadores), [indicadorSel, indicadores]);
+  const semanasPrevias = useQuery({
+    queryKey: ['ftp', 'mesesGenerados', 'semanas', indicadoresElegidos, datos.ano],
+    queryFn: async () => {
+      const listas = await Promise.all(indicadoresElegidos.map(ind => ftpApi.semanasPrevias(ind, datos.ano)));
+      const porMes: Record<string, number[]> = {};
+      for (const [mes, semana] of listas.flatMap(lista => Object.entries(lista))) {
+        porMes[mes] = [...new Set([...(porMes[mes] ?? []), semana])].sort();
+      }
+      return porMes;
+    },
+    enabled: tipo === 'previo' && indicadoresElegidos.length > 0,
+  });
+
   // ── Lo que se calcula de lo elegido ───────────────────────────────────────
 
   /**
@@ -154,11 +170,15 @@ export function useGenerarFtp() {
     const generados   = indicadorSel ? mesesGeneradosList : mesesCerradosCategoria;
     const disponibles = calcularMesesDisponibles(todos, datos.ano, contexto);
     const abiertos    = tipo === 'previo' ? disponibles.filter(([k]) => !generados.includes(k)) : disponibles;
+    const semanas = tipo === 'previo' ? semanasPrevias.data ?? {} : {};
     return {
-      meses: calcularEstadoMeses(todos, abiertos, datos.ano, contexto, generados),
+      meses: calcularEstadoMeses(todos, abiertos, datos.ano, contexto, generados).map((m): EstadoMes =>
+        m.disponible && semanas[m.clave]
+          ? { ...m, tipo: 'generado', estado: `Semana ${semanas[m.clave].join(', ')}`, conPrevio: true }
+          : m),
       avisoMeses: avisoDeApertura(datos.ano, contexto, MESES_LARGOS),
     };
-  }, [datos.ano, anioActual, mesActualNum, diaActual, esVisor, tipo, indicadorSel, mesesGeneradosList, mesesCerradosCategoria]);
+  }, [datos.ano, anioActual, mesActualNum, diaActual, esVisor, tipo, indicadorSel, mesesGeneradosList, mesesCerradosCategoria, semanasPrevias.data]);
 
   // Un mes elegido en Previo puede no existir en Final: si ya no se puede, cuenta como no elegido
   const mesElegido = meses.find(m => m.clave === datos.mes && m.disponible);

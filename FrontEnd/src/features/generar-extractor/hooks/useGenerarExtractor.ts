@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 // propios
 import type { ArchivoExtractor } from '@/types/api/indicadores/extractor';
-import type { IndicadorExtractor, PanelSubida, ResultadoSubida, UltimaSubida } from '@/types/pantallas/generarExtractor';
+import type { IndicadorExtractor, PanelSubida, ResultadoSubida, SemanaODefinitivo, UltimaSubida } from '@/types/pantallas/generarExtractor';
 import { excelApi } from '@/api/indicadores/excelApi';
 import { extractorApi } from '@/api/indicadores/extractorApi';
 import { ftpApi } from '@/api/indicadores/ftpApi';
@@ -28,6 +28,7 @@ export function useGenerarExtractor() {
   const [anio, setAnio]       = useState(hoy.getMonth() === 0 ? anioActual - 1 : anioActual);
   const [panel, setPanel]     = useState<PanelSubida | null>(null);
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
+  const [semanaElegida, setSemanaElegida] = useState<SemanaODefinitivo | null>(null);
   const [error, setError]     = useState('');
   const [resultado, setResultado] = useState<ResultadoSubida | null>(null);
   // Clave del botón que muestra "Descargando…".
@@ -60,21 +61,24 @@ export function useGenerarExtractor() {
       const mensuales = indicadores.filter(i => i.tipo === 'mensual');
       // /estado-cortes responde por ventana de corte: Jul-Dic del año elegido viven en la
       // ventana "Junio del año siguiente", así que se piden los dos años.
-      const [estadoArchivos, cortesAnio, cortesSiguiente, generados] = await Promise.all([
+      const [estadoArchivos, cortesAnio, cortesSiguiente, generados, previos] = await Promise.all([
         extractorApi.estadoArchivos(anio),
         extractorApi.estadoCortes(anio),
         extractorApi.estadoCortes(anio + 1),
         Promise.all(mensuales.map(i => ftpApi.mesesGenerados(i.indicador, String(anio)))),
+        Promise.all(mensuales.map(i => ftpApi.semanasPrevias(i.indicador, String(anio)))),
       ]);
       return {
         archivos: estadoArchivos?.archivos ?? [],
         cortes: { ...(cortesSiguiente ?? {}), ...(cortesAnio ?? {}) },
         mesesGenerados: Object.fromEntries(mensuales.map((i, k) => [i.indicador, generados[k]])) as Record<string, string[]>,
+        semanasPrevias: Object.fromEntries(mensuales.map((i, k) => [i.indicador, previos[k]])) as Record<string, Record<string, number>>,
       };
     },
   });
   const archivos: ArchivoExtractor[] = estadoQ.data?.archivos ?? [];
   const mesesGenerados = estadoQ.data?.mesesGenerados ?? {};
+  const semanasPrevias = estadoQ.data?.semanasPrevias ?? {};
 
   const cortesDelAnio = useMemo(
     () => Object.entries(estadoQ.data?.cortes ?? {}).filter(([, v]) => v.anioCorte === anio),
@@ -95,11 +99,21 @@ export function useGenerarExtractor() {
 
   // ── Panel de subida ────────────────────────────────────────────────────────
 
+  const archivoDelPanel = panel ? archivos.find(a => a.archivo === panel.archivo) ?? null : null;
+  const estadoDelPanel  = panel ? archivoDelPanel?.meses.find(m => m.mes === panel.mes) : undefined;
+
+  // Un mes que no ha cerrado se sube por semana, mientras no tenga ya su definitivo.
+  const pideSemana = !!panel && !!archivoDelPanel?.admitePrevio && !mesesCerrados.includes(panel.mes)
+    && (estadoDelPanel?.estado === 'pendiente' || estadoDelPanel?.estado === 'previo');
+  // null = falta elegirla: sin eso no se puede guardar.
+  const semanaDelArchivo: SemanaODefinitivo | null = pideSemana ? semanaElegida : 'definitivo';
+  const puedeGuardar = !!archivoSeleccionado && semanaDelArchivo !== null;
+
   const subida = useMutation({
-    mutationFn: ({ panel: p, archivo, password }: { panel: PanelSubida; archivo: File; password: string }) =>
-      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password),
+    mutationFn: ({ panel: p, archivo, password, semana }: { panel: PanelSubida; archivo: File; password: string; semana: number | null }) =>
+      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password, semana),
     onMutate: () => setError(''),
-    onSuccess: (res, { panel: p }) => {
+    onSuccess: (res, { panel: p, semana }) => {
       // Si todo salió bien la ventana se cierra sola (la casilla queda con su palomita);
       // solo se queda abierta cuando algo falló, para que se vea qué fue.
       if (Object.values(res.data).some(r => r.error)) {
@@ -112,18 +126,24 @@ export function useGenerarExtractor() {
       // Las subidas anteriores salen de la auditoría; un mes que ya estaba cargado cuenta como mínimo una.
       const antes = archivoDelPanel?.meses.find(m => m.mes === p.mes);
       const yaEstaba = antes?.estado === 'completo' || antes?.estado === 'parcial';
-      const veces = Math.max(antes?.veces ?? 0, yaEstaba ? 1 : 0) + 1;
-      setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados, veces } : null);
+      // Un avance no cuenta como subida del mes, ni al subirlo ni cuando lo reemplaza el definitivo.
+      const veces = semana !== null || antes?.estado === 'previo' ? 1 : Math.max(antes?.veces ?? 0, yaEstaba ? 1 : 0) + 1;
+      setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados, semana, veces } : null);
       return clienteConsultas.invalidateQueries({ queryKey: ['extractor', 'estado'] });
     },
     onError: (e, { panel: p }) => setError(mensajeDeError(e, `Error al procesar el ${p.archivo}.`)),
   });
   const subiendo = subida.isPending;
 
+  const seleccionarArchivo = (archivo: File | null) => {
+    setArchivoSeleccionado(archivo);
+    setSemanaElegida(null);   // la semana es de ese archivo: con otro se vuelve a preguntar
+  };
+
   // `ancla` es la casilla que se tocó: la ventana de subida aparece junto a ella.
   const abrir = (archivo: ArchivoExtractor, mes: string, ancla?: HTMLElement) => {
     setPanel({ archivo: archivo.archivo, prefijo: archivo.prefijoArchivo, mes, ancla });
-    setArchivoSeleccionado(null);
+    seleccionarArchivo(null);
     setResultado(null);
     setError('');
   };
@@ -144,8 +164,8 @@ export function useGenerarExtractor() {
   }, [panel, cerrarPanel]);
 
   const procesar = (password = '') => {
-    if (!archivoSeleccionado || !panel) return;
-    subida.mutate({ panel, archivo: archivoSeleccionado, password });
+    if (!archivoSeleccionado || !panel || !puedeGuardar) return;
+    subida.mutate({ panel, archivo: archivoSeleccionado, password, semana: semanaDelArchivo === 'definitivo' ? null : semanaDelArchivo });
   };
 
   const cambiarAnio = (a: number) => {
@@ -168,9 +188,6 @@ export function useGenerarExtractor() {
     }
   };
 
-  const archivoDelPanel = panel ? archivos.find(a => a.archivo === panel.archivo) ?? null : null;
-  const estadoDelPanel  = panel ? archivoDelPanel?.meses.find(m => m.mes === panel.mes) : undefined;
-
   return {
     anio, aniosDisponibles, cambiarAnio,
     indicadores, iconoDe,
@@ -183,11 +200,12 @@ export function useGenerarExtractor() {
     ultimaSubida, cerrarAviso: () => setUltimaSubida(null),
     errorCarga: indicadoresQ.isError ? 'No se pudieron cargar los indicadores del Extractor.' : '',
     cargando: indicadoresQ.isLoading || estadoQ.isFetching,
-    archivos, mesesGenerados, cortesDelAnio,
+    archivos, mesesGenerados, semanasPrevias, cortesDelAnio,
     esFuturo,
     panel, abrir, cerrarPanel,
     archivoDelPanel, estadoDelPanel,
-    archivoSeleccionado, setArchivoSeleccionado,
+    archivoSeleccionado, seleccionarArchivo,
+    pideSemana, semanaDelArchivo, elegirSemana: setSemanaElegida, puedeGuardar,
     subiendo, procesar,
     resultado, subirDeNuevo: () => setResultado(null),
     error,

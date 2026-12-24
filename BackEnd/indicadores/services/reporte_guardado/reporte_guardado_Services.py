@@ -1,12 +1,13 @@
 """
 Consulta tipada de lo guardado en BD_CIAE para las graficas y el Excel: el reporte del año
-(con sus cortes del Extractor) y el semanal de FTP.
+(con sus cortes del Extractor) y el semanal (previo) de FTP y del Extractor.
 Usado en: services/grafica/*, services/excel/leer_hoja_excel_Services.py
 """
 from datos.bd_ciae.archivos_bd_ciae_Datos import leer_json_para_actualizar, ruta_definitivo
 from datos.bd_ciae.semanal_Datos import leer_semanal_indicador
 from schemas.model.reporte_guardado_Model import MesReporte, ReporteIndicador, ReportePrevio
 from services.extractor.catalogo_extractor_Services import indicadores_extractor_de_corte
+from shared.MESES import MESES_ESTANDAR
 
 
 def normalizar_meses(bloque_meses: dict, envuelto: bool = True) -> dict:
@@ -62,11 +63,31 @@ def cargar_reporte_indicador(indicador: str, ano: str) -> tuple[ReporteIndicador
 ##--------------------------------------
 
 def cargar_semanal(indicador: str, ano: str) -> ReportePrevio | None:
-    """El semanal (previo) de FTP del año, o None si no hay ningun mes semanal guardado."""
+    """El semanal (previo) del año, o None si no hay ningun mes semanal guardado."""
     crudo = leer_semanal_indicador(indicador, ano)
 
     if not crudo.get("MES"):
         return None
 
-    crudo["MES"] = normalizar_meses(crudo["MES"])
+    semanas = {mes: contenido.get("Semana") for mes, contenido in crudo["MES"].items()}
+    crudo["MES"] = {mes: {**contenido, "Semana": semanas[mes]} for mes, contenido in normalizar_meses(crudo["MES"]).items()}
     return ReportePrevio.model_validate(crudo)
+
+
+##--------------------------------------
+
+def previo_por_mostrar(indicador: str, ano: str, definitivos: dict[str, MesReporte]) -> ReportePrevio | None:
+    """El previo del mes que sigue al ultimo definitivo, con su semana; None si no lo hay."""
+    semanal = cargar_semanal(indicador, ano)
+
+    if semanal is None or not definitivos:
+        return None
+
+    # Por calendario y no por el orden del JSON: un mes que se lleno despues queda al final
+    siguiente = max(MESES_ESTANDAR.index(mes) for mes in definitivos) + 1
+    mes = MESES_ESTANDAR[siguiente] if siguiente < len(MESES_ESTANDAR) else None
+
+    if mes not in semanal.MES:
+        return None
+
+    return ReportePrevio(SEMANA=semanal.MES[mes].Semana or semanal.SEMANA, MES={mes: semanal.MES[mes]})

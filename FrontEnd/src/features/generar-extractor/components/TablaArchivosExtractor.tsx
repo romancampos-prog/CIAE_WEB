@@ -1,7 +1,7 @@
 // propios
 import { MESES_LARGOS_ARR } from '@/features/indicadores';
 import { agruparPorFamilia, textoPorFamilia } from '@/utils/agruparPorFamilia';
-import { ESTADO_CURSO, ESTADO_FALTA, ESTADO_FUTURO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
+import { ESTADO_CURSO, ESTADO_FALTA, ESTADO_FALTA_DEFINITIVO, ESTADO_FUTURO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
 import EtiquetaUso from './EtiquetaUso';
 import IconoEstadoMes from './IconoEstadoMes';
 import type { ArchivoDeIndicador, ArchivoExtractor, EstadoMesArchivo } from '@/types/api/indicadores/extractor';
@@ -19,7 +19,9 @@ interface Props {
 const TablaArchivosExtractor = ({ ex, archivos = ex.archivos, usos = [] }: Props) => {
   const visualDe = (mes: string, estado: EstadoMesArchivo) => {
     if (ex.esFuturo(mes)) return ESTADO_FUTURO;
-    if (estado === 'pendiente') return ex.mesesCerrados.includes(mes) ? ESTADO_FALTA : ESTADO_CURSO;
+    const cerrado = ex.mesesCerrados.includes(mes);
+    if (estado === 'pendiente') return cerrado ? ESTADO_FALTA : ESTADO_CURSO;
+    if (estado === 'previo' && cerrado) return ESTADO_FALTA_DEFINITIVO;
     return ESTADO_MES[estado];
   };
 
@@ -79,11 +81,13 @@ const TablaArchivosExtractor = ({ ex, archivos = ex.archivos, usos = [] }: Props
               </button>
             ) : (
             <div className="exi-meses">
-              {archivo.meses.map(({ mes, estado, faltan, veces }) => {
+              {archivo.meses.map(({ mes, estado, semana, faltan, veces }) => {
                 const visual = visualDe(mes, estado);
                 const activo = ex.panel?.archivo === archivo.archivo && ex.panel?.mes === mes;
                 const nueva = ex.ultimaSubida?.archivo === archivo.archivo && ex.ultimaSubida?.mes === mes;
-                const detalle = (estado === 'parcial' && faltan?.length ? ` (falta en ${faltan.join(', ')})` : '') + (veces && veces > 1 ? ` · subido ${veces} veces` : '');
+                const detalle = (semana ? ` · semana ${semana}` : '')
+                  + ((estado === 'parcial' || estado === 'previo') && faltan?.length ? ` (falta en ${faltan.join(', ')})` : '')
+                  + (veces && veces > 1 ? ` · subido ${veces} veces` : '');
                 return (
                   <button
                     key={mes}
@@ -98,6 +102,7 @@ const TablaArchivosExtractor = ({ ex, archivos = ex.archivos, usos = [] }: Props
                     <span className="exi-mes-marca">
                       {visual.clase === 'curso' ? 'en curso' : <IconoEstadoMes clase={visual.clase} />}
                       {visual.clase === 'falta' && 'Subir'}
+                      {visual.clase === 'previo' && `Sem ${semana}`}
                     </span>
                   </button>
                 );
@@ -110,7 +115,7 @@ const TablaArchivosExtractor = ({ ex, archivos = ex.archivos, usos = [] }: Props
       })}
 
       <ul className="exa-leyenda">
-        {[ESTADO_MES.completo, ESTADO_FALTA, ESTADO_MES.parcial, ESTADO_MES.oficial].map(e => (
+        {[ESTADO_MES.completo, ESTADO_MES.previo, ESTADO_FALTA, ESTADO_MES.parcial, ESTADO_MES.oficial].map(e => (
           <li key={e.clase}><span className={`exa-celda exa-celda--${e.clase} exa-celda--muestra`}><IconoEstadoMes clase={e.clase} /></span>{e.texto}</li>
         ))}
       </ul>

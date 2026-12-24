@@ -13,7 +13,7 @@ from schemas.DTO.ftp_ViewModel import (
 )
 from services.ftp.generar_categoria_ftp_Services import generar_categoria, regenerar_categoria
 from services.ftp.generar_indicador_ftp_Services import generar_indicador, regenerar_indicador
-from services.ftp.pagina_generar_ftp_Services import indicadores_para_generar, meses_generados_ftp
+from services.ftp.pagina_generar_ftp_Services import indicadores_para_generar, meses_generados_ftp, semanas_previas_ftp
 
 ftpApi = APIRouter()
 
@@ -31,6 +31,14 @@ async def indicadores_ftp(payload: dict = Depends(solo_roles(*VEN_PAGINAS_GENERA
 @ftpApi.get("/meses-generados")
 async def meses_generados(indicador: str = Query(...), ano: str = Query(...), payload: dict = Depends(solo_roles(*GENERAN_INDICADORES))):
     return ApiResponse(success=True, message="Meses con datos obtenidos", data={"meses": meses_generados_ftp(indicador, ano)})
+
+
+##--------------------------------------
+
+#Get Indicadores/ftp/semanas-previas?indicador=CAMA 01&ano=2026
+@ftpApi.get("/semanas-previas")
+async def semanas_previas(indicador: str = Query(...), ano: str = Query(...), payload: dict = Depends(solo_roles(*GENERAN_INDICADORES))):
+    return ApiResponse(success=True, message="Semanas de los previos", data={"semanas": semanas_previas_ftp(indicador, ano)})
 
 
 ##--------------------------------------

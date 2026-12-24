@@ -56,7 +56,7 @@ class HojaIndicador(BaseModel):
     """
     Una pestana del Excel. meses trae TODOS los meses que el lector encontro
     (para el historico y para los acumulados de IAAS); mesActivo es el mes que
-    la hoja muestra como principal. semana solo viene en un mes semanal de FTP.
+    la hoja muestra como principal. semana solo viene en un mes semanal (previo).
     """
     indicador:  str
     modulo:     Modulo
