@@ -27,13 +27,18 @@ export interface ResultadoSubida {
   mensaje: string;
 }
 
-export type ClaseEstado = 'ok' | 'oficial' | 'parcial' | 'pendiente' | 'falta' | 'curso' | 'futuro';
+export type ClaseEstado = 'ok' | 'oficial' | 'parcial' | 'previo' | 'pendiente' | 'falta' | 'curso' | 'futuro';
+
+/** Qué es el archivo que se sube: el avance de una semana (1 a 5) o el definitivo del mes. */
+export type SemanaODefinitivo = number | 'definitivo';
 
 /** Lo último que se subió, para avisarlo fuera de la ventana de subida. */
 export interface UltimaSubida {
   archivo: string;
   mes: string;
   indicadores: string[];
+  /** De qué semana es el avance; null = es el definitivo. */
+  semana: number | null;
   /** 1 = primera vez; 2 o más = el mes se regeneró. */
   veces: number;
 }

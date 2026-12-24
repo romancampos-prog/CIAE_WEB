@@ -52,4 +52,6 @@ export interface EstadoMes {
   disponible: boolean;
   tipo: 'disponible' | 'generado' | 'cerrado' | 'espera' | 'futuro';
   estado: string;
+  /** Tiene un previo guardado: el estado dice de qué semana y se sigue viendo al elegirlo. */
+  conPrevio?: boolean;
 }

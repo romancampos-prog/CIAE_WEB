@@ -2,15 +2,22 @@
 import { useState } from 'react';
 // propios
 import { IconoCerrar, IconoDocumento, IconoPalomitaAncha } from '@/components/icons';
-import { DESCRIPCION_ESTADO, ESTADO_MES } from '@/features/generar-extractor/constants/estadosMes';
-import { numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/textosExtractor';
+import { avisoDelMes, numeroMes, resumenIndicador } from '@/features/generar-extractor/utils/textosExtractor';
 import { agruparPorFamilia } from '@/utils/agruparPorFamilia';
 import ChipIndicador from './ChipIndicador';
 import EtiquetaUso from './EtiquetaUso';
 import IconoEstadoMes from './IconoEstadoMes';
+import SelectorSemana from './SelectorSemana';
 import ZonaArchivo from './ZonaArchivo';
 import { usePosicionFlotante } from '@/features/generar-extractor/hooks/usePosicionFlotante';
 import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/useGenerarExtractor';
+
+/** Lo que dice el botón de guardar: si el mes no ha cerrado, como qué se guarda (o que falta elegirlo). */
+const textoDelBoton = (ex: EstadoGenerarExtractor) => {
+  if (!ex.pideSemana || !ex.archivoSeleccionado) return 'Procesar';
+  if (ex.semanaDelArchivo === null) return 'Elige la semana';
+  return ex.semanaDelArchivo === 'definitivo' ? 'Guardar como definitivo' : `Guardar como semana ${ex.semanaDelArchivo}`;
+};
 
 /** Panel lateral para subir el archivo del mes elegido y ver qué pasó con cada indicador. */
 const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
@@ -24,7 +31,8 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const elegido = ex.indicadorElegido;
   const aporta = elegido?.archivos.find(a => a.archivo === panel.archivo);
   const estado = estadoDelPanel?.estado;
-  const visual = (estado && ESTADO_MES[estado]) || ESTADO_MES.pendiente;
+  const aviso = avisoDelMes(estado, ex.pideSemana);
+  const eligeSemana = ex.pideSemana && !!ex.archivoSeleccionado;
   const yaSubido = estado === 'completo' || estado === 'parcial';
   const veces = Math.max(estadoDelPanel?.veces ?? 0, yaSubido ? 1 : 0);
   // Los archivos que no dicen de qué mes son (INDOQC, IFU) los confirma quien los sube.
@@ -49,7 +57,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           <span className="exv-archivo-icono"><IconoDocumento /></span>
           <div className="exa-panel-titulos">
             <h2 id="exa-panel-titulo">{panel.archivo}</h2>
-            <p>{archivoDelPanel.todoElAnio ? `Trae todos los meses de ${anio}` : `${panel.mes} ${anio}`}{yaSubido && ` · ya subido${veces > 1 ? ` ${veces} veces` : ''}`}</p>
+            <p>{archivoDelPanel.todoElAnio ? `Trae todos los meses de ${anio}` : `${panel.mes} ${anio}`}{yaSubido && ` · ya subido${veces > 1 ? ` ${veces} veces` : ''}`}{estado === 'previo' && ` · va en la semana ${estadoDelPanel?.semana}`}</p>
           </div>
           <button type="button" className="exa-panel-cerrar" onClick={ex.cerrarPanel} aria-label="Cerrar panel" autoFocus>
             <IconoCerrar tamano={18} strokeWidth="2.4" />
@@ -82,11 +90,13 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
             </>
           ) : (
             <>
-              {estado && estado !== 'pendiente' && estado !== 'completo' && (
-                <p className={`exa-estado-mes exa-estado-mes--${visual.clase}`}>
-                  <IconoEstadoMes clase={visual.clase} />
-                  {DESCRIPCION_ESTADO[estado]}
-                  {estado === 'parcial' && !!estadoDelPanel?.faltan?.length && ` Falta en ${estadoDelPanel.faltan.join(', ')}.`}
+              {aviso && !eligeSemana && (
+                <p className={`exa-estado-mes exa-estado-mes--${aviso.clase}`}>
+                  <IconoEstadoMes clase={aviso.clase} />
+                  <span>
+                    {aviso.texto}
+                    {(estado === 'parcial' || estado === 'previo') && !!estadoDelPanel?.faltan?.length && ` Falta en ${estadoDelPanel.faltan.join(', ')}.`}
+                  </span>
                 </p>
               )}
 
@@ -107,8 +117,10 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
               <ZonaArchivo
                 sugerido={archivoDelPanel.nombreSugerido.replace('{MM}', numeroMes(panel.mes)).replace('{AAAA}', String(anio))}
                 archivo={ex.archivoSeleccionado}
-                onSeleccionar={ex.setArchivoSeleccionado}
+                onSeleccionar={ex.seleccionarArchivo}
               />
+
+              {eligeSemana && <SelectorSemana mes={panel.mes} elegida={ex.semanaDelArchivo} alElegir={ex.elegirSemana} />}
 
               {pideConfirmar && (
                 <div className="ex-aviso-reemplazo">
@@ -122,9 +134,11 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                       onChange={e => setConfirmado(e.target.checked ? ex.archivoSeleccionado : null)}
                     />
                     <span>
-                      Estoy seguro de que {periodo
-                        ? <>el reporte es del periodo <strong>{periodo}</strong> ({panel.mes} {anio})</>
-                        : <>este archivo es el de <strong>{panel.mes} {anio}</strong></>}.
+                      Estoy seguro de que {ex.pideSemana && ex.semanaDelArchivo !== 'definitivo'
+                        ? <>este archivo es el avance de <strong>{panel.mes} {anio}</strong>{periodo && ` (el periodo que va del ${periodo})`}</>
+                        : periodo
+                          ? <>el reporte es del periodo <strong>{periodo}</strong> ({panel.mes} {anio})</>
+                          : <>este archivo es el de <strong>{panel.mes} {anio}</strong></>}.
                     </span>
                   </label>
                   {pideAdmin && (
@@ -160,9 +174,9 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 type="button"
                 className="ex-boton-confirmar"
                 onClick={() => { ex.procesar(pideAdmin ? password : ''); setPassword(''); }}
-                disabled={!ex.archivoSeleccionado || faltaConfirmar || (pideAdmin && !password)}
+                disabled={!ex.puedeGuardar || faltaConfirmar || (pideAdmin && !password)}
               >
-                Procesar
+                {textoDelBoton(ex)}
               </button>
             </>
           )}

@@ -327,6 +327,7 @@
 .exa-celda--ok { background: var(--tinte-marca); border-color: var(--borde-marca); color: var(--primario-texto); }
 .exa-celda--oficial { background: var(--tinte-marca); border-style: dashed; border-color: var(--borde-marca); color: var(--primario-texto); }
 .exa-celda--parcial { background: var(--tinte-aviso); border-color: var(--borde-aviso); color: var(--dorado-texto); }
+.exa-celda--previo { background: var(--tinte-info); border-color: var(--borde-info); color: var(--info-texto); }
 .exa-celda--pendiente { background: var(--superficie); border-style: dashed; border-color: var(--borde-fuerte); color: var(--texto-tenue); }
 .exa-celda--futuro { background: transparent; border-color: transparent; color: var(--texto-deshabilitado); }
 .exa-celda--activa { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--primario-texto); }
@@ -428,6 +429,7 @@
 .exa-estado-mes--ok { background: var(--tinte-marca); color: var(--primario-texto); }
 .exa-estado-mes--oficial { background: var(--tinte-marca); color: var(--primario-texto); }
 .exa-estado-mes--parcial { background: var(--tinte-aviso); color: var(--dorado-texto); }
+.exa-estado-mes--previo { background: var(--tinte-info); color: var(--info-texto); }
 
 .exa-resultado-encabezado { display: flex; align-items: flex-start; gap: 10px; }
 .exa-resultado-ok {
@@ -825,6 +827,7 @@
 .exi-meses .exa-celda.exa-celda--ok,
 .exi-meses .exa-celda.exa-celda--oficial,
 .exi-meses .exa-celda.exa-celda--parcial,
+.exi-meses .exa-celda.exa-celda--previo,
 .exi-meses .exa-celda.exa-celda--falta {
   --relieve: var(--borde-marca);
   border: 0; border-radius: 0.75rem;
@@ -832,6 +835,7 @@
 }
 .exi-meses .exa-celda.exa-celda--oficial { outline: 1px dashed var(--borde-marca); outline-offset: -4px; }
 .exi-meses .exa-celda.exa-celda--parcial { --relieve: var(--borde-aviso); }
+.exi-meses .exa-celda.exa-celda--previo { --relieve: var(--borde-info); }
 .exi-meses .exa-celda.exa-celda--falta {
   --relieve: var(--familia, var(--dorado-texto));
   background: var(--superficie); color: var(--familia, var(--dorado-texto));
@@ -839,3 +843,26 @@
 .exi-meses .exa-celda:hover:not(:disabled) { transform: translateY(-2px); }
 .exi-meses .exa-celda:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 1px var(--relieve), 0 1px 0 var(--relieve); }
 .exi-meses .exa-celda.exa-celda--activa { outline: 3px solid var(--primario-texto); outline-offset: 3px; }
+
+/* De qué semana es el archivo (mes que no ha cerrado): teclas como las de los meses, azul = avance, verde = definitivo */
+.exs { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--borde-info); border-left: 4px solid var(--info-texto); border-radius: 12px; }
+.exs-titulo { margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--texto); }
+.exs-ayuda, .exs-nota { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--texto-medio); }
+.exs-opciones { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; }
+.exs-opcion { --tono: var(--info-texto); --tinte: var(--tinte-info); position: relative; flex: 1 1 3.25rem; }
+.exs-opcion--definitivo { --tono: var(--primario-texto); --tinte: var(--tinte-marca); flex: 2 1 9rem; }
+.exs-opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.exs-tecla {
+  --relieve: var(--borde-fuerte);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 3.25rem; border-radius: 0.75rem; background: var(--superficie-suave); color: var(--texto);
+  box-shadow: 0 0 0 1px var(--relieve), 0 4px 0 var(--relieve);
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.exs-tecla small { font-size: 0.75rem; font-weight: 600; }
+.exs-tecla strong { display: inline-flex; align-items: center; gap: 4px; font-size: 1rem; }
+.exs-opcion:hover .exs-tecla { --relieve: var(--tono); }
+.exs-opcion input:checked + .exs-tecla { --relieve: var(--tono); background: var(--tinte); color: var(--tono); }
+.exs-opcion input:focus-visible + .exs-tecla { outline: 3px solid var(--primario-texto); outline-offset: 3px; }
+.exs-opcion input:active + .exs-tecla { transform: translateY(3px); box-shadow: 0 0 0 1px var(--relieve), 0 1px 0 var(--relieve); }
+@media (prefers-reduced-motion: reduce) { .exs-tecla { transition: none; } }

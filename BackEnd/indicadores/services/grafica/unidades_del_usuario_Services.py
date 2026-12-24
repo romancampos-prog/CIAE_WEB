@@ -10,7 +10,7 @@ def _meses_solo_de_unidades(meses: dict[str, MesReporte], unidades: list[str]) -
     """Cada mes (o corte) con solo las unidades del usuario."""
 
     return {
-        mes: MesReporte(Poblacion=contenido.Poblacion, Reporte={u: d for u, d in contenido.Reporte.items() if u in unidades})
+        mes: contenido.model_copy(update={"Reporte": {u: d for u, d in contenido.Reporte.items() if u in unidades}})
         for mes, contenido in meses.items()
     }
 

@@ -18,9 +18,21 @@ const SelectorExcelExtractor = ({ ex, ind }: Props) => {
   const [elegida, setElegida] = useState('');
 
   const generados = ex.mesesGenerados[ind.indicador] ?? [];
+  const previos = ex.semanasPrevias[ind.indicador] ?? {};
+  // Cada mes del año: ya generado, con solo el avance de una semana (aún sin definitivo) o sin nada.
+  const meses = MESES_LARGOS_ARR.map(mes => {
+    const generado = generados.includes(numeroMes(mes));
+    const semana = generado ? undefined : previos[numeroMes(mes)];
+    const corto = mes.slice(0, 3);
+    return {
+      mes, disponible: generado || !!semana,
+      nombre: semana ? `${mes} (semana ${semana})` : mes,
+      corto: semana ? `${corto} S${semana}` : corto,
+    };
+  });
   const opciones = ind.tipo === 'mensual'
-    ? MESES_LARGOS_ARR.filter(m => generados.includes(numeroMes(m)))
-        .map(m => ({ clave: m, texto: `Hasta ${m.toLowerCase()}`, anio: ex.anio, mes: m }))
+    ? meses.filter(m => m.disponible)
+        .map(m => ({ clave: m.mes, texto: `Hasta ${m.nombre.toLowerCase()}`, anio: ex.anio, mes: m.mes }))
     : ex.cortesDelAnio.filter(([, info]) => info.corteYaGenerado)
         .map(([clave, info]) => ({ clave, texto: `Corte ${clave}`, anio: info.anioCorte, mes: info.mesCorte }));
   opciones.reverse();
@@ -31,7 +43,7 @@ const SelectorExcelExtractor = ({ ex, ind }: Props) => {
   const bajando = ex.descargando === clave;
   // La rejilla mensual enseña el año completo; la de cortes, solo los ya generados.
   const casillas = ind.tipo === 'mensual'
-    ? MESES_LARGOS_ARR.map(m => ({ clave: m, corto: m.slice(0, 3), largo: m, disponible: opciones.some(o => o.clave === m) }))
+    ? meses.map(m => ({ clave: m.mes, corto: m.corto, largo: m.nombre, disponible: m.disponible }))
     : [...opciones].reverse().map(o => ({ clave: o.clave, corto: o.texto, largo: o.texto, disponible: true }));
 
   return (

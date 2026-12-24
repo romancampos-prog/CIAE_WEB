@@ -7,16 +7,12 @@ Usado en: services/extractor/subir_archivo_extractor_Services.py
 from fastapi import HTTPException
 
 from auth.services.auth_Services import es_contrasena_de_admin
-from services.extractor.estado_archivos_Services import estado_archivos
+from services.extractor.estado_archivos_Services import estado_del_mes
 
 
 def _ya_cargado(archivo: str, anio: int, mes_nombre: str) -> bool:
     # La misma regla con que la pagina marca el mes: cuenta tambien el IFU subido que aun no genera.
-    return any(
-        mes["mes"] == mes_nombre and mes["estado"] in ("completo", "parcial")
-        for bloque in estado_archivos(anio)["archivos"] if bloque["prefijoArchivo"] == archivo
-        for mes in bloque["meses"]
-    )
+    return estado_del_mes(archivo, anio, mes_nombre) in ("completo", "parcial")
 
 
 ##--------------------------------------

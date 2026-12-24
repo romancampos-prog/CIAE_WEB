@@ -27,7 +27,7 @@ def _ultimo_denominador(indicador: str, anio: int, mes_nombre: str) -> tuple[dic
 ##--------------------------------------
 
 def generar_con_denominador_anterior(indicador: str, mapeo: IndicadorExtractorMapeo, anio: int, mes_nombre: str,
-                                     numerador: dict) -> dict | None:
+                                     numerador: dict, semana: int | None = None) -> dict | None:
     """El mes generado con el ultimo denominador subido; None si el archivo no lo permite o no hay ninguno."""
 
     # 1. Solo los archivos que el catalogo marca (los demas se esperan)
@@ -49,7 +49,7 @@ def generar_con_denominador_anterior(indicador: str, mapeo: IndicadorExtractorMa
 
     # 3. Calcular y guardar, dejando dicho con cual se hizo (sale en el Excel)
     aviso = f"Calculado con el IFU de {mes_origen} {anio_origen}"
-    resultado = calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador, poblacion_usada=aviso)
+    resultado = calcular_y_guardar_mes(indicador, mapeo, anio, mes_nombre, numerador, denominador, poblacion_usada=aviso, semana=semana)
     return {**resultado, "detalle": f"{aviso}."}
 
 

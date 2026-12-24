@@ -36,8 +36,22 @@ export interface IndicadorGenerarExtractor {
   usaCensoDm?: boolean;
 }
 
-/** 'oficial': sin archivo subido, pero el mes tiene la cifra del reporte oficial. */
-export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente' | 'oficial';
+/**
+ * 'oficial': sin archivo subido, pero el mes tiene la cifra del reporte oficial.
+ * 'previo': todavía sin definitivo, solo el avance de una semana.
+ */
+export type EstadoMesArchivo = 'completo' | 'parcial' | 'pendiente' | 'oficial' | 'previo';
+
+/** Un mes de un archivo en /estado-archivos. */
+export interface MesArchivo {
+  mes: string;
+  estado: EstadoMesArchivo;
+  /** Solo en 'previo': de qué semana es lo que se subió. */
+  semana?: number | null;
+  faltan?: string[];
+  periodo?: string | null;
+  veces?: number;
+}
 
 /** GET /Indicadores/extractor/estado-archivos: un archivo y su estado en cada mes. */
 export interface ArchivoExtractor {
@@ -50,6 +64,8 @@ export interface ArchivoExtractor {
   todoElAnio?: boolean;
   /** El archivo no dice de qué mes es: se confirma al subirlo y reemplazarlo pide contraseña de administrador. */
   confirmarMes?: boolean;
+  /** Se puede subir por semana mientras su mes no cierra (el IFU y la Parte II no). */
+  admitePrevio?: boolean;
   uso: string;
   indicadores: string[];
   plataforma?: string | null;
@@ -57,7 +73,7 @@ export interface ArchivoExtractor {
   instrucciones?: string | null;
   /** Nombre exacto del reporte en la plataforma de origen, para no elegir otro parecido. */
   reportes?: string[] | null;
-  meses: { mes: string; estado: EstadoMesArchivo; faltan?: string[]; periodo?: string | null; veces?: number }[];
+  meses: MesArchivo[];
 }
 
 /** GET /Indicadores/extractor/estado-cortes: cada ventana de corte ("Junio 2026", ...). */

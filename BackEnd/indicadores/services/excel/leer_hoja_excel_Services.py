@@ -1,6 +1,6 @@
 """
 Lo que va en cada pestaña del Excel: la ficha del mapeo y los meses guardados en BD_CIAE, con
-la regla de lectura de cada modulo (cortes del Extractor, semanal de FTP).
+la regla de lectura de cada modulo (cortes del Extractor, semanal de FTP y del Extractor).
 Usado en: services/excel/generar_excel_Services.py
 """
 from datos.lectura_mapeo.mapeo_indicadores_Datos import bloque_mapeo
@@ -41,8 +41,7 @@ def leer_hoja(indicador: str, solicitud: SolicitudExcel) -> HojaIndicador:
     """
     Reglas por modulo (lo unico que cambia al leer):
       - Extractor de corte: los meses son sus cortes cerrados (CORTES.MESES), no MESES.
-        Un Extractor mensual (MT 03) se lee como IAAS: sus MESES ya estan calculados.
-      - FTP: si el mes mas reciente solo existe como semanal, se usa ese (y su semana).
+      - FTP y Extractor mensual: si el mes pedido solo existe como semanal, se usa ese (y su semana).
       - IAAS: todos los meses guardados, tal cual.
     """
 
@@ -57,7 +56,7 @@ def leer_hoja(indicador: str, solicitud: SolicitudExcel) -> HojaIndicador:
     else:
         definitivos = dict(cargado[0].MESES) if cargado else {}
 
-    semanal = cargar_semanal(indicador, ano) if modulo.lower() == "ftp" else None
+    semanal = cargar_semanal(indicador, ano) if modulo.lower() != "iaas" else None
     disponibles = set(definitivos) | (set(semanal.MES) if semanal else set())
 
     if not disponibles:
@@ -77,7 +76,7 @@ def leer_hoja(indicador: str, solicitud: SolicitudExcel) -> HojaIndicador:
 
     if mes_activo not in definitivos:  # solo puede ser el mes semanal
         meses = {**definitivos, mes_activo: semanal.MES[mes_activo]}
-        semana = semanal.SEMANA
+        semana = semanal.MES[mes_activo].Semana or semanal.SEMANA
 
     return HojaIndicador(
         indicador=indicador, modulo=modulo, ano=solicitud.ano,

@@ -28,9 +28,16 @@ class MesReporte(BaseModel):
 
 ##--------------------------------------
 
+class MesPrevio(MesReporte):
+    """Un mes que todavia no cierra. Semana: con cual se saco (None en los guardados antes, que solo la traen en el archivo)."""
+    Semana: int | None = None
+
+
+##--------------------------------------
+
 class ReportePrevio(BaseModel):
     SEMANA: int
-    MES:    Dict[str, MesReporte]
+    MES:    Dict[str, MesPrevio]
 
 
 ##--------------------------------------

@@ -23,7 +23,7 @@ const DetalleIndicadorExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
   const alDia = !ex.faltantes[ind.indicador]?.length;
   const tambien = ex.indicadores.filter(i => i.indicador !== ind.indicador
     && archivos.some(a => a.indicadores.includes(i.indicador)));
-
+  const semanaSubida = ex.ultimaSubida?.semana;
 
   return (
     <div className="exi-detalle" style={{ '--familia': color }}>
@@ -52,7 +52,8 @@ const DetalleIndicadorExtractor = ({ ex }: { ex: EstadoGenerarExtractor }) => {
           <span>
             {ex.ultimaSubida.veces > 1
               ? <>↻ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()} <strong>regenerado</strong> · {ex.ultimaSubida.veces}.ª vez. Se recalcularon {textoPorFamilia(ex.ultimaSubida.indicadores)}.</>
-              : <>✓ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()} <strong>procesado correctamente</strong> · {textoPorFamilia(ex.ultimaSubida.indicadores)}.</>}
+              : <>✓ {ex.ultimaSubida.archivo} de {ex.ultimaSubida.mes.toLowerCase()}{semanaSubida && ` (semana ${semanaSubida})`} <strong>procesado correctamente</strong> · {textoPorFamilia(ex.ultimaSubida.indicadores)}.
+                  {semanaSubida && ' Cuando cierre el mes, sube el definitivo.'}</>}
           </span>
           <button type="button" onClick={ex.cerrarAviso} aria-label="Cerrar aviso"><IconoCerrar tamano={14} strokeWidth="2.4" /></button>
         </div>

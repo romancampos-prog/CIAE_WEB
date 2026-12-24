@@ -98,7 +98,7 @@ const PeriodoReporte = ({ tipo, datos, meses, avisoMeses, catColor, esVisor, onT
               onClick={() => onDatosChange({ ...datos, mes: m.clave })}
             >
               <strong>{m.nombre}</strong>
-              <small>{elegido ? <IconoPalomita tamano={11} strokeWidth="3" /> : ICONO_ESTADO[m.tipo]}{elegido ? 'Elegido' : m.estado}</small>
+              <small>{elegido ? <IconoPalomita tamano={11} strokeWidth="3" /> : ICONO_ESTADO[m.tipo]}{elegido && !m.conPrevio ? 'Elegido' : m.estado}</small>
             </button>
           );
         })}
