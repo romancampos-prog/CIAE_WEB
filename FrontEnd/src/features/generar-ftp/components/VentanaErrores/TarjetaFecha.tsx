@@ -15,6 +15,9 @@ const FechaMarcada = ({ texto, contra, tono }: { texto: string; contra: string; 
   </code>
 );
 
+/** "K3 y K2" → "K3 (columna K, fila 3) y K2 (columna K, fila 2)", para encontrarla rápido en el Excel. */
+const dondeEsta = (celda: string) => celda.replace(/([A-Z]+)(\d+)/g, '$1$2 (columna $1, fila $2)');
+
 /** Un archivo con la fecha de otro periodo: lo que debe decir contra lo que trae. */
 const TarjetaFecha = ({ caso }: { caso: CasoError }) => {
   const { ruta, detalle } = partirDetalle(caso.ruta);
@@ -41,7 +44,7 @@ const TarjetaFecha = ({ caso }: { caso: CasoError }) => {
       )}
 
       <ul className="vef-datos">
-        {hoja && celda && <li><IconoHojaExcel tamano={14} aria-hidden="true" /><span>Hoja <strong>{hoja}</strong>, celda <strong>{celda}</strong></span></li>}
+        {hoja && celda && <li><IconoHojaExcel tamano={14} aria-hidden="true" /><span>La fecha se lee en la hoja <strong>{hoja}</strong>, celda <strong>{dondeEsta(celda)}</strong></span></li>}
         <li><IconoArchivo tamano={14} aria-hidden="true" /><span>{ruta.split('/').pop()}</span></li>
       </ul>
       <BotonCopiar texto={ruta} etiqueta="Copiar ruta del archivo" />

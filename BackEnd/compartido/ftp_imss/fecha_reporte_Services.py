@@ -62,7 +62,7 @@ def revisar_fecha_de_hojas(codigo_reporte: str, hojas: dict[str, pd.DataFrame | 
     esperado = _fecha_esperada(regla["tipo"], ano, mes)
 
     if not encontrado:
-        return f"La celda de la fecha viene vacía ({lugar}) y debe decir '{esperado}'"
+        return f"No tiene fecha, la celda donde se lee viene vacía ({lugar}) y debe decir '{esperado}'"
     if _es_la_fecha(regla["tipo"], encontrado, ano, mes):
         return None
 
@@ -85,11 +85,21 @@ def _revisar_mes_del_nombre(codigo: str, archivo: str, ano: str, mes: str) -> st
 ##--------------------------------------
 
 def _motivo(tipo: str, encontrado: str, ano: str, mes: str) -> str:
-    """En pocas palabras, que tiene mal la fecha encontrada."""
+    """En pocas palabras, que tiene mal lo encontrado (que puede no ser una fecha)."""
+    junto = re.search(r"\b20\d{2}(0[1-9]|1[0-2])\b", encontrado)  # "202611"
+    trae_anio = junto or re.search(r"\b20\d{2}\b", encontrado)
+    trae_mes = junto or any(nombre in encontrado.upper() for nombre in _MESES)
+
+    if not trae_anio and not trae_mes:
+        return "No tiene fecha, lo que dice la celda no es una fecha"
+    if not trae_anio:
+        return "La fecha no trae el año"
     if tipo == "anio":
         return "Es el reporte de otro año"
     if tipo == "mes":
-        mismo_mes = _MESES[int(mes) - 1] in encontrado.upper() or re.search(rf"\b\d{{4}}{int(mes):02d}\b", encontrado)
+        if not trae_mes:
+            return "La fecha no trae el mes"
+        mismo_mes = junto[1] == f"{int(mes):02d}" if junto else _MESES[int(mes) - 1] in encontrado.upper()
         return "Es el reporte de otro año" if mismo_mes else "Es el reporte de otro mes"
 
     fechas = re.findall(r"\d{2}/\d{2}/\d{4}", encontrado)
