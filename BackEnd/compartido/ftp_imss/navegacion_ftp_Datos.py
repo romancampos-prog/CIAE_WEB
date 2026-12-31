@@ -62,6 +62,16 @@ def descargar_archivo(ftp: FTP, nombre_archivo: str) -> io.BytesIO:
 
 ##--------------------------------------
 
+def fecha_de_subida(ftp: FTP, nombre_archivo: str) -> str:
+    """Cuando se subio el archivo, como "AAAAMMDDHHMMSS" (se ordena como texto); vacio si el servidor no lo dice."""
+    try:
+        return ftp.sendcmd(f"MDTM {nombre_archivo}")[4:18]
+    except Exception:
+        return ""
+
+
+##--------------------------------------
+
 def diagnosticar_segmento(ftp: FTP, buscado: str) -> str:
     """
     Explica por que una carpeta no se pudo abrir. Si en ese nivel hay una carpeta casi igual, el texto

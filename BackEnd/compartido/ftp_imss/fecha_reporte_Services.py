@@ -4,9 +4,9 @@ archivo puede decir un periodo y el contenido otro). En que hoja y celda viene, 
 sale de "fechaEnArchivo" en catalogo_ftp.json:
   corte: "Del 26/10/2026 al 25/11/2026" -> estricto, los dos dias del corte 26 al 25
   mes:   "NOVIEMBRE - 2026", o "202611" -> solo mes y año
-  anio:  "2026"                         -> solo el año
+  anio:  "2026"                         -> solo el año (con "mesEnNombre", el mes se revisa en el nombre)
 Un reporte que no esta en "fechaEnArchivo" no se valida (ej. PB02, la piramide anual).
-Usado en: indicadores/services/ftp/extraer_reporte_ftp_Services.py, epidemiologia/services/ftp/ftpExtraer.py
+Usado en: compartido/ftp_imss/elegir_reporte_Services.py, epidemiologia/services/ftp/ftpExtraer.py
 """
 import io
 import re
@@ -20,8 +20,8 @@ _MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOST
 _FILAS_A_LEER = 10
 
 
-def revisar_fecha_del_archivo(codigo_reporte: str, contenido: bytes, ano: str, mes: str) -> str | None:
-    """None si la fecha es la correcta (o el reporte no se valida); si no, el texto de que trae y que se esperaba."""
+def revisar_fecha_del_archivo(codigo_reporte: str, archivo: str, contenido: bytes, ano: str, mes: str) -> str | None:
+    """None si la fecha es la correcta (o el reporte no se valida); si no, por que no es la del mes."""
     regla = FECHA_EN_ARCHIVO.get(codigo_base(codigo_reporte))
 
     if regla is None:
@@ -35,7 +35,12 @@ def revisar_fecha_del_archivo(codigo_reporte: str, contenido: bytes, ano: str, m
     with libro:
         hoja = libro.parse(regla["hoja"], header=None, nrows=_FILAS_A_LEER) if regla["hoja"] in libro.sheet_names else None
 
-    return revisar_fecha_de_hojas(codigo_reporte, {regla["hoja"]: hoja}, ano, mes)
+    motivo = revisar_fecha_de_hojas(codigo_reporte, {regla["hoja"]: hoja}, ano, mes)
+
+    if motivo is None and regla.get("mesEnNombre"):
+        return _revisar_mes_del_nombre(codigo_base(codigo_reporte), archivo, ano, mes)
+
+    return motivo
 
 
 ##--------------------------------------
@@ -51,17 +56,53 @@ def revisar_fecha_de_hojas(codigo_reporte: str, hojas: dict[str, pd.DataFrame | 
     lugar = f"hoja '{regla['hoja']}', celda {' y '.join(regla['celdas'])}"
 
     if hoja is None:
-        return f"no se encontró la fecha: el archivo no trae la hoja '{regla['hoja']}'"
+        return f"El archivo no trae la hoja donde viene la fecha (hoja '{regla['hoja']}')"
 
     encontrado = " ".join(texto for celda in regla["celdas"] if (texto := _texto_de_celda(hoja, celda)))
     esperado = _fecha_esperada(regla["tipo"], ano, mes)
 
     if not encontrado:
-        return f"no trae fecha ({lugar}); debe decir '{esperado}'"
+        return f"La celda de la fecha viene vacía ({lugar}) y debe decir '{esperado}'"
     if _es_la_fecha(regla["tipo"], encontrado, ano, mes):
         return None
 
-    return f"el archivo dice '{encontrado}' ({lugar}) y debe decir '{esperado}'"
+    return f"{_motivo(regla['tipo'], encontrado, ano, mes)}: el archivo dice '{encontrado}' ({lugar}) y debe decir '{esperado}'"
+
+
+##--------------------------------------
+
+def _revisar_mes_del_nombre(codigo: str, archivo: str, ano: str, mes: str) -> str | None:
+    """El nombre trae año y mes ("CIP01U202611110105"); con otro formato no se puede saber y se acepta."""
+    partes = re.match(rf"{codigo}U(\d{{4}})(0[1-9]|1[0-2])", archivo.strip().upper())
+
+    if partes is None or partes.groups() == (str(ano), f"{int(mes):02d}"):
+        return None
+
+    encontrado = _fecha_esperada("mes", *partes.groups())
+    return f"Es el reporte de otro mes: el nombre dice '{encontrado}' y debe decir '{_fecha_esperada('mes', ano, mes)}'"
+
+
+##--------------------------------------
+
+def _motivo(tipo: str, encontrado: str, ano: str, mes: str) -> str:
+    """En pocas palabras, que tiene mal la fecha encontrada."""
+    if tipo == "anio":
+        return "Es el reporte de otro año"
+    if tipo == "mes":
+        mismo_mes = _MESES[int(mes) - 1] in encontrado.upper() or re.search(rf"\b\d{{4}}{int(mes):02d}\b", encontrado)
+        return "Es el reporte de otro año" if mismo_mes else "Es el reporte de otro mes"
+
+    fechas = re.findall(r"\d{2}/\d{2}/\d{4}", encontrado)
+    inicio, fin = _corte_del_mes(ano, mes)
+
+    if len(fechas) != 2:
+        return "La fecha no trae los dos días del corte"
+    if fechas[1][3:] == fin[3:]:  # termina en el mes pedido, pero con otros dias
+        antes_del_25 = fechas[0] == inicio and fechas[1][:2] < fin[:2]
+        return "El corte está incompleto, se sacó antes del día 25" if antes_del_25 else "El corte no va del 26 al 25"
+    if fechas[1][3:5] == fin[3:5]:
+        return "Es el reporte de otro año"
+    return "Es el reporte de otro mes"
 
 
 ##--------------------------------------

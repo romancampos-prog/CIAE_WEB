@@ -7,9 +7,9 @@ Usado en: indicadores/services/ftp/extraer_indicador_ftp_Services.py, epidemiolo
 CATALOGO_ERRORES_FTP: dict[str, tuple[str, str]] = {
     "RUTA_INVALIDA":          ("Ruta de acceso incorrecta",      "La carpeta en el FTP no existe o está mal nombrada."),
     "ARCHIVO_NO_ENCONTRADO":  ("Archivo no encontrado",          "Las carpetas sí existen, pero adentro no está el archivo."),
-    "ARCHIVO_DUPLICADO":      ("Archivo duplicado",              "Se encontró más de un archivo con el mismo prefijo. Se usó el del periodo del mes (ej. ...052026062026 para junio); si ninguno lo trae, el primero."),
+    "ARCHIVO_DUPLICADO":      ("Archivo duplicado",              "Hay más de un archivo del mismo reporte en la carpeta de la unidad. Se usó el del mes pedido; hay que dejar solo el correcto en el FTP."),
     "ARCHIVO_DUPLICADO_OMITIDO": ("Archivo duplicado",          "Hay más de un archivo con el mismo prefijo en la carpeta de la unidad. No se extrajo: hay que dejar uno solo en el FTP y volver a extraer."),
-    "FECHA_INCORRECTA":       ("Fecha incorrecta",               "La fecha que trae el archivo por dentro no es la del mes pedido (corte del 26 al 25, o mes y año). No se extrajo: la unidad debe subir el reporte correcto."),
+    "FECHA_INCORRECTA":       ("Fecha incorrecta",               "El archivo trae una fecha que no es la del mes pedido. No se extrajo nada de estas unidades: deben volver a subir el reporte correcto."),
     "HOJA_NO_ENCONTRADA":    ("Pestaña faltante",               "El archivo existe pero no contiene la hoja especificada."),
     "ETIQUETA_NO_ENCONTRADA": ("Etiqueta no encontrada en Excel", "El texto que se buscaba como etiqueta de fila no existe en esa columna de la hoja indicada."),
     "ENCABEZADO_DISTINTO":    ("Encabezado distinto",            "El reporte no trae en esa columna el encabezado que espera el mapeo (el formato del reporte cambió)."),

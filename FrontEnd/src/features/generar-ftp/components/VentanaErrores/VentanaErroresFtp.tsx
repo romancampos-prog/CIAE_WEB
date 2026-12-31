@@ -6,8 +6,11 @@ import { createPortal } from 'react-dom';
 import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import type { ErrorExtraccion, Restricciones } from '@/types/api/indicadores/ftp';
 import type { CasoError, GrupoCasos } from '@/types/pantallas/generarFtp';
-import { IconoAlerta, IconoArchivo, IconoBuscar, IconoCalendario, IconoCapas, IconoCarpeta, IconoCerrar, IconoCopiar, IconoDocumento, IconoError, IconoInfo, IconoListaBarras, IconoPalomita } from '@/components/icons';
-import { SEVERIDAD, agruparCasos, agruparPorOrigen, diferenciaDeNombres, parteComunDeRutas, partirRutaError } from '@/features/generar-ftp/utils/restricciones';
+import { IconoAlerta, IconoArchivo, IconoBuscar, IconoCalendario, IconoCapas, IconoCarpeta, IconoCerrar, IconoDocumento, IconoError, IconoInfo, IconoListaBarras, IconoPalomita } from '@/components/icons';
+import { SEVERIDAD, agruparCasos, agruparPorOrigen, diferenciaDeNombres, parteComunDeRutas, partirDetalle, partirRutaError } from '@/features/generar-ftp/utils/restricciones';
+import ArchivosDuplicados from '@/features/generar-ftp/components/VentanaErrores/ArchivosDuplicados';
+import BotonCopiar from '@/features/generar-ftp/components/VentanaErrores/BotonCopiar';
+import TarjetaFecha from '@/features/generar-ftp/components/VentanaErrores/TarjetaFecha';
 import './ventanaErrores.css';
 
 interface Props {
@@ -47,6 +50,9 @@ const CASOS_PARA_BUSCAR = 7;
 
 const plural = (n: number, palabra: string) => `${n} ${palabra}${n !== 1 ? (palabra.endsWith('d') ? 'es' : 's') : ''}`;
 
+/** Una unidad puede traer varios casos (ej. dos archivos, los dos con mala fecha). */
+const contarUnidades = (casos: CasoError[]) => new Set(casos.map(c => c.unidad)).size;
+
 /** El nombre de la carpeta con la parte distinta marcada; si ahí no hay nada, un hueco punteado. */
 const NombreResaltado = ({ antes, medio, despues, tono }: PropsNombreResaltado) => (
   <code className="vef-nombre">
@@ -57,28 +63,6 @@ const NombreResaltado = ({ antes, medio, despues, tono }: PropsNombreResaltado) 
     {despues}
   </code>
 );
-
-/** Copia la ruta; el portapapeles puede no estar disponible (sitio sin HTTPS). */
-const BotonCopiar = ({ texto, etiqueta }: { texto: string; etiqueta: string }) => {
-  const [resultado, setResultado] = useState<'copiada' | 'fallo' | null>(null);
-
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setResultado('copiada');
-    } catch {
-      setResultado('fallo');
-    }
-    setTimeout(() => setResultado(null), 1800);
-  };
-
-  return (
-    <button type="button" className="vef-copiar" onClick={copiar}>
-      {resultado === 'copiada' ? <IconoPalomita tamano={12} strokeWidth="3" /> : <IconoCopiar tamano={13} />}
-      {resultado === 'copiada' ? 'Copiada' : resultado === 'fallo' ? 'No se pudo' : etiqueta}
-    </button>
-  );
-};
 
 /** La ruta en una línea que solo se parte en las diagonales; lo que sigue de la carpeta aún no se revisó. */
 const RutaCompleta = ({ ruta, segmento }: { ruta: string; segmento: string }) => {
@@ -177,9 +161,9 @@ interface PropsGrupo {
  * tienen exactamente el mismo mensaje, se dice una vez y abajo van solo las unidades.
  */
 const GrupoDeCasos = ({ grupo, clave, busqueda }: PropsGrupo) => {
-  const rutas = grupo.casos.map(c => c.ruta);
-  const detalleUnico = new Set(rutas).size === 1 && (rutas.length > 1 || !rutas[0].includes('/')) ? rutas[0] : null;
-  const comun = detalleUnico ? null : parteComunDeRutas(rutas);
+  const textos = grupo.casos.map(c => c.ruta);
+  const detalleUnico = new Set(textos).size === 1 && (textos.length > 1 || !textos[0].includes('/')) ? textos[0] : null;
+  const comun = detalleUnico ? null : parteComunDeRutas(textos.map(texto => partirDetalle(texto).ruta));
   const visibles = grupo.casos.filter(c => c.unidad.toLowerCase().includes(busqueda));
 
   if (visibles.length === 0) return null;
@@ -188,10 +172,14 @@ const GrupoDeCasos = ({ grupo, clave, busqueda }: PropsGrupo) => {
     <section className="vef-bloque">
       <header className="vef-bloque-encabezado">
         <Chips reportes={grupo.reportes} indicadores={grupo.indicadores} />
-        <span className="vef-bloque-total">{plural(grupo.casos.length, 'unidad')}</span>
+        <span className="vef-bloque-total">{plural(contarUnidades(grupo.casos), 'unidad')}</span>
       </header>
 
-      {detalleUnico ? (
+      {clave === 'FECHA_INCORRECTA' ? (
+        <ul className="vef-tarjetas">
+          {visibles.map(c => <TarjetaFecha key={`${c.unidad}|${c.ruta}`} caso={c} />)}
+        </ul>
+      ) : detalleUnico ? (
         <>
           <div className="vef-comun">
             <span className="vef-comun-icono" aria-hidden="true">{ICONO_TIPO[clave] ?? <IconoAlerta tamano={16} />}</span>
@@ -207,8 +195,9 @@ const GrupoDeCasos = ({ grupo, clave, busqueda }: PropsGrupo) => {
       ) : (
         <ul className="vef-tarjetas">
           {visibles.map(c => {
-            const esRuta = c.ruta.includes('/');
-            const propio = comun?.propioDe(c.ruta);
+            const { ruta, detalle } = partirDetalle(c.ruta);
+            const esRuta = ruta.includes('/');
+            const propio = comun?.propioDe(ruta);
             return (
               <li key={`${c.unidad}|${c.ruta}`} className="vef-tarjeta">
                 <div className="vef-tarjeta-titulo">
@@ -221,14 +210,17 @@ const GrupoDeCasos = ({ grupo, clave, busqueda }: PropsGrupo) => {
                     <IconoCarpeta tamano={14} aria-hidden="true" />
                     <code className="vef-ruta">
                       {comun?.antes && <><ConCortes texto={comun.antes} />/<wbr /></>}
-                      {propio ? <span className="vef-ruta-propio"><ConCortes texto={propio} /></span> : !comun && <ConCortes texto={c.ruta} />}
+                      {propio ? <span className="vef-ruta-propio"><ConCortes texto={propio} /></span> : !comun && <ConCortes texto={ruta} />}
                       {comun?.despues && <>/<wbr /><ConCortes texto={comun.despues} /></>}
                     </code>
                   </div>
                 ) : (
-                  <p className="vef-tarjeta-detalle"><ConDatosResaltados texto={c.ruta} /></p>
+                  <p className="vef-tarjeta-detalle"><ConDatosResaltados texto={ruta} /></p>
                 )}
-                {esRuta && <BotonCopiar texto={c.ruta} etiqueta="Copiar ruta" />}
+                {detalle && (clave === 'ARCHIVO_DUPLICADO'
+                  ? <ArchivosDuplicados detalle={detalle} />
+                  : <p className="vef-tarjeta-detalle"><ConDatosResaltados texto={detalle} /></p>)}
+                {esRuta && <BotonCopiar texto={ruta} etiqueta="Copiar ruta" />}
               </li>
             );
           })}
@@ -305,7 +297,7 @@ const VentanaErroresFtp = ({ restricciones, subtitulo, color, onClose }: Props) 
         >
           <span className="vef-tipo-icono" aria-hidden="true">{ICONO_TIPO[t.clave] ?? <IconoAlerta tamano={16} />}</span>
           <span className="vef-tipo-nombre">{t.error.nombreError}</span>
-          <strong className="vef-tipo-cuenta" aria-label={plural(t.casos.length, 'unidad')}>{t.casos.length}</strong>
+          <strong className="vef-tipo-cuenta" aria-label={plural(contarUnidades(t.casos), 'unidad')}>{contarUnidades(t.casos)}</strong>
         </button>
       ))}
     </div>
