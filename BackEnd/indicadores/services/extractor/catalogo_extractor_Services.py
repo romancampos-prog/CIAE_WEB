@@ -52,6 +52,19 @@ def indicadores_extractor_de_corte() -> list[str]:
 
 ##--------------------------------------
 
+def columnas_periodo(clave: str) -> dict[str, str]:
+    """Como se llaman las columnas de mes y año de un archivo ('columnasPeriodo' del mapeo): {"mes": "mesm", "anio": "aniom"}."""
+    for indicador in indicadores_extractor():
+        reporte = cargar_indicador_extractor(indicador).reporte
+        for lado in (reporte.numerador, reporte.denominador):
+            if getattr(lado, "archivo", None) == clave:
+                return lado.columnasPeriodo
+
+    raise ValueError(f"Ningún indicador usa el archivo '{clave}'.")
+
+
+##--------------------------------------
+
 def trae_todo_el_anio(clave: str) -> bool:
     """True si el archivo trae todos los meses del año (Parte II): el mapeo lo dice con 'mesesEnElArchivo'."""
     return any(

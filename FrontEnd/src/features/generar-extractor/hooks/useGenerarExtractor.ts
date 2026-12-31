@@ -7,12 +7,15 @@ import type { IndicadorExtractor, PanelSubida, ResultadoSubida, SemanaODefinitiv
 import { excelApi } from '@/api/indicadores/excelApi';
 import { extractorApi } from '@/api/indicadores/extractorApi';
 import { ftpApi } from '@/api/indicadores/ftpApi';
-import { mensajeDeError } from '@/api/cliente/mensajeDeError';
+import { codigoDeError, mensajeDeError } from '@/api/cliente/mensajeDeError';
 import { descargarB64, MESES_LARGOS_ARR, urlIcono } from '@/features/indicadores';
 import { mesesFaltantes } from '@/features/generar-extractor/utils/estadoIndicador';
 
 // Primer año con datos; del selector en adelante los años salen de la fecha (en 2027 aparece solo).
 const PRIMER_ANIO = 2025;
+
+// El backend no guardó el definitivo porque no llega al cierre del mes: espera que se confirme.
+const PIDE_CONFIRMAR = 409;
 
 /**
  * Generar Extractor: el año, los indicadores y el estado de sus archivos y cortes (del backend),
@@ -30,6 +33,8 @@ export function useGenerarExtractor() {
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [semanaElegida, setSemanaElegida] = useState<SemanaODefinitivo | null>(null);
   const [error, setError]     = useState('');
+  // Lo que dijo el backend del archivo que no llega al cierre; con esto puesto, guardar es confirmar.
+  const [avisoIncompleto, setAvisoIncompleto] = useState('');
   const [resultado, setResultado] = useState<ResultadoSubida | null>(null);
   // Clave del botón que muestra "Descargando…".
   const [descargando, setDescargando] = useState<string | null>(null);
@@ -110,9 +115,9 @@ export function useGenerarExtractor() {
   const puedeGuardar = !!archivoSeleccionado && semanaDelArchivo !== null;
 
   const subida = useMutation({
-    mutationFn: ({ panel: p, archivo, password, semana }: { panel: PanelSubida; archivo: File; password: string; semana: number | null }) =>
-      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password, semana),
-    onMutate: () => setError(''),
+    mutationFn: ({ panel: p, archivo, password, semana, guardarIncompleto }: { panel: PanelSubida; archivo: File; password: string; semana: number | null; guardarIncompleto: boolean }) =>
+      extractorApi.subirArchivoMensual(anio, p.mes, archivo, p.prefijo, password, semana, guardarIncompleto),
+    onMutate: () => { setError(''); setAvisoIncompleto(''); },
     onSuccess: (res, { panel: p, semana }) => {
       // Si todo salió bien la ventana se cierra sola (la casilla queda con su palomita);
       // solo se queda abierta cuando algo falló, para que se vea qué fue.
@@ -131,13 +136,22 @@ export function useGenerarExtractor() {
       setUltimaSubida(actualizados.length ? { archivo: p.archivo, mes: p.mes, indicadores: actualizados, semana, veces } : null);
       return clienteConsultas.invalidateQueries({ queryKey: ['extractor', 'estado'] });
     },
-    onError: (e, { panel: p }) => setError(mensajeDeError(e, `Error al procesar el ${p.archivo}.`)),
+    onError: (e, { panel: p }) => {
+      const mensaje = mensajeDeError(e, `Error al procesar el ${p.archivo}.`);
+      if (codigoDeError(e) === PIDE_CONFIRMAR) setAvisoIncompleto(mensaje);
+      else setError(mensaje);
+    },
   });
   const subiendo = subida.isPending;
 
+  const elegirSemana = (semana: SemanaODefinitivo | null) => {
+    setSemanaElegida(semana);
+    setAvisoIncompleto('');
+  };
+
   const seleccionarArchivo = (archivo: File | null) => {
     setArchivoSeleccionado(archivo);
-    setSemanaElegida(null);   // la semana es de ese archivo: con otro se vuelve a preguntar
+    elegirSemana(null);   // la semana es de ese archivo: con otro se vuelve a preguntar
   };
 
   // `ancla` es la casilla que se tocó: la ventana de subida aparece junto a ella.
@@ -165,7 +179,7 @@ export function useGenerarExtractor() {
 
   const procesar = (password = '') => {
     if (!archivoSeleccionado || !panel || !puedeGuardar) return;
-    subida.mutate({ panel, archivo: archivoSeleccionado, password, semana: semanaDelArchivo === 'definitivo' ? null : semanaDelArchivo });
+    subida.mutate({ panel, archivo: archivoSeleccionado, password, semana: semanaDelArchivo === 'definitivo' ? null : semanaDelArchivo, guardarIncompleto: !!avisoIncompleto });
   };
 
   const cambiarAnio = (a: number) => {
@@ -205,10 +219,10 @@ export function useGenerarExtractor() {
     panel, abrir, cerrarPanel,
     archivoDelPanel, estadoDelPanel,
     archivoSeleccionado, seleccionarArchivo,
-    pideSemana, semanaDelArchivo, elegirSemana: setSemanaElegida, puedeGuardar,
+    pideSemana, semanaDelArchivo, elegirSemana, puedeGuardar,
     subiendo, procesar,
     resultado, subirDeNuevo: () => setResultado(null),
-    error,
+    error, avisoIncompleto,
     descargando, descargar,
   };
 }

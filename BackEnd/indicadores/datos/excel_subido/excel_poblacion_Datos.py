@@ -1,17 +1,21 @@
 """
 Carga del Excel nacional de poblacion de InfoSalud: se filtra Guanajuato, se acomoda por las
-46 unidades (con los alias del mapeo) y se guarda en POBLACION_{año}.json.
+46 unidades (con los alias del mapeo) y se guarda en POBLACION_{año}.json, con el año que dice
+el titulo del Excel (no el del dia en que se sube: la de diciembre se sube en enero).
 Usado en: services/poblacion/archivo_poblacion_Services.py
 """
 import io
 import re
 
 import pandas as pd
+from openpyxl.utils import get_column_letter
 
 from datos.bd_ciae.poblacion_Datos import guardar_poblacion
 from datos.lectura_mapeo.mapeo_poblacion_Datos import cargar_mapeo_poblacion
 from shared.MESES import MESES_ESTANDAR
 from shared.UNIDADES import NOMBREUNIDADESARCHIVO
+
+COLUMNA_TITULO = 2   # el titulo del reporte va en la columna B
 
 _REGEX_MES_ANIO_TITULO = re.compile(r'(' + '|'.join(MESES_ESTANDAR) + r')\s+(\d{4})', re.IGNORECASE)
 
@@ -55,9 +59,7 @@ def _extraer_numero(nombre: str):
 def _detectar_mes_anio_titulo(fila_titulo) -> tuple[str | None, int | None]:
     """
     Busca "Mes AAAA" en el texto de la fila de titulo del reporte (ej. fila 7:
-    "Población Adscrita..., Julio 2026."). Si no aparece -- el reporte cambió de
-    formato o de fila -- regresa (None, None) para que el llamador avise al
-    usuario en vez de asumir un mes/año incorrecto.
+    "Población Adscrita..., Julio 2026."); (None, None) si no aparece.
     """
 
     for valor in fila_titulo:
@@ -68,6 +70,17 @@ def _detectar_mes_anio_titulo(fila_titulo) -> tuple[str | None, int | None]:
             return coincidencia.group(1).capitalize(), int(coincidencia.group(2))
 
     return None, None
+
+
+##--------------------------------------
+
+def _error_sin_fecha(fila_titulo, hoja: str, fila: int) -> str:
+    """El titulo no dice mes y año: que dice y en que celda se lee."""
+    textos = [(columna, str(valor).strip()) for columna, valor in enumerate(fila_titulo, start=1) if _limpiar(valor) is not None]
+    columna, texto = textos[0] if textos else (COLUMNA_TITULO, "")
+    motivo = f"lo que dice el título no trae mes y año: el archivo dice '{texto}'" if texto else "la celda donde se lee viene vacía"
+    return (f"No tiene fecha, {motivo} (hoja '{hoja}', celda {get_column_letter(columna)}{fila}). "
+            "Debe decir de qué mes y año es la población, como 'Julio 2026'.")
 
 
 ##--------------------------------------
@@ -96,28 +109,19 @@ def _sugerir_alias(no_encontradas: list, extras: list) -> dict:
 
 ##--------------------------------------
 
-def procesar_archivo_poblacion(contenido_bytes: bytes, nombre_archivo: str, anio: str | int | None = None) -> dict:
+def procesar_archivo_poblacion(contenido_bytes: bytes, nombre_archivo: str) -> dict:
     try:
         mapeo  = cargar_mapeo_poblacion()
         buffer = io.BytesIO(contenido_bytes)
 
         crudo = pd.read_excel(buffer, sheet_name=mapeo["hoja"], header=None, usecols="A:EJ")
 
-        mes_detectado = anio_detectado = None
-        advertencia_titulo = None
-        fila_titulo_num = mapeo.get("fila_titulo")
+        # Sin mes y año no se sabe en que año guardarla: se rechaza.
+        fila_titulo = crudo.iloc[mapeo["fila_titulo"] - 1]
+        mes_detectado, anio_detectado = _detectar_mes_anio_titulo(fila_titulo)
 
-        if fila_titulo_num:
-            try:
-                mes_detectado, anio_detectado = _detectar_mes_anio_titulo(crudo.iloc[fila_titulo_num - 1])
-            except IndexError:
-                pass
-
-            if mes_detectado is None:
-                advertencia_titulo = (
-                    f"No se pudo detectar el mes y año del reporte en la fila {fila_titulo_num} del Excel -- "
-                    "verifica manualmente que el archivo sea del período correcto."
-                )
+        if anio_detectado is None:
+            return {"ok": False, "detalle": _error_sin_fecha(fila_titulo, mapeo["hoja"], mapeo["fila_titulo"])}
 
         fila_grupos      = crudo.iloc[mapeo["fila_grupos"] - 1]
         fila_encabezados = crudo.iloc[mapeo["fila_encabezados"] - 1]
@@ -237,7 +241,7 @@ def procesar_archivo_poblacion(contenido_bytes: bytes, nombre_archivo: str, anio
 
         nombre_sin_ext = re.sub(r"\.(xlsx|xls)$", "", nombre_archivo, flags=re.IGNORECASE)
 
-        guardar_poblacion(anio, {
+        guardar_poblacion(anio_detectado, {
             "ARCHIVO":        nombre_sin_ext,
             "MES_DETECTADO":  mes_detectado,
             "ANIO_DETECTADO": anio_detectado,
@@ -257,7 +261,6 @@ def procesar_archivo_poblacion(contenido_bytes: bytes, nombre_archivo: str, anio
             "alias_sugeridos":     alias_sugeridos,
             "mes_detectado":       mes_detectado,
             "anio_detectado":      anio_detectado,
-            "advertencia_titulo":  advertencia_titulo,
         }
 
     except Exception as e:

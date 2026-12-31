@@ -58,12 +58,13 @@ async def generar_mes_extractor(
     archivoBase:      str               = Form("SUI_13"),   # que archivo es (SUI_13, EGRESOS_TOCO...): decide que indicadores se procesan
     password:         str               = Form(""),         # de un admin, para reemplazar un mes de un archivo sin fecha
     semana:           int | None        = Form(None),       # 1..5 si el mes no ha cerrado (previo); sin semana es el definitivo
+    guardarIncompleto: bool             = Form(False),      # ya confirmo que es el definitivo aunque no llegue al cierre (respuesta 409)
     payload:          dict              = Depends(solo_roles(*GENERAN_INDICADORES)),
 ):
     contenido = await archivo.read()
 
     try:
-        mensaje, datos = generar_archivo_mensual(payload.get("sub"), anio, mes, archivo.filename, contenido, pesoArchivo, archivoBase, password, semana)
+        mensaje, datos = generar_archivo_mensual(payload.get("sub"), anio, mes, archivo.filename, contenido, pesoArchivo, archivoBase, password, semana, guardarIncompleto)
     except ERRORES_DE_DATOS as error:
         raise HTTPException(status_code=422, detail=str(error))
 

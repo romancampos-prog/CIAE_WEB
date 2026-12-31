@@ -1,0 +1,10 @@
+{
+    "INFECCIONES_UNIDAD": {
+        "nombre": "Informe de infecciones y microorganismos (por unidad)",
+        "celdaPeriodo": "A3",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        }
+    }
+}

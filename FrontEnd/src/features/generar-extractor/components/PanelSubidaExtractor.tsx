@@ -14,6 +14,7 @@ import type { EstadoGenerarExtractor } from '@/features/generar-extractor/hooks/
 
 /** Lo que dice el botón de guardar: si el mes no ha cerrado, como qué se guarda (o que falta elegirlo). */
 const textoDelBoton = (ex: EstadoGenerarExtractor) => {
+  if (ex.avisoIncompleto) return 'Sí, guardar así';
   if (!ex.pideSemana || !ex.archivoSeleccionado) return 'Procesar';
   if (ex.semanaDelArchivo === null) return 'Elige la semana';
   return ex.semanaDelArchivo === 'definitivo' ? 'Guardar como definitivo' : `Guardar como semana ${ex.semanaDelArchivo}`;
@@ -156,6 +157,7 @@ const VentanaSubida = ({ ex }: { ex: EstadoGenerarExtractor }) => {
                 </div>
               )}
 
+              {ex.avisoIncompleto && <p className="ex-aviso-reemplazo" role="alert">{ex.avisoIncompleto}</p>}
               {ex.error && <p className="ex-error">{ex.error}</p>}
             </>
           )}

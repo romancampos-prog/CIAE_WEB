@@ -22,11 +22,9 @@ class ResultadoCargaPoblacion(BaseModel):
     celdas_vacias:       int = 0
     errores_datos:       list[ErrorCeldaPoblacion] = Field(default_factory=list)
     alias_sugeridos:     dict[str, str] = Field(default_factory=dict)
-    # Mes/año leidos del titulo del reporte (ej. fila 7: "..., Julio 2026.") -- None si no
-    # se pudo detectar (el reporte cambio de formato/fila), ver advertencia_titulo.
-    mes_detectado:       str | None = None
-    anio_detectado:      int | None = None
-    advertencia_titulo:  str | None = None
+    # Mes/año del titulo del reporte (fila 7: "..., Julio 2026."): en ese año se guarda.
+    mes_detectado:       str
+    anio_detectado:      int
 
 
 ##--------------------------------------

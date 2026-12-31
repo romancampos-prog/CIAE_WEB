@@ -15,9 +15,8 @@ export interface ResultadoCargaPoblacion {
   celdas_vacias: number;
   errores_datos: { unidad: string; grupo: string; columna: string }[];
   alias_sugeridos: Record<string, string>;
-  mes_detectado: string | null;
-  anio_detectado: number | null;
-  advertencia_titulo: string | null;
+  mes_detectado: string;
+  anio_detectado: number;
 }
 
 export interface ResultadoRecalculoPoblacion {

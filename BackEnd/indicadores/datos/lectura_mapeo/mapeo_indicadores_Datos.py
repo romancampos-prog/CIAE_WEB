@@ -81,6 +81,13 @@ def catalogo_archivos_extractor() -> dict[str, dict]:
 
 ##--------------------------------------
 
+def catalogo_archivos_iaas() -> dict[str, dict]:
+    """catalogos/archivos_iaas.json: {clave: {nombre, celdaPeriodo, periodo}} de los Excel de IAAS que dicen su periodo."""
+    return json.loads((_RUTA_MAPEO / "catalogos" / "archivos_iaas.json").read_text(encoding="utf-8"))
+
+
+##--------------------------------------
+
 def catalogo_festivos() -> dict[str, list[str]]:
     """catalogos/festivos.json: {año: ["AAAA-MM-DD"]} de dias no habiles (HOSP 09)."""
     catalogo = json.loads((_RUTA_MAPEO / "catalogos" / "festivos.json").read_text(encoding="utf-8"))

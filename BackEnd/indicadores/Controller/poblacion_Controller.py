@@ -29,10 +29,9 @@ async def archivo_poblacion(anio: str | None = None, payload: dict = Depends(sol
 async def subir_archivo_poblacion(
     archivo:     UploadFile = File(...),
     pesoArchivo: int        = Form(...),
-    anio:        str | None = Form(None),
     payload:     dict       = Depends(solo_roles(*GENERAN_INDICADORES)),
 ):
-    mensaje, datos = subir_poblacion(payload.get("sub"), archivo.filename, await archivo.read(), pesoArchivo, anio)
+    mensaje, datos = subir_poblacion(payload.get("sub"), archivo.filename, await archivo.read(), pesoArchivo)
     return ApiResponse(success=True, message=mensaje, data=datos)
 
 
