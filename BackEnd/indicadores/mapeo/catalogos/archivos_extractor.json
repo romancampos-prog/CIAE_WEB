@@ -47,6 +47,18 @@
         "nombreSugerido": "PARTE_II_{AAAA}.xlsx",
         "plataforma": "InfoSalud / SIMOC - Parte II"
     },
+    "REPORTE_INDOCE": {
+        "nombre": "Reporte de INDOCE",
+        "reportes": ["Reporte de la oportunidad en consultas de especialidades programadas"],
+        "nombreSugerido": "REPORTE_INDOCE_{MM}_{AAAA}.xls",
+        "instrucciones": "INDOCE → Oportunidad en consultas de especialidades programadas, de toda la delegación (un renglón por unidad, no por especialidad), del 26 del mes anterior al 25. Súbelo como se descarga, con su portada.",
+        "periodo": {
+            "diaInicial": 26,
+            "diaFinal": 25
+        },
+        "periodoEnPortada": true,
+        "plataforma": "INDOCE"
+    },
     "OPORTUNIDAD_IQ": {
         "nombre": "Oportunidad IQ (INDOQC)",
         "reportes": ["Oportunidad Intervenciones Quirúrgicas Realizadas"],

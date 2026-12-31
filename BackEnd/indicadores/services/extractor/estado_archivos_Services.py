@@ -29,6 +29,8 @@ def es_cifra_oficial(reporte: dict, mes: str) -> bool:
 
 def pide_confirmar_mes(catalogo: dict) -> bool:
     """El archivo no dice de que mes es (consulta por fechas o 'confirmarMes'): quien lo sube lo confirma."""
+    if catalogo.get("periodoEnPortada"):   # INDOCE: su periodo se valida solo
+        return False
     return bool(catalogo.get("periodo") or catalogo.get("confirmarMes"))
 
 

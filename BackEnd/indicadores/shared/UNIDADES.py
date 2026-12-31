@@ -30,6 +30,9 @@ CLAVE_HOSPITALES_NEONATAL_04 = _hospitales["CLAVE_HOSPITALES_NEONATAL_04"]
 # HOSP 08 (tabla de INDOQC) trae ademas la UMAA 55 Leon (cirugia ambulatoria), como el reporte oficial.
 CLAVE_HOSPITALES_HOSP_08 = _hospitales["CLAVE_HOSPITALES_HOSP_08"]
 
+# HOSP 03 (reporte de INDOCE) trae el HGZ 10 Guanajuato y la UMAA 55 Leon, como el reporte oficial.
+CLAVE_HOSPITALES_HOSP_03 = _hospitales["CLAVE_HOSPITALES_HOSP_03"]
+
 # HOSP 04 trae ademas el HGZ 10 Guanajuato, como el reporte oficial; sin la UMAA 55 (la ficha
 # excluye las UMAA) y sin la UMF 53 Leon, que sale del SIAIS y no del SUI 27.
 CLAVE_HOSPITALES_HOSP_04 = _hospitales["CLAVE_HOSPITALES_HOSP_04"]
@@ -46,6 +49,7 @@ CATALOGOS_UNIDADES = {
     "hospitales_neonatal_06": CLAVE_HOSPITALES_NEONATAL_06,
     "hospitales_neonatal_04": CLAVE_HOSPITALES_NEONATAL_04,
     "hospitales_hosp_08":     CLAVE_HOSPITALES_HOSP_08,
+    "hospitales_hosp_03":     CLAVE_HOSPITALES_HOSP_03,
     "hospitales_hosp_04":     CLAVE_HOSPITALES_HOSP_04,
     "hospitales_hosp_09":     CLAVE_HOSPITALES_HOSP_09,
 }
@@ -57,6 +61,7 @@ NOMBRE_AGRUPACION = {
     "hospitales_neonatal_06": _hospitales["nombreAgrupacion"],
     "hospitales_neonatal_04": _hospitales["nombreAgrupacion"],
     "hospitales_hosp_08":     _hospitales["nombreAgrupacion"],
+    "hospitales_hosp_03":     _hospitales["nombreAgrupacion"],
     "hospitales_hosp_04":     _hospitales["nombreAgrupacion"],
     "hospitales_hosp_09":     _hospitales["nombreAgrupacion"],
 }
