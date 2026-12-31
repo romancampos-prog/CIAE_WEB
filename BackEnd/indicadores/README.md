@@ -168,6 +168,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `extractor/conteo_por_unidad_Services.py` | Conteo por unidad (y por mes de nacimiento, Neonatal 04, o de una fecha de la fila, DM 05) |
 | `extractor/generar_todo_el_anio_Services.py` | Archivo con todos los meses (Parte II: HOSP 05, 06 y 07, `mesesEnElArchivo` en el mapeo): una subida genera cada mes cerrado |
 | `extractor/periodo_de_consulta_Services.py` | Fechas a consultar de cada mes para archivos que salen de una consulta por fechas (INDOQC, 26 al 25) |
+| `extractor/validar_periodo_portada_Services.py` | Rechaza un archivo cuya portada trae las fechas de otro mes (Reporte de INDOCE, HOSP 03; `periodoEnPortada` en el catálogo) |
 | `extractor/mes_repetido_Services.py` | Rechaza un archivo sin fecha (INDOQC) con las mismas cifras que otro mes guardado |
 | `extractor/reemplazo_con_admin_Services.py` | Volver a subir un mes ya cargado de un archivo sin fecha (INDOQC) pide la contraseña de un admin |
 | `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04. `sumarOcupacion` suma las horas de cirugía en horario diurno de días hábiles (HOSP 09, días del periodo en `dias_habiles_periodo_Services.py`) |

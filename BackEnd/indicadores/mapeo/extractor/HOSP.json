@@ -170,6 +170,64 @@
             "Bajo": ">= 46.0"
         }
     },
+    "HOSP 03": {
+        "nombreArchivoFinal": "HOSP 03",
+        "fechaModificacion": "30/12/2026",
+        "mostrarGenerar": true,
+        "mostrarGrafica": true,
+        "periodicidad": "Mensual - Mensual Acumulado",
+        "peridocidadGenerada": {
+            "mensual": true,
+            "mensualAcumulado": true
+        },
+        "informacion": {
+            "titulo": "HOSP 03 - Porcentaje de pacientes a quienes se les programa una consulta de Especialidad a los 20 días hábiles o menos a partir de su solicitud, en Unidades de Segundo o de Tercer Nivel de atención.",
+            "objetivo": "Determinar la oportunidad (<= 20 días hábiles) con la que se programa la consulta de Especialidad de primera vez en Unidades de Segundo o de Tercer Nivel de atención, para que en caso de que no exista oportunidad, poder establecer acciones de mejora.",
+            "descNum": "Total de pacientes con cita programada de primera vez a la consulta de especialidades en un plazo igual o menor a 20 días hábiles a partir de la fecha de solicitud en las Unidades de Segundo o de Tercer Nivel de atención.",
+            "descDen": "Total de pacientes referidos para programar una consulta de Especialidad de primera vez, a partir de la presentación de la solicitud en Unidades de Segundo o de Tercer Nivel de atención.",
+            "etiquetaNumerador": "citas a 20 días hábiles o menos",
+            "etiquetaDenominador": "solicitudes"
+        },
+        "reporte": {
+            "numerador": {
+                "fuente": "extractor",
+                "archivo": "REPORTE_INDOCE",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 12,
+                "agrupacion": "CLAVE PRESUPUESTAL",
+                "catalogoUnidades": "hospitales_hosp_03",
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "4A. SEMANA"
+                },
+                "segundoRenglon": "(<=20 días hábiles)"
+            },
+            "denominador": {
+                "fuente": "extractor",
+                "archivo": "REPORTE_INDOCE",
+                "modoExtraccion": "FILTRO_CONTEO",
+                "encabezado": 12,
+                "agrupacion": "CLAVE PRESUPUESTAL",
+                "catalogoUnidades": "hospitales_hosp_03",
+                "ceroEsSinDato": true,
+                "filtroColumna": {},
+                "sumarColumna": {
+                    "columna": "DENOMINADOR**"
+                },
+                "segundoRenglon": "(<=20 días hábiles)"
+            },
+            "operacion": {
+                "numerador": "numerador",
+                "denominador": "denominador",
+                "resultado": "round((numerador / denominador) * 100, 2)"
+            }
+        },
+        "semaforo": {
+            "Esperado": ">= 95.0 a <= 100",
+            "Medio": "> 78.0 a < 95.0",
+            "Bajo": "<= 78.0 o > 100"
+        }
+    },
     "HOSP 04": {
         "nombreArchivoFinal": "HOSP 04",
         "fechaModificacion": "11/12/2026",

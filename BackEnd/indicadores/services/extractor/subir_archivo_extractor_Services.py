@@ -35,6 +35,7 @@ from services.extractor.mes_repetido_Services import validar_que_no_repita_otro_
 from services.extractor.previo_permitido_Services import validar_semana, validar_sin_definitivo
 from services.extractor.reemplazo_con_admin_Services import exigir_admin_para_reemplazar
 from services.extractor.validar_fecha_de_corte_Services import validar_fecha_de_corte
+from services.extractor.validar_periodo_portada_Services import validar_periodo_portada
 from services.extractor.generar_todo_el_anio_Services import generar_todo_el_anio
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
 from shared.MESES import MESES_ESTANDAR, texto_del_mes
@@ -162,10 +163,12 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
     elif pide_confirmar_mes(ficha_archivo):
         exigir_admin_para_reemplazar(archivo, anio, mes, password)
 
-    # 4. Con fecha de corte en la portada (IFU), que no sea de otro periodo
+    # 4. Con fecha de corte (IFU) o periodo (INDOCE) en la portada, que no sea de otro mes
     lector = LectorExcel(contenido)
     if ficha_archivo.get("fechaDeCorte"):
         validar_fecha_de_corte(lector, ficha_archivo["fechaDeCorte"], anio, mes)
+    if ficha_archivo.get("periodoEnPortada"):
+        validar_periodo_portada(lector, ficha_archivo["periodo"], anio, mes, semana)
 
     # 5. Procesar cada indicador por su cuenta
     resultados = {}

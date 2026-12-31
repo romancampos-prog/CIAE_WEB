@@ -6,6 +6,7 @@ nombreColumna del mapeo para confirmar. FTP no pasa por aqui: sus reportes llega
 Usado en: services/iaas/*, services/extractor/*
 """
 import io
+import re
 
 import pandas as pd
 from openpyxl.utils import get_column_letter
@@ -91,16 +92,30 @@ class LectorExcel:
 
     ##--------------------------------------
 
-    def renglon_con_texto(self, texto: str, renglones: int = 30) -> str | None:
-        """La primera celda de la portada (los primeros renglones de cada hoja) que empieza con 'texto'."""
+    def _celda_de_portada(self, cumple, renglones: int = 30) -> str | None:
+        """La primera celda de texto de los primeros renglones de cada hoja que cumple la condicion."""
         for nombre in self._libro.sheet_names:
             portada = pd.read_excel(self._libro, sheet_name=nombre, header=None, nrows=renglones)
 
             for valor in portada.to_numpy().ravel():
-                if isinstance(valor, str) and valor.strip().lower().startswith(texto.lower()):
+                if isinstance(valor, str) and cumple(valor.strip()):
                     return valor.strip()
 
         return None
+
+
+    ##--------------------------------------
+
+    def renglon_con_texto(self, texto: str) -> str | None:
+        """La primera celda de la portada que empieza con 'texto'."""
+        return self._celda_de_portada(lambda valor: valor.lower().startswith(texto.lower()))
+
+
+    ##--------------------------------------
+
+    def celda_con_patron(self, patron: str) -> str | None:
+        """La primera celda de la portada que cumple completa la expresion regular 'patron'."""
+        return self._celda_de_portada(lambda valor: re.fullmatch(patron, valor) is not None)
 
 
     ##--------------------------------------
