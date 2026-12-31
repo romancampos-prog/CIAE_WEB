@@ -80,6 +80,8 @@
 /* El color de la familia como borde izquierdo de la tarjeta, igual que las tarjetas del panel */
 .ig-chart-card.gi-vista { border-left: 4px solid var(--ic, var(--marca)); }
 .gi-vista > *:not(.ig-chart-watermark) { position: relative; z-index: 1; }
+/* Una capa arriba de la gráfica: el menú de descarga se abre sobre ella y, si no, le quita los clics */
+.gi-vista > .gi-vista-encabezado { z-index: 2; }
 /* La marca de agua no debe competir con las franjas */
 .gi-vista .ig-chart-watermark { opacity: 0.05; }
 .gi-vista-encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
