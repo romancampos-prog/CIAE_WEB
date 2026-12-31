@@ -17,6 +17,7 @@ from services.iaas.catalogo_iaas_Services import unidades_del_indicador
 from services.iaas.estado_mes_iaas_Services import leer_mes_guardado_iaas, pendientes_del_mes
 from services.iaas.leer_excel_iaas_Services import validar_excel_unidad
 from services.iaas.numerador_denominador_iaas_Services import obtener_denominador_iaas01_unidad, obtener_numerador
+from services.iaas.validar_periodo_iaas_Services import validar_periodo_iaas
 from services.semaforo.color_semaforo_Services import semaforizar_unidades
 from shared.MESES import nombre_del_mes
 from shared.UNIDADES import UNIDADES_MENOS_20_CAMAS_IAAS
@@ -44,6 +45,7 @@ def completar_unidad_tardia(
     if not any(datos_sesion.values()):
         raise HTTPException(status_code=400, detail=f"No hay sesión guardada para {mes_nombre} {anio}. Genera el reporte completo primero.")
     if excel_unidad is not None and indicadores_seleccionados:
+        validar_periodo_iaas({unidad: excel_unidad}, anio, mes)
         validar_excel_unidad(excel_unidad, unidad, indicadores_seleccionados[0])
 
     # 3. Extracción: nuevo numerador/denominador de la unidad en cada indicador elegido (si no

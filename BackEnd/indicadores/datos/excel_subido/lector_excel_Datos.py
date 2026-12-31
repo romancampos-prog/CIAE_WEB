@@ -10,6 +10,7 @@ import re
 
 import pandas as pd
 from openpyxl.utils import get_column_letter
+from openpyxl.utils.cell import coordinate_from_string
 
 from compartido.extraccion_excel.columnas_excel import letra_a_numero
 
@@ -116,6 +117,22 @@ class LectorExcel:
     def celda_con_patron(self, patron: str) -> str | None:
         """La primera celda de la portada que cumple completa la expresion regular 'patron'."""
         return self._celda_de_portada(lambda valor: re.fullmatch(patron, valor) is not None)
+
+
+    ##--------------------------------------
+
+    def celda_en_cada_hoja(self, celda: str) -> list[tuple[str, str]]:
+        """[(hoja, texto)] de una celda fija ("A3") en cada hoja; texto vacio si la celda no trae nada."""
+        letra, fila = coordinate_from_string(celda)
+        columna = letra_a_numero(letra)
+        valores = []
+
+        for nombre in self._libro.sheet_names:
+            filas = pd.read_excel(self._libro, sheet_name=nombre, header=None, nrows=fila)
+            existe = len(filas) >= fila and filas.shape[1] > columna and pd.notna(filas.iloc[fila - 1, columna])
+            valores.append((nombre, str(filas.iloc[fila - 1, columna]).strip() if existe else ""))
+
+        return valores
 
 
     ##--------------------------------------

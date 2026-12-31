@@ -25,7 +25,6 @@ export interface AdvertenciasCarga {
   extras: string[];
   celdasVacias: Record<string, string[]>;
   alias_sugeridos: Record<string, string>;
-  advertenciaTitulo: string | null;
 }
 
 export type Severidad = 'critico' | 'advertencia';

@@ -17,6 +17,7 @@ from services.iaas.catalogo_iaas_Services import INDICADORES_IAAS, unidades_del_
 from services.iaas.conservar_guardado_iaas_Services import conservar_guardado
 from services.iaas.estado_mes_iaas_Services import leer_mes_guardado_iaas, pendientes_del_mes
 from services.iaas.numerador_denominador_iaas_Services import obtener_denominador_iaas01, obtener_numerador
+from services.iaas.validar_periodo_iaas_Services import validar_periodo_iaas
 from services.semaforo.color_semaforo_Services import semaforizar_unidades
 from shared.MESES import nombre_del_mes
 from shared.UNIDADES import UNIDADES_MENOS_20_CAMAS_IAAS
@@ -40,6 +41,8 @@ def generar_iaas(
         validar_archivo_subido(excel_denominador_iaas01, peso_denominador_iaas01, etiqueta="Archivo del denominador")
 
     numerador_por_unidad = dict(archivos_numerador)
+    validar_periodo_iaas(numerador_por_unidad, anio, mes)
+
     # {indicador: {unidad: valor}}; un denominador vacio/0 cuenta como "sin capturar", no como cero real
     denominador_capturado: DenominadoresCapturados = json.loads(denominador) if denominador else {}
 

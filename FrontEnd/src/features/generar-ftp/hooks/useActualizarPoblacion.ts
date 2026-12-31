@@ -21,7 +21,7 @@ export function useActualizarPoblacion() {
   const [mensaje, setMensaje]           = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
   const [fase, setFase]                 = useState<'upload' | 'recalcular'>('upload');
   const [advertencias, setAdvertencias] = useState<AdvertenciasCarga | null>(null);
-  // Mes/año detectado en el Excel subido: desde ahí se recalcula.
+  // Mes/año que dice el Excel subido: en ese año se guardó y desde ese mes se recalcula.
   const [periodo, setPeriodo]           = useState<{ mes: string; anio: number } | null>(null);
 
   const subida = useMutation({
@@ -30,7 +30,7 @@ export function useActualizarPoblacion() {
     onSuccess: (datos) => {
       clienteConsultas.invalidateQueries({ queryKey: CLAVE_POBLACION_ACTUAL });
       const { mes_detectado: mesDetectado, anio_detectado: anioDetectado } = datos;
-      setPeriodo(mesDetectado && anioDetectado ? { mes: mesDetectado, anio: anioDetectado } : null);
+      setPeriodo({ mes: mesDetectado, anio: anioDetectado });
 
       const celdasVacias: Record<string, string[]> = {};
       (datos.errores_datos ?? []).forEach(({ unidad, grupo, columna }) => {
@@ -40,11 +40,10 @@ export function useActualizarPoblacion() {
       const noEncontradas = datos.no_encontradas ?? [];
       const extras = datos.extras ?? [];
       const alias = datos.alias_sugeridos ?? {};
-      const textoPeriodo = mesDetectado && anioDetectado ? ` (${mesDetectado} ${anioDetectado})` : '';
-      setMensaje({ tipo: 'exito', texto: `${datos.unidades ? `${datos.unidades} unidades` : 'Archivo'} procesado correctamente${textoPeriodo}.` });
+      setMensaje({ tipo: 'exito', texto: `${datos.unidades ? `${datos.unidades} unidades` : 'Archivo'} procesado correctamente (${mesDetectado} ${anioDetectado}).` });
       setAdvertencias(
-        noEncontradas.length || extras.length || datos.errores_datos?.length || Object.keys(alias).length || datos.advertencia_titulo
-          ? { no_encontradas: noEncontradas, extras, celdasVacias, alias_sugeridos: alias, advertenciaTitulo: datos.advertencia_titulo }
+        noEncontradas.length || extras.length || datos.errores_datos?.length || Object.keys(alias).length
+          ? { no_encontradas: noEncontradas, extras, celdasVacias, alias_sugeridos: alias }
           : null
       );
       setArchivo(null);
@@ -54,7 +53,7 @@ export function useActualizarPoblacion() {
   });
 
   const recalculo = useMutation({
-    mutationFn: () => poblacionApi.recalcular(ANO_ACTIVO),
+    mutationFn: () => poblacionApi.recalcular(String(periodo?.anio ?? ANO_ACTIVO)),
     onError: () => setMensaje({ tipo: 'error', texto: 'Error al recalcular los reportes.' }),
   });
 

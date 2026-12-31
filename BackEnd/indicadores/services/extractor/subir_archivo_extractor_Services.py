@@ -19,7 +19,7 @@ from datos.lectura_mapeo.mapeo_indicadores_Datos import catalogo_archivos_extrac
 from datos.lectura_mapeo.mapeo_por_modulo_Datos import cargar_indicador_extractor
 from schemas.model.mapeo_extractor_Model import FuenteExtractor
 from services.extractor.catalogo_extractor_Services import (
-    ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, indicadores_extractor, tiene_desfase,
+    ANUALIZADO, archivo_denominador_aparte, archivos_del_indicador, columnas_periodo, indicadores_extractor, tiene_desfase,
     trae_todo_el_anio, usa_censo_dm,
 )
 from compartido.auditoria_Services import registrar
@@ -35,6 +35,7 @@ from services.extractor.mes_repetido_Services import validar_que_no_repita_otro_
 from services.extractor.previo_permitido_Services import validar_semana, validar_sin_definitivo
 from services.extractor.reemplazo_con_admin_Services import exigir_admin_para_reemplazar
 from services.extractor.validar_fecha_de_corte_Services import validar_fecha_de_corte
+from services.extractor.validar_fecha_por_renglon_Services import validar_fecha_por_renglon
 from services.extractor.validar_periodo_portada_Services import validar_periodo_portada
 from services.extractor.generar_todo_el_anio_Services import generar_todo_el_anio
 from services.extractor.valor_por_unidad_Services import valor_por_unidad
@@ -128,12 +129,14 @@ def validar_mes(mes: str) -> None:
 ##--------------------------------------
 
 def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_archivo: str, contenido: bytes, peso: int,
-                            archivo: str, password: str = "", semana: int | None = None) -> tuple[str, dict]:
+                            archivo: str, password: str = "", semana: int | None = None,
+                            guardar_incompleto: bool = False) -> tuple[str, dict]:
     """
     Endpoint de subir el Excel de un mes de un archivo base: se procesa para los
     indicadores que el mapeo le asigna a ESE archivo, leyendo cada hoja una sola vez. Si uno
     falla, los demas se guardan igual (su resultado trae "error" en vez de los conteos).
     semana: el mes no ha cerrado y el archivo es el avance de esa semana; None = es el definitivo.
+    guardar_incompleto: el usuario ya confirmo que es el definitivo aunque no llegue al cierre.
     """
 
     # 1. Validar el mes y el archivo subido
@@ -163,12 +166,15 @@ def generar_archivo_mensual(usuario: str | None, anio: int, mes: str, nombre_arc
     elif pide_confirmar_mes(ficha_archivo):
         exigir_admin_para_reemplazar(archivo, anio, mes, password)
 
-    # 4. Con fecha de corte (IFU) o periodo (INDOCE) en la portada, que no sea de otro mes
+    # 4. Que diga de que mes es y no sea de otro: por la fecha de corte (IFU) o el periodo (INDOCE)
+    #    de la portada, o por las columnas de mes y año (los demas del Extractor)
     lector = LectorExcel(contenido)
     if ficha_archivo.get("fechaDeCorte"):
         validar_fecha_de_corte(lector, ficha_archivo["fechaDeCorte"], anio, mes)
     if ficha_archivo.get("periodoEnPortada"):
         validar_periodo_portada(lector, ficha_archivo["periodo"], anio, mes, semana)
+    if ficha_archivo.get("fechaPorRenglon"):
+        validar_fecha_por_renglon(lector, ficha_archivo["fechaPorRenglon"], columnas_periodo(archivo), anio, mes, semana, guardar_incompleto)
 
     # 5. Procesar cada indicador por su cuenta
     resultados = {}

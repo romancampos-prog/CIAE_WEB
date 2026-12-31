@@ -41,7 +41,8 @@ mapeo/
 ├── sin_generar/  {FAMILIA}.json   todavía no se automatizan (solo ficha y semáforo)
 ├── catalogos/
 │   ├── familias.json              nombre, ícono y color de cada familia
-│   └── archivos_extractor.json    nombre legible de cada archivo del Extractor
+│   ├── archivos_extractor.json    nombre legible de cada archivo del Extractor
+│   └── archivos_iaas.json         celda y días del periodo del Excel de infecciones
 │   (el mapa del FTP ya no está aquí: BackEnd/compartido/ftp_imss/catalogo_ftp.json)
 ├── unidades/
 │   ├── ftp.json                   las 46 UMF: carpeta en el FTP, nombre y clave
@@ -532,6 +533,8 @@ uno**. Se suma a lo anterior (además de cumplir `filtroColumna` y los grupos).
 | `sumarColumna` | Extractor (`FILTRO_CONTEO`) | `{"columna", "multiplicarPorHorasDelMes"}`: en vez de contar filas, suma la columna (por **nombre**, así no importa si cambia de letra) y la multiplica por días × 24. `"ANTERIOR"` = días del mes anterior (lo que hace el oficial de HOSP 01: marzo usa los 28 de febrero), `"MISMO"` = días del mes. HOSP 01: camas `60202` del IFU = horas cama. con `"columnas": [...]` suma varias (HOSP 04: los consultorios de especialidad del IFU, sin multiplicar). HOSP 04 pone además `operacion.denominador: "diasHabilesDelPeriodo"`: por unidad guarda numerador = consultas / consultorios y denominador = días hábiles del periodo 26→25 (como el oficial), y su TOTAL_OOAD es total de consultas / total de consultorios (`promedio_diario_por_consultorio_Services`). `"multiplicarPorDiasHabiles": N` (fijo) y `"multiplicarPorHorasPorDiaHabil"` (HOSP 09) siguen existiendo | — |
 | `nombreArchivo` | IAAS | Etiqueta del archivo para la ficha técnica | — |
 | `periodoEnPortada` | `catalogos/archivos_extractor.json` | `true` = la portada del archivo dice sus fechas (`26/12/2025 - 25/01/2026`): deben ser las de `periodo` para el mes elegido; el avance de una semana puede terminar antes. Por eso no pide confirmar el mes. Reporte de INDOCE (HOSP 03) | — |
+| `fechaPorRenglon` | `catalogos/archivos_extractor.json` | `{"columna", "diaDeCierre"}`: el archivo trae mes y año en columnas (`columnasPeriodo`), así que sin ellos se rechaza; `columna` es la fecha de cada caso y, si el definitivo no llega al `diaDeCierre` (25; 31 = último día del mes, Defunciones), pide confirmarlo | — |
+| `celdaPeriodo` | `catalogos/archivos_iaas.json` | Celda del Excel de IAAS que dice su periodo (`A3`: `Periodo 26-04-2026 - 25-05-2026`); debe ser el del mes que se genera | `"A3"` |
 | `usarElUltimo` | `catalogos/archivos_extractor.json` | Archivo que sale tarde (IFU): si un mes no tiene el suyo, se calcula con el del último mes anterior que sí lo tenga (ajustado a los días de este mes) y el Excel lo dice; al subir el suyo se recalcula | — |
 
 ---

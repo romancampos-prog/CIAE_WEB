@@ -46,8 +46,9 @@ export const extractorApi = {
    * Sube el Excel crudo de un mes y lo procesa para todos los indicadores que lo usan.
    * archivoBase (SUI_13, EGRESOS_TOCO...) decide qué indicadores se procesan.
    * semana: el mes no ha cerrado y es el avance de esa semana; null = es el definitivo.
+   * guardarIncompleto: ya se confirmó que es el definitivo aunque no llegue al cierre (el backend respondió 409).
    */
-  async subirArchivoMensual(anio: number, mes: string, archivo: File, archivoBase: string, password: string, semana: number | null): Promise<ResultadoPorIndicador> {
+  async subirArchivoMensual(anio: number, mes: string, archivo: File, archivoBase: string, password: string, semana: number | null, guardarIncompleto: boolean): Promise<ResultadoPorIndicador> {
     const form = new FormData();
     form.append('anio', String(anio));
     form.append('mes', mes);
@@ -56,6 +57,7 @@ export const extractorApi = {
     form.append('archivoBase', archivoBase);
     if (password) form.append('password', password);
     if (semana !== null) form.append('semana', String(semana));
+    if (guardarIncompleto) form.append('guardarIncompleto', 'true');
     const { data } = await api.post<ResultadoPorIndicador>('/Indicadores/extractor/generar', form);
     return data;
   },

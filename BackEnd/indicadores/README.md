@@ -106,7 +106,7 @@ modo (`modos_por_posicion/`, `modos_por_filtro/`), compartida con epidemiología
 
 El FTP ya no está en `datos/`: vive en `BackEnd/compartido/ftp_imss/` porque también lo usa epidemiología
 (`conexion_ftp_Datos`, `navegacion_ftp_Datos` con el diagnóstico de rutas, `catalogo_reportes_ftp_Datos`
-que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, listar y elegir el del periodo).
+que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad y listar; `elegir_reporte_Services`: el del mes pedido).
 
 ### services/calculo/, semaforo/, reporte_guardado/ (lo que usan los tres módulos)
 
@@ -158,6 +158,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `iaas/catalogo_iaas_Services.py` | Los 6 indicadores IAAS y qué unidades lleva cada uno |
 | `iaas/pagina_generar_iaas_Services.py` | Indicadores y unidades de la página Generar IAAS |
 | `iaas/leer_excel_iaas_Services.py` | Lee y valida el Excel de una unidad (hoja, encabezados, columna E) |
+| `iaas/validar_periodo_iaas_Services.py` | Rechaza el Excel de infecciones de otro mes o sin fecha (celda A3, `catalogos/archivos_iaas.json`) |
 | `iaas/numerador_denominador_iaas_Services.py` | Numerador por unidad y denominador de IAAS 01 |
 | `iaas/estado_mes_iaas_Services.py` | Lo guardado del mes, pendientes y meses generados |
 | `iaas/generar_mes_iaas_Services.py` | Generar los 6 IAAS del mes |
@@ -169,6 +170,7 @@ que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, 
 | `extractor/generar_todo_el_anio_Services.py` | Archivo con todos los meses (Parte II: HOSP 05, 06 y 07, `mesesEnElArchivo` en el mapeo): una subida genera cada mes cerrado |
 | `extractor/periodo_de_consulta_Services.py` | Fechas a consultar de cada mes para archivos que salen de una consulta por fechas (INDOQC, 26 al 25) |
 | `extractor/validar_periodo_portada_Services.py` | Rechaza un archivo cuya portada trae las fechas de otro mes (Reporte de INDOCE, HOSP 03; `periodoEnPortada` en el catálogo) |
+| `extractor/validar_fecha_por_renglon_Services.py` | Rechaza un archivo que no dice de qué mes es y pide confirmar el definitivo que no llega al cierre (`fechaPorRenglon` en el catálogo) |
 | `extractor/mes_repetido_Services.py` | Rechaza un archivo sin fecha (INDOQC) con las mismas cifras que otro mes guardado |
 | `extractor/reemplazo_con_admin_Services.py` | Volver a subir un mes ya cargado de un archivo sin fecha (INDOQC) pide la contraseña de un admin |
 | `extractor/valor_por_unidad_Services.py` | Lo que aporta cada unidad: conteo de filas, suma de horas (`sumarHorasEntre`) o suma de una o varias columnas × horas del mes o días hábiles fijos (`sumarColumna`, camas o consultorios del IFU) — HOSP 01, HOSP 04. `sumarOcupacion` suma las horas de cirugía en horario diurno de días hábiles (HOSP 09, días del periodo en `dias_habiles_periodo_Services.py`) |
@@ -401,7 +403,7 @@ del FTP no congela el servidor.
    FTP hoy **no** escribe en `auditoria.log` (los otros módulos sí).
 
 Tipos de error ("restricciones") que puede devolver: `RUTA_INVALIDA`, `ARCHIVO_NO_ENCONTRADO`,
-`ARCHIVO_DUPLICADO`, `HOJA_NO_ENCONTRADA`, `ETIQUETA_NO_ENCONTRADA`, `SERVICIO_NO_APLICA`,
+`ARCHIVO_DUPLICADO`, `FECHA_INCORRECTA`, `HOJA_NO_ENCONTRADA`, `ETIQUETA_NO_ENCONTRADA`, `SERVICIO_NO_APLICA`,
 `ARCHIVO_VACIO`, `VALOR_NULO` (se usó 0), `DESCARGA_FALLIDA`, `PB_JSON_ERROR`,
 `CALCULO_FALLIDO`, y `CONEXION` si no se pudo entrar al FTP.
 
@@ -419,7 +421,8 @@ Tipos de error ("restricciones") que puede devolver: `RUTA_INVALIDA`, `ARCHIVO_N
 1. `POST /ftp/poblacion/subir` (`poblacion/archivo_poblacion_Services.subir_poblacion`, que lee con `datos/excel_subido/excel_poblacion_Datos.py`): lee el Excel nacional
    con `mapeo/POBLACION.json`, se queda con las filas de **Guanajuato**, valida que las
    columnas de edad sean las esperadas, traduce nombres de unidad con `alias`, detecta
-   "Mes Año" del título y guarda `POBLACION_{año}.json` (año del formulario o el actual).
+   "Mes Año" del título y guarda `POBLACION_{año}.json` (el año del título;
+   si el título no trae mes y año se rechaza y se dice en qué celda se lee).
    Responde unidades no encontradas, sobrantes, celdas vacías y alias sugeridos.
 2. `POST /ftp/poblacion/recalcular` (`poblacion/recalcular_poblacion_Services.recalcular_poblacion`): **no se dispara solo** al subir.
    - Indicadores FTP con denominador de población: recalcula los meses guardados **desde el
@@ -493,6 +496,10 @@ Excel y sube **un archivo a la vez**. **Servicio:** `services/extractor/subir_ar
    guardan igual y su resultado trae `"error"`. Si fallan todos, responde 422. Cada hoja se lee
    una sola vez aunque la usen varios indicadores (`LectorExcel`). Antes de contar se valida
    que el mes/año más repetido en las columnas `columnasPeriodo` sea el declarado.
+   Antes, `validar_fecha_por_renglon` (los archivos con `fechaPorRenglon` en `archivos_extractor.json`)
+   rechaza el que no trae mes y año (columna vacía, con otro dato o que no está), diciendo en qué columna
+   se leen; y si el **definitivo** no llega al `diaDeCierre`, responde **409** y solo se guarda si el
+   usuario lo confirma (`guardarIncompleto`).
 4. **Auditoría** y mensaje (`"Junio 2026 procesado para EH 03, DM 04 (corte generado)"`).
 
 Lo que pasa en el paso 3 depende de la **periodicidad** del mapeo:
@@ -677,6 +684,8 @@ está claro en el código y conviene revisarlo.
 | "o" entre condiciones | MT 04 (`filtroAlternativas`) | Parto con método **o** aborto con método; además excluye régimen `ND` con `SUFIJO` |
 | Código en cualquier diagnóstico / exclusión | MT 03, Neonatal 06 (`filtroGrupoColumnas`) | `CUALQUIERA` para incluir, `NINGUNA` para excluir (códigos O00-O08 en MT 03; P36-P39 en Neonatal 06) |
 | Número escrito como texto | Extractor e IAAS | Las columnas de un `RANGO` se convierten a número; si no traen ninguno, se rechaza el archivo |
+| Archivo de otro mes o sin fecha | IAAS | El Excel de infecciones dice su periodo en la celda A3 (`catalogos/archivos_iaas.json`): si no es el del mes, o viene vacía, no se guarda nada (`validar_periodo_iaas`) |
+| Año de la población | Población | Se guarda en `POBLACION_{año}.json` con el año del título del Excel (fila 7), no con el del día en que se sube; sin mes y año en el título se rechaza |
 | Archivo de otro mes | Extractor | Se compara el mes/año más repetido de `columnasPeriodo` contra lo declarado |
 | Excel de otra unidad | IAAS | La columna E debe ser la unidad declarada (acepta `HGSZ` = `HGS`) |
 | Unidad que no aparece en el Excel de días paciente | IAAS 01 | Al generar el mes = 0 (el Excel global sí se subió); al completar una unidad tardía = sin dato (Gris) |
@@ -691,7 +700,8 @@ está claro en el código y conviene revisarlo.
 | Carpeta del FTP ≠ clave de la unidad | Salvatierra: carpeta `11130220 UMFH 08` (empieza con 111302) pero su clave en `CLAVE_UNIDADES_F` es `111303`. Por eso PB02 se busca con la clave del catálogo, no con la carpeta (`_CLAVE_POR_UNIDAD`) |
 | Carpeta semanal ≠ carpeta definitiva | `UNIDADES_PREVIOS` usa `11050602 HGSMF 2` y `11090220 UMFH 6`; `UNIDADES_FINALES` usa `HGZMF 02` y `UMFH 06` |
 | Nombres distintos entre fuentes | Población: `alias` en `POBLACION.json` (ej. `"hgzmf 2 irapuato"` → `"HGSMF 2 IRAPUATO"`). IAAS: `HGSZ`/`HGSZMF` se unifica a `HGS`/`HGSMF` (`UNIDADES.alias_hgsz`) |
-| Archivo duplicado en el FTP | Si hay más de un archivo con el mismo prefijo, se usa el que termina con el **periodo del mes** (`periodoEnNombre` de `compartido/ftp_imss/catalogo_ftp.json`: junio 2026 → `...052026062026`); si ninguno lo trae, el primero que lista el servidor. Igual se avisa `ARCHIVO_DUPLICADO` |
+| Archivo duplicado en el FTP | Si hay más de un archivo del mismo reporte se revisa la fecha de todos (`compartido/ftp_imss/elegir_reporte_Services.py`): se usa el del mes pedido y `ARCHIVO_DUPLICADO` dice cuál borrar. Si varios son del mes, el que termina con el periodo (`periodoEnNombre` de `catalogo_ftp.json`: junio 2026 → `...052026062026`) y, si no, el que se subió al último. Si ninguno es del mes sale solo `FECHA_INCORRECTA` |
+| Fecha dentro del archivo | Antes de extraer se revisa la fecha que trae el reporte por dentro (`fechaEnArchivo` de `compartido/ftp_imss/catalogo_ftp.json`: hoja, celdas y tipo). `corte` = del 26 al 25, estricto; `mes` = mes y año; `anio` = solo el año (CIP01 revisa además el mes en el nombre del archivo, `mesEnNombre`). Si no es la del mes, la unidad no se extrae y sale `FECHA_INCORRECTA`. PB02 no se valida (pirámide anual) |
 | Población solo para el Extractor | Hoy ningún indicador de FTP tiene `poblacionInfoSalud`; el recálculo por población solo cambia los cortes de EH 03/DM 04 |
 
 ### Pendientes que no están en el mapeo

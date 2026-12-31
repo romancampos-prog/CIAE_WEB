@@ -95,14 +95,6 @@ const ModalPoblacion = ({ onClose, archivoActual }: Props) => {
 
                         {advertencias && (
                             <div className="mpob-advertencias">
-                                {advertencias.advertenciaTitulo && (
-                                    <div className="mpob-adv-bloque mpob-adv-bloque--celdas">
-                                        <p className="mpob-adv-titulo mpob-adv-titulo--celdas">
-                                            ⚠ No se pudo confirmar el período del archivo
-                                        </p>
-                                        <p className="mpob-adv-lista">{advertencias.advertenciaTitulo}</p>
-                                    </div>
-                                )}
                                 {advertencias.no_encontradas.length > 0 && (
                                     <div className="mpob-adv-bloque">
                                         <p className="mpob-adv-titulo">
@@ -175,19 +167,9 @@ const ModalPoblacion = ({ onClose, archivoActual }: Props) => {
                                     <div>
                                         <p className="mpob-recalc-title">¿Actualizar todos los reportes?</p>
                                         <p className="mpob-recalc-desc">
-                                            {periodo ? (
-                                                <>
-                                                    Se recalcularán los meses de <strong>{periodo.mes} {periodo.anio} en adelante</strong> de
-                                                    los indicadores que dependen de la población — los meses anteriores a esa
-                                                    fecha conservan el valor que ya tenían, no se tocan.
-                                                </>
-                                            ) : (
-                                                <>
-                                                    Se recalcularán todos los meses ya generados de los indicadores
-                                                    que dependen de la población <strong>({ANO_ACTIVO})</strong>,
-                                                    usando los nuevos valores que acabas de subir.
-                                                </>
-                                            )}
+                                            Se recalcularán los meses de <strong>{periodo?.mes} {periodo?.anio} en adelante</strong> de
+                                            los indicadores que dependen de la población — los meses anteriores a esa
+                                            fecha conservan el valor que ya tenían, no se tocan.
                                         </p>
                                     </div>
                                 </div>
