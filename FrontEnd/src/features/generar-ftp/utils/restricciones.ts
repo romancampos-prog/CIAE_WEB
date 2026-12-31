@@ -5,6 +5,7 @@ import type { CasoError, GrupoCasos, Severidad } from '@/types/pantallas/generar
 export const SEVERIDAD: Record<string, Severidad> = {
   RUTA_INVALIDA:          'critico',
   ARCHIVO_NO_ENCONTRADO:  'critico',
+  FECHA_INCORRECTA:       'critico',
   HOJA_NO_ENCONTRADA:     'critico',
   ETIQUETA_NO_ENCONTRADA: 'critico',
   ARCHIVO_VACIO:          'critico',
@@ -21,6 +22,7 @@ export const LABEL_RUTA: Record<string, string> = {
   CALCULO_FALLIDO:        'Detalle del error',
   PB_JSON_ERROR:          'Detalle del error',
   ARCHIVO_VACIO:          'Detalle',
+  FECHA_INCORRECTA:       'Detalle',
   HOJA_NO_ENCONTRADA:     'Detalle',
   DESCARGA_FALLIDA:       'Detalle',
   SERVICIO_NO_APLICA:     'Detalle',

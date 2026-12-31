@@ -11,6 +11,7 @@ import pandas as pd
 
 from compartido.extraccion_excel.motor_extraccion_Services import extraer
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import es_de_piramides
+from compartido.ftp_imss.fecha_reporte_Services import revisar_fecha_del_archivo
 from compartido.ftp_imss.navegacion_ftp_Datos import descargar_archivo, navegar_alguna_ruta
 from compartido.ftp_imss.reportes_siais_ftp_Datos import elegir_archivo_del_periodo, listar_reportes, rutas_de_la_unidad
 from schemas.model.generacion_ftp_Model import LogErrores
@@ -112,7 +113,16 @@ def extraer_reporte_de_unidades(
                 continue
 
             archivo = elegir_archivo_del_periodo(archivos, ano, mes)
-            valores, id_error, mensaje = extraer_lados_del_excel(descargar_archivo(ftp, archivo), detalles_por_lado, mes, columnas_por_mes)
+            buffer = descargar_archivo(ftp, archivo)
+
+            # Un archivo con fecha de otro periodo no se extrae: guardaria datos que no son del mes
+            fecha_incorrecta = revisar_fecha_del_archivo(reporte, buffer.getvalue(), ano, mes)
+            if fecha_incorrecta:
+                registrar_error(log, "FECHA_INCORRECTA", unidad, reporte, f"{carpeta}/{archivo} · {fecha_incorrecta}")
+                valores_por_unidad[unidad] = None
+                continue
+
+            valores, id_error, mensaje = extraer_lados_del_excel(buffer, detalles_por_lado, mes, columnas_por_mes)
             valores_por_unidad[unidad] = valores
 
             if id_error:

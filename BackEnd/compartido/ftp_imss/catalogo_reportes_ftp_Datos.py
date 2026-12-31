@@ -14,6 +14,7 @@ _CATALOGO = json.loads(_RUTA_CATALOGO.read_text(encoding="utf-8"))
 RUTAS             = _CATALOGO["rutas"]
 PERIODO_EN_NOMBRE = _CATALOGO["periodoEnNombre"]
 CARPETAS          = _CATALOGO["carpetas"]
+FECHA_EN_ARCHIVO  = _CATALOGO["fechaEnArchivo"]
 
 # {codigo: carpeta del catalogo}, ej. "CP03" -> "Salud Pública"
 _CARPETA_POR_REPORTE: dict[str, str] = {

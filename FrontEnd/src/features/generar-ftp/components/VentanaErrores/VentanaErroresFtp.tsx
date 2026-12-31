@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { textoPorFamilia } from '@/utils/agruparPorFamilia';
 import type { ErrorExtraccion, Restricciones } from '@/types/api/indicadores/ftp';
 import type { CasoError, GrupoCasos } from '@/types/pantallas/generarFtp';
-import { IconoAlerta, IconoArchivo, IconoBuscar, IconoCapas, IconoCarpeta, IconoCerrar, IconoCopiar, IconoDocumento, IconoError, IconoInfo, IconoListaBarras, IconoPalomita } from '@/components/icons';
+import { IconoAlerta, IconoArchivo, IconoBuscar, IconoCalendario, IconoCapas, IconoCarpeta, IconoCerrar, IconoCopiar, IconoDocumento, IconoError, IconoInfo, IconoListaBarras, IconoPalomita } from '@/components/icons';
 import { SEVERIDAD, agruparCasos, agruparPorOrigen, diferenciaDeNombres, parteComunDeRutas, partirRutaError } from '@/features/generar-ftp/utils/restricciones';
 import './ventanaErrores.css';
 
@@ -30,6 +30,7 @@ const ICONO_TIPO: Record<string, ReactNode> = {
   RUTA_INVALIDA:          <IconoCarpeta tamano={16} />,
   ARCHIVO_NO_ENCONTRADO:  <IconoArchivo tamano={16} />,
   ARCHIVO_DUPLICADO:      <IconoArchivo tamano={16} />,
+  FECHA_INCORRECTA:       <IconoCalendario tamano={16} />,
   HOJA_NO_ENCONTRADA:     <IconoDocumento tamano={16} />,
   ETIQUETA_NO_ENCONTRADA: <IconoListaBarras tamano={16} />,
   SERVICIO_NO_APLICA:     <IconoInfo tamano={16} />,
