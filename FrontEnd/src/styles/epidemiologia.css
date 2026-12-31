@@ -297,9 +297,10 @@
   }
 
   /* Toast "Último reporte generado" — quedaba muy grande en mobile con
-     su ancho fijo de 320px; se achica y se acomoda a cualquier pantalla. */
+     su ancho fijo de 320px; se achica y se acomoda a cualquier pantalla.
+     Va debajo del TopBar: encima le quitaba los clics a «Volver» y a modo oscuro. */
   .epi-toast {
-    top: 0.75rem !important; right: 0.75rem !important; left: 0.75rem !important;
+    top: 4.5rem !important; right: 0.75rem !important; left: 0.75rem !important;
     width: auto !important;
   }
   .epi-toast-content { padding: 0.625rem 0.75rem !important; gap: 0.5rem !important; }
