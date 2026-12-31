@@ -11,8 +11,9 @@ import pandas as pd
 
 from compartido.extraccion_excel.motor_extraccion_Services import extraer
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import es_de_piramides
-from compartido.ftp_imss.navegacion_ftp_Datos import descargar_archivo, navegar_alguna_ruta
-from compartido.ftp_imss.reportes_siais_ftp_Datos import elegir_archivo_del_periodo, listar_reportes, rutas_de_la_unidad
+from compartido.ftp_imss.elegir_reporte_Services import descargar_reporte_del_mes
+from compartido.ftp_imss.navegacion_ftp_Datos import navegar_alguna_ruta
+from compartido.ftp_imss.reportes_siais_ftp_Datos import listar_reportes, rutas_de_la_unidad
 from schemas.model.generacion_ftp_Model import LogErrores
 from services.ftp.errores_extraccion_ftp_Services import registrar_error
 from shared.UNIDADES import CLAVE_UNIDADES_F, NOMBREUNIDADESARCHIVO, UNIDADES_FINALES, UNIDADES_PREVIOS
@@ -103,16 +104,24 @@ def extraer_reporte_de_unidades(
 
             archivos = listar_reportes(ftp, reporte, clave)
 
-            if len(archivos) > 1:
-                registrar_error(log, "ARCHIVO_DUPLICADO", unidad, reporte, carpeta)
-
             if not archivos:
                 registrar_error(log, "ARCHIVO_NO_ENCONTRADO", unidad, reporte, carpeta)
                 valores_por_unidad[unidad] = None
                 continue
 
-            archivo = elegir_archivo_del_periodo(archivos, ano, mes)
-            valores, id_error, mensaje = extraer_lados_del_excel(descargar_archivo(ftp, archivo), detalles_por_lado, mes, columnas_por_mes)
+            elegido = descargar_reporte_del_mes(ftp, reporte, archivos, ano, mes)
+
+            # Un archivo con fecha de otro periodo no se extrae: guardaria datos que no son del mes
+            if elegido.contenido is None:
+                for archivo, motivo in elegido.rechazados:
+                    registrar_error(log, "FECHA_INCORRECTA", unidad, reporte, f"{carpeta}/{archivo} · {motivo}")
+                valores_por_unidad[unidad] = None
+                continue
+
+            if elegido.aviso_duplicado:
+                registrar_error(log, "ARCHIVO_DUPLICADO", unidad, reporte, f"{carpeta} · {elegido.aviso_duplicado}")
+
+            valores, id_error, mensaje = extraer_lados_del_excel(elegido.contenido, detalles_por_lado, mes, columnas_por_mes)
             valores_por_unidad[unidad] = valores
 
             if id_error:

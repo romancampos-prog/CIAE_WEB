@@ -106,7 +106,7 @@ modo (`modos_por_posicion/`, `modos_por_filtro/`), compartida con epidemiología
 
 El FTP ya no está en `datos/`: vive en `BackEnd/compartido/ftp_imss/` porque también lo usa epidemiología
 (`conexion_ftp_Datos`, `navegacion_ftp_Datos` con el diagnóstico de rutas, `catalogo_reportes_ftp_Datos`
-que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad, listar y elegir el del periodo).
+que lee `catalogo_ftp.json` y `reportes_siais_ftp_Datos`: rutas de cada unidad y listar; `elegir_reporte_Services`: el del mes pedido).
 
 ### services/calculo/, semaforo/, reporte_guardado/ (lo que usan los tres módulos)
 
@@ -403,7 +403,7 @@ del FTP no congela el servidor.
    FTP hoy **no** escribe en `auditoria.log` (los otros módulos sí).
 
 Tipos de error ("restricciones") que puede devolver: `RUTA_INVALIDA`, `ARCHIVO_NO_ENCONTRADO`,
-`ARCHIVO_DUPLICADO`, `HOJA_NO_ENCONTRADA`, `ETIQUETA_NO_ENCONTRADA`, `SERVICIO_NO_APLICA`,
+`ARCHIVO_DUPLICADO`, `FECHA_INCORRECTA`, `HOJA_NO_ENCONTRADA`, `ETIQUETA_NO_ENCONTRADA`, `SERVICIO_NO_APLICA`,
 `ARCHIVO_VACIO`, `VALOR_NULO` (se usó 0), `DESCARGA_FALLIDA`, `PB_JSON_ERROR`,
 `CALCULO_FALLIDO`, y `CONEXION` si no se pudo entrar al FTP.
 
@@ -700,7 +700,8 @@ está claro en el código y conviene revisarlo.
 | Carpeta del FTP ≠ clave de la unidad | Salvatierra: carpeta `11130220 UMFH 08` (empieza con 111302) pero su clave en `CLAVE_UNIDADES_F` es `111303`. Por eso PB02 se busca con la clave del catálogo, no con la carpeta (`_CLAVE_POR_UNIDAD`) |
 | Carpeta semanal ≠ carpeta definitiva | `UNIDADES_PREVIOS` usa `11050602 HGSMF 2` y `11090220 UMFH 6`; `UNIDADES_FINALES` usa `HGZMF 02` y `UMFH 06` |
 | Nombres distintos entre fuentes | Población: `alias` en `POBLACION.json` (ej. `"hgzmf 2 irapuato"` → `"HGSMF 2 IRAPUATO"`). IAAS: `HGSZ`/`HGSZMF` se unifica a `HGS`/`HGSMF` (`UNIDADES.alias_hgsz`) |
-| Archivo duplicado en el FTP | Si hay más de un archivo con el mismo prefijo, se usa el que termina con el **periodo del mes** (`periodoEnNombre` de `compartido/ftp_imss/catalogo_ftp.json`: junio 2026 → `...052026062026`); si ninguno lo trae, el primero que lista el servidor. Igual se avisa `ARCHIVO_DUPLICADO` |
+| Archivo duplicado en el FTP | Si hay más de un archivo del mismo reporte se revisa la fecha de todos (`compartido/ftp_imss/elegir_reporte_Services.py`): se usa el del mes pedido y `ARCHIVO_DUPLICADO` dice cuál borrar. Si varios son del mes, el que termina con el periodo (`periodoEnNombre` de `catalogo_ftp.json`: junio 2026 → `...052026062026`) y, si no, el que se subió al último. Si ninguno es del mes sale solo `FECHA_INCORRECTA` |
+| Fecha dentro del archivo | Antes de extraer se revisa la fecha que trae el reporte por dentro (`fechaEnArchivo` de `compartido/ftp_imss/catalogo_ftp.json`: hoja, celdas y tipo). `corte` = del 26 al 25, estricto; `mes` = mes y año; `anio` = solo el año (CIP01 revisa además el mes en el nombre del archivo, `mesEnNombre`). Si no es la del mes, la unidad no se extrae y sale `FECHA_INCORRECTA`. PB02 no se valida (pirámide anual) |
 | Población solo para el Extractor | Hoy ningún indicador de FTP tiene `poblacionInfoSalud`; el recálculo por población solo cambia los cortes de EH 03/DM 04 |
 
 ### Pendientes que no están en el mapeo

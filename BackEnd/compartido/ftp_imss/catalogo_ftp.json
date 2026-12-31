@@ -5,6 +5,20 @@
         "piramides": "01. DATAMARTEM/ArchsDataMart_{anio}/Piramides para {anio} por unidades"
     },
     "periodoEnNombre": "{mesAnterior}{anioMesAnterior}{mes}{anio}",
+    "fechaEnArchivo": {
+        "CP02": {"tipo": "mes", "hoja": "IMCPUM", "celdas": ["B5"]},
+        "CP03": {"tipo": "mes", "hoja": "01CobVacunacion_2017", "celdas": ["K3", "K2"]},
+        "CP04": {"tipo": "mes", "hoja": "01Confirmacion_DM_HTA", "celdas": ["H2", "M2"]},
+        "IAP03": {"tipo": "mes", "hoja": "Atenc_Gpos_Prev_Unidad", "celdas": ["N2"]},
+        "CIP01": {"tipo": "anio", "mesEnNombre": true, "hoja": "CIP Unidad Médica", "celdas": ["L2"]},
+        "IN08": {"tipo": "corte", "hoja": "Indicadores", "celdas": ["F6"]},
+        "IN22": {"tipo": "corte", "hoja": "Indicadores_MM2018", "celdas": ["K6"]},
+        "IN27": {"tipo": "corte", "hoja": "Indicadores_Obesidad", "celdas": ["H6"]},
+        "IN33": {"tipo": "corte", "hoja": "Indicadores_2024_MF", "celdas": ["J6"]},
+        "PU01": {"tipo": "corte", "hoja": "Parte I", "celdas": ["K6"]},
+        "MT03": {"tipo": "corte", "hoja": "Vigilancia Materna", "celdas": ["O6"]},
+        "OC30": {"tipo": "corte", "hoja": "List_Accs_1", "celdas": ["T6"]}
+    },
     "carpetas": {
         "Estomatologia": {
             "nombresEnFtp": [
@@ -205,6 +219,7 @@
         }
     },
     "notas": {
+        "fechaEnArchivo": "Donde trae la fecha cada reporte y que se valida antes de extraer: corte = del 26 al 25, estricto; mes = mes y año; anio = solo el año. mesEnNombre: el mes se revisa en el nombre (CIP01U202611...), porque por dentro no lo dice. PB02 no se valida: es la piramide anual (la de 2026 dice 'Al 30 de Junio de 2025').",
         "nombres": "Nombre del reporte tomado de su hoja 'Ficha' (fila Titulo) o de sus primeras filas; los vacios no traen titulo legible: llenarlos a mano.",
         "carpetasSinCatalogar": "Vistas en junio 2026 en una sola unidad: '1.SIAIS_Reportes' (TS01, TS02), 'Trabajo Social' (TS01, TS02), 'Estadisticas' (EI04-EI06), '6.Med Fis y Rehab'. Tampoco se catalogan '2.DataMartEM E Integrador' (.txt/.accdb/.zip), '3.SIMO', '4.SubSistema 12' y '5.Cedula de Validación' (archivos de cada unidad, no reportes SIAIS)."
     }

@@ -11,6 +11,7 @@ from fastapi import HTTPException
 
 from compartido.ftp_imss.conexion_ftp_Datos import conectar_ftp, desconectar_ftp
 from compartido.ftp_imss.catalogo_reportes_ftp_Datos import RUTAS
+from compartido.ftp_imss.fecha_reporte_Services import revisar_fecha_de_hojas
 from compartido.ftp_imss.navegacion_ftp_Datos import descargar_archivo, navegar_alguna_ruta, navegar_ruta
 from compartido.ftp_imss.reportes_siais_ftp_Datos import listar_reportes, rutas_de_la_unidad
 from epidemiologia.datos.ftp.extracciones_ftp_Datos import guardar_extraccion, leer_extraccion
@@ -150,6 +151,11 @@ def _filas_de_la_unidad(ftp: FTP, reporte: str, config: Archivo, ano: int, mes: 
         raise _FalloUnidad("HOJA_NO_ENCONTRADA", f"{carpeta}/{archivo} · {error}")
     except Exception as error:
         raise _FalloUnidad("ARCHIVO_VACIO", f"{carpeta}/{archivo} · No se pudo leer el archivo: {error}")
+
+    # Con fecha de otro periodo no se extrae: guardaria acciones que no son del mes
+    fecha_incorrecta = revisar_fecha_de_hojas(reporte, libro, str(ano), mes)
+    if fecha_incorrecta:
+        raise _FalloUnidad("FECHA_INCORRECTA", f"{carpeta}/{archivo} · {fecha_incorrecta}")
 
     # Una hoja que no llega a la fila del encabezado no trae datos (ej. hoja extra vacia); si ninguna llega, el reporte viene vacio
     hojas_con_datos = {nombre: df for nombre, df in libro.items() if df.shape[0] >= config.encabezado}

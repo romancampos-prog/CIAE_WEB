@@ -5,6 +5,7 @@ import type { CasoError, GrupoCasos, Severidad } from '@/types/pantallas/generar
 export const SEVERIDAD: Record<string, Severidad> = {
   RUTA_INVALIDA:          'critico',
   ARCHIVO_NO_ENCONTRADO:  'critico',
+  FECHA_INCORRECTA:       'critico',
   HOJA_NO_ENCONTRADA:     'critico',
   ETIQUETA_NO_ENCONTRADA: 'critico',
   ARCHIVO_VACIO:          'critico',
@@ -21,6 +22,7 @@ export const LABEL_RUTA: Record<string, string> = {
   CALCULO_FALLIDO:        'Detalle del error',
   PB_JSON_ERROR:          'Detalle del error',
   ARCHIVO_VACIO:          'Detalle',
+  FECHA_INCORRECTA:       'Detalle',
   HOJA_NO_ENCONTRADA:     'Detalle',
   DESCARGA_FALLIDA:       'Detalle',
   SERVICIO_NO_APLICA:     'Detalle',
@@ -43,6 +45,54 @@ export const partirRutaError = (texto: string | null | undefined) => {
     esLaMisma: encontrada?.[1] === 'real',
   };
 };
+
+/** "{ruta} · {detalle}" en sus dos partes; un texto sin ruta (o una ruta sola) regresa sin detalle. */
+export const partirDetalle = (texto: string) => {
+  const corte = texto.indexOf(' · ');
+  const conRuta = corte >= 0 && texto.slice(0, corte).includes('/');
+  return conRuta ? { ruta: texto.slice(0, corte), detalle: texto.slice(corte + 3) } : { ruta: texto, detalle: '' };
+};
+
+/**
+ * Las partes de un FECHA_INCORRECTA: "{motivo}: el archivo dice '...' (hoja '...', celda K6) y debe
+ * decir '...'". Sin `dice` la celda viene vacía; sin `debeDecir` falta la hoja completa.
+ */
+export const partirFecha = (detalle: string) => {
+  const entreComillas = (antes: string) => new RegExp(`${antes} '([^']*)'`).exec(detalle)?.[1] ?? null;
+  const debeDecir = entreComillas('debe decir');
+  return {
+    motivo: detalle.split(/: el | \(hoja/)[0],
+    dice: entreComillas('(?:archivo|nombre) dice'),
+    debeDecir,
+    hoja: entreComillas('hoja'),
+    celda: /', celda ([^)]*)\)/.exec(detalle)?.[1] ?? null,
+  };
+};
+
+/** Parte una fecha en trozos y marca los que no trae la otra ("OCTUBRE" 2026 contra "NOVIEMBRE" 2026). */
+export const marcarDistinto = (texto: string, contra: string) => {
+  const palabras = (t: string) => t.match(/[A-Za-zÁÉÍÓÚáéíóú]+|\d+/g) ?? [];
+  const otras = palabras(contra);
+  // Los cortes (26/10 al 25/11) se comparan por lugar: el mismo número puede ir en otra parte de la fecha
+  const porLugar = texto.includes('/') && palabras(texto).length === otras.length;
+  let lugar = 0;
+
+  return texto.split(/([A-Za-zÁÉÍÓÚáéíóú]+|\d+)/).map((trozo, i) => {
+    if (i % 2 === 0) return { texto: trozo, distinto: false };
+    const igual = porLugar ? otras[lugar] === trozo : otras.some(o => o.toLowerCase() === trozo.toLowerCase());
+    lugar++;
+    return { texto: trozo, distinto: !igual };
+  });
+};
+
+export type AccionDuplicado = 'Se usó' | 'Borrar' | 'Revisar';
+
+/** "Se usó 'a.xls', subido el ... · Borrar 'b.xls': ..." en un renglón por archivo. */
+export const partirDuplicados = (detalle: string) =>
+  detalle.split(' · ').flatMap(tramo => {
+    const m = /^(Se usó|Borrar|Revisar) '([^']*)'[,:]?\s*(.*)$/.exec(tramo);
+    return m ? [{ accion: m[1] as AccionDuplicado, archivo: m[2], nota: m[3] }] : [];
+  });
 
 /**
  * Junta lo que tiene la misma causa: al generar una categoría el backend repite la unidad por

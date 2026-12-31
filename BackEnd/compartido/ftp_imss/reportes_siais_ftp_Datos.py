@@ -1,12 +1,12 @@
 """
 Los reportes SIAIS dentro del FTP: las rutas de un reporte en una unidad (con las plantillas y los
-nombres de carpeta de compartido/ftp_imss/catalogo_ftp.json), listar los reportes de la carpeta y elegir el del
-periodo. Navegar y descargar esta en compartido/ftp_imss/navegacion_ftp_Datos.py.
+nombres de carpeta de compartido/ftp_imss/catalogo_ftp.json) y listar los reportes de la carpeta. Navegar y
+descargar esta en navegacion_ftp_Datos.py; elegir el del mes, en elegir_reporte_Services.py.
 Usado en: indicadores/services/ftp/extraer_reporte_ftp_Services.py (y epidemiologia)
 """
 from ftplib import FTP
 
-from compartido.ftp_imss.catalogo_reportes_ftp_Datos import CARPETAS, RUTAS, codigo_base, periodo_en_nombre, subcarpeta_de_reporte
+from compartido.ftp_imss.catalogo_reportes_ftp_Datos import CARPETAS, RUTAS, codigo_base, subcarpeta_de_reporte
 
 _EXTENSIONES_EXCEL = (".XLS", ".XLSX")
 
@@ -48,20 +48,3 @@ def listar_reportes(ftp: FTP, codigo_reporte: str, clave_unidad: str | None = No
         archivo for archivo in ftp.nlst()
         if archivo.upper().strip().startswith(prefijo) and archivo.upper().endswith(_EXTENSIONES_EXCEL)
     ]
-
-
-##--------------------------------------
-
-def elegir_archivo_del_periodo(archivos: list[str], ano: str, mes: str) -> str:
-    """
-    Si hay varios archivos del mismo reporte (ej. IN01U...052026062026 e IN01U...062026062026), el
-    que trae en el nombre el periodo del mes (para junio, del 26 de mayo al 25 de junio); si
-    ninguno lo trae, el primero que lista el servidor.
-    """
-    periodo = periodo_en_nombre(ano, mes)
-
-    for archivo in archivos:
-        if archivo.rsplit(".", 1)[0].strip().endswith(periodo):
-            return archivo
-
-    return archivos[0]
